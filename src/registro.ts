@@ -31,7 +31,8 @@ async function actualizar(escribiendo = false) {
     // Un filtro cambia toda la lista de una vez: un fundido breve evita el salto.
     // Al escribir no, porque la lista se actualiza con cada tecla.
     const fundido = !escribiendo && !matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (fundido && document.startViewTransition) await document.startViewTransition(cambiar).updateCallbackDone
+    if (fundido && document.startViewTransition)
+      await document.startViewTransition(cambiar).updateCallbackDone
     else cambiar()
     document.getElementById('total')!.textContent = pagina.getElementById('total')!.textContent
     document.title = pagina.title
