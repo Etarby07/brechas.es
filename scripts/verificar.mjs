@@ -79,6 +79,15 @@ if (host) {
   const image = await pedir('/registro.png')
   assert.equal(image.headers.get('content-type'), 'image/png')
   await image.body.cancel()
+  const manifest = await pedir('/site.webmanifest')
+  assert.equal(manifest.status, 200)
+  const { icons } = await manifest.json()
+  for (const path of ['/favicon.ico', ...icons.map((icon) => icon.src)]) {
+    const icono = await pedir(path)
+    assert.equal(icono.status, 200, path)
+    assert.match(icono.headers.get('content-type'), /^image\//, path)
+    await icono.body.cancel()
+  }
 
   async function verificarPagina(path) {
     const res = await pedir(path)

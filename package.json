@@ -7,6 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "format": "bun fmt",
+    "lint": "bun lint",
     "deploy": "cf deploy",
     "datos": "node scripts/datos.mjs",
     "avisos": "node scripts/avisos.mjs",
@@ -19,8 +21,6 @@
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
     "@cloudflare/vite-plugin": "2.0.3",
-    "@fontsource-variable/inter": "5.3.2",
-    "@fontsource-variable/source-serif-4": "5.3.2",
     "astro": "7.5.1"
   },
   "devDependencies": {
@@ -28,8 +28,6 @@
     "@cloudflare/workers-types": "latest",
     "@napi-rs/canvas": "1.2.1",
     "cf": "1.1.0",
-    "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.0"
   },
   "license": "MIT"
