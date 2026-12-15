@@ -12,7 +12,9 @@
     "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
     "informes": "node scripts/informes.mjs",
-    "test": "node scripts/verificar.mjs"
+    "test": "node scripts/verificar.mjs",
+    "build:ci": "pnpm test && pnpm check && cf build",
+    "deploy:ci": "pnpm datos --remoto && cf deploy --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
