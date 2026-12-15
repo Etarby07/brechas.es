@@ -33,6 +33,10 @@
 picture {
   display: contents;
 }
+/* Mantiene el icono de enlace externo en la línea de la última palabra. */
+.externo {
+  white-space: nowrap;
+}
 body {
   margin: 0;
   min-height: 100dvh;
@@ -520,8 +524,8 @@ form {
     display: none;
   }
 }
-.source {
+.source,
+.source .externo {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
 }
