@@ -19,7 +19,7 @@ const maximo = 3000
       El navegador cifra el mensaje antes de enviarlo. No incluyas información que te identifique,
       contraseñas, documentos ni datos de personas afectadas.
     </p>
-    <form id="aviso" method="post" autocomplete="off">
+    <form id="aviso" method="post" autocomplete="off" novalidate>
       <div class="carta">
         <label for="texto">
           Tu aviso
@@ -67,7 +67,10 @@ const maximo = 3000
           </button>
         </div>
       </div>
-      <noscript>Activa JavaScript para cifrar y enviar el mensaje.</noscript>
+      <div id="sin-script">
+        El formulario necesita JavaScript para cifrar tu aviso. Si el contador no responde, comprueba que
+        esté habilitado y recarga la página.
+      </div>
       <div role="status" id="estado"></div>
     </form>
     <p class="note">
@@ -84,96 +87,8 @@ const maximo = 3000
       El buzón de correo todavía no está verificado. Mientras tanto, utiliza el formulario.
     </p>
   </article>
+  <script src="../aviso.ts"></script>
 </Layout>
-<script>
-  import clave from '../clave.json'
-  fetch('/api/correo')
-    .then((res) => res.json())
-    .then(({ activo }) => {
-      if (activo) {
-        document.getElementById('correo')!.hidden = false
-        document.getElementById('pendiente')!.hidden = true
-      }
-    })
-    .catch(() => {})
-  const form = document.querySelector('form')!
-  const texto = document.querySelector('textarea')!
-  const button = form.querySelector('button')!
-  const estado = document.querySelector('#estado')!
-  if (crypto.subtle) button.disabled = false
-  else estado.textContent = 'Se necesita una conexión segura y un navegador compatible con Web Crypto.'
-  const usados = form.querySelector('#usados')!
-  const ayuda = form.querySelector('#minimo')!
-  const formato = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
-  const actualizarCuenta = () => {
-    usados.textContent = formato.format(texto.value.length)
-    const faltan = texto.minLength - texto.value.trim().length
-    if (!texto.value) ayuda.textContent = `Mínimo ${texto.minLength} caracteres`
-    else if (faltan > 0)
-      ayuda.textContent = faltan === 1 ? 'Falta 1 carácter' : `Faltan ${faltan} caracteres`
-    else ayuda.textContent = 'Solo texto'
-  }
-  window.addEventListener('pageshow', actualizarCuenta)
-  texto.addEventListener('input', () => {
-    actualizarCuenta()
-    texto.removeAttribute('aria-invalid')
-    if (crypto.subtle) estado.textContent = ''
-  })
-  form.noValidate = true
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault()
-    if (button.disabled) return
-    const mensaje = texto.value.trim()
-    if (mensaje.length < texto.minLength) {
-      texto.setAttribute('aria-invalid', 'true')
-      estado.textContent = `Escribe al menos ${texto.minLength} caracteres. Los espacios al inicio y al final no cuentan.`
-      texto.focus()
-      return
-    }
-    button.disabled = texto.readOnly = true
-    button.setAttribute('aria-busy', 'true')
-    estado.textContent = 'Cifrando y enviando…'
-    try {
-      const pub = await crypto.subtle.importKey(
-        'jwk',
-        clave,
-        { name: 'RSA-OAEP', hash: 'SHA-256' },
-        false,
-        ['wrapKey'],
-      )
-      const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt'])
-      const wrapped = await crypto.subtle.wrapKey('raw', key, pub, 'RSA-OAEP')
-      const iv = crypto.getRandomValues(new Uint8Array(12))
-      const data = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv },
-        key,
-        new TextEncoder().encode(mensaje),
-      )
-      const res = await fetch('/api/aviso', {
-        method: 'POST',
-        credentials: 'omit',
-        redirect: 'error',
-        body: new Blob([wrapped, iv, data], { type: 'application/octet-stream' }),
-      })
-      if (res.status === 201) {
-        texto.value = ''
-        actualizarCuenta()
-        estado.textContent = 'Aviso recibido. Gracias por ayudarnos a investigar.'
-      } else {
-        estado.textContent =
-          res.status === 429
-            ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
-            : 'No se pudo guardar el aviso. Vuelve a intentarlo más tarde.'
-      }
-    } catch {
-      estado.textContent =
-        'No hemos podido confirmar el envío. Comprueba tu conexión e inténtalo de nuevo.'
-    } finally {
-      button.removeAttribute('aria-busy')
-      button.disabled = texto.readOnly = false
-    }
-  })
-</script>
 <style>
   form {
     margin: 30px 0 20px;
@@ -193,10 +108,6 @@ const maximo = 3000
   .carta:has(textarea:focus) {
     border-color: #787570;
     box-shadow: 0 0 0 3px #19191b0a;
-  }
-  .carta:has(textarea[aria-invalid]) {
-    border-color: var(--red);
-    box-shadow: 0 0 0 3px #c32a210d;
   }
   label,
   .acciones,
@@ -312,14 +223,11 @@ const maximo = 3000
     cursor: wait;
   }
   #estado:not(:empty),
-  noscript {
+  #sin-script {
     display: block;
     margin-top: 12px;
     font-size: 14px;
     font-weight: 500;
-  }
-  form:has([aria-invalid]) #estado {
-    color: var(--red);
   }
   @media (max-width: 600px) {
     .carta {
