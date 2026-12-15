@@ -186,7 +186,7 @@ footer::before {
   width: 900px;
   aspect-ratio: 72 / 76;
   background: #eeedeb;
-  mask: url('/huella.svg') center / contain no-repeat;
+  mask: url('/huella.svg?v=2') center / contain no-repeat;
 }
 footer .frame {
   position: relative;
