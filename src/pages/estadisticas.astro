@@ -213,8 +213,18 @@ export const prerender = false
           Los porcentajes se calculan sobre esa cifra.
         </p>
         <div class="paises">
-          <Barras datos={paises.slice(0, mitad)} total={ultimo.transfronterizas} maximo={paises[0][1]} />
-          <Barras datos={paises.slice(mitad)} total={ultimo.transfronterizas} maximo={paises[0][1]} />
+          <Barras
+            datos={paises.slice(0, mitad)}
+            total={ultimo.transfronterizas}
+            maximo={paises[0][1]}
+            banderas
+          />
+          <Barras
+            datos={paises.slice(mitad)}
+            total={ultimo.transfronterizas}
+            maximo={paises[0][1]}
+            banderas
+          />
         </div>
       </figure>
     </section>
