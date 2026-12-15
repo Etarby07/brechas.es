@@ -31,8 +31,8 @@ interface Props {
           alt=""
         />
         <span class="nombre">
-          {b.nombre}
-          <Etiquetas empresa={b} porConfirmar={!!b.revisar} />
+          {b.nombre}{' '}
+          <Etiquetas empresa={b} porConfirmar={!!b.revisar} iconos />
         </span>
       </strong>
       <span class="data">{b.resumen}</span>

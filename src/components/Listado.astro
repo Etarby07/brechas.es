@@ -80,8 +80,8 @@ const total =
                   alt=""
                 />
                 <span class="nombre">
-                  {e.nombre}
-                  <Etiquetas empresa={e} />
+                  {e.nombre}{' '}
+                  <Etiquetas empresa={e} iconos />
                 </span>
               </strong>
               <span>{e.brechas}</span>
@@ -109,7 +109,8 @@ const total =
     <p class="note">
       Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.
       La fecha corresponde al aviso o a la publicación citada.{' '}
-      <a href="/criterios/">Cómo verificamos los casos</a>
+      <a href="/criterios/">Cómo verificamos los casos</a> ·{' '}
+      <a href="/criterios/#etiquetas">Qué significan los iconos</a>
     </p>
   </section>
 </Layout>

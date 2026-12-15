@@ -51,8 +51,61 @@
   color: white;
 }
 .row .nombre {
-  display: grid;
-  justify-items: start;
-  gap: 5px;
   min-width: 0;
+}
+.row .etiquetas {
+  gap: 0;
+  vertical-align: -4px;
+}
+.icono {
+  position: relative;
+  display: flex;
+  padding: 2px 3px;
+  color: #6b6b70;
+}
+/* Oculto a la vista, pero disponible para los lectores de pantalla. */
+.icono > span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (hover: hover) {
+  .icono:hover {
+    color: var(--ink);
+  }
+  .icono:hover > span {
+    z-index: 1;
+    top: calc(100% + 5px);
+    left: 50%;
+    translate: -50%;
+    clip-path: none;
+    width: max-content;
+    max-width: 270px;
+    height: auto;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: white;
+    font-size: 12px;
+    font-weight: 480;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-wrap: wrap;
+    pointer-events: none;
+  }
+}
+.leyenda {
+  list-style: none;
+  padding: 0;
+}
+.leyenda li {
+  position: relative;
+  padding-left: 32px;
+}
+.leyenda svg {
+  position: absolute;
+  left: 0;
+  top: 0.25em;
 }

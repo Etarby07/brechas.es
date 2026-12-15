@@ -1,7 +1,9 @@
 ---
 import Layout from '../components/Layout.astro'
 import Externo from '../components/Externo.astro'
+import Icon from '../components/Icon.astro'
 import { autor } from '../data/autor'
+import '../styles/etiquetas.css'
 
 export const prerender = false
 ---
@@ -64,34 +66,41 @@ export const prerender = false
     <h2 id="etiquetas">Qué significan las etiquetas</h2>
     <p>
       Indican si el registro habla de una gran empresa o del sector público, o si el caso sigue sin
-      aclararse. No cambian el riesgo estimado ni el orden de las listas.
+      aclararse. No cambian el riesgo estimado ni el orden de las listas. En las listas
+      mostramos solo el icono y en cada ficha, el texto.
     </p>
-    <ul>
+    <ul class="leyenda">
       <li>
+        <Icon name="pendiente" />
         <strong>Alcance por confirmar.</strong> El ataque está confirmado, pero la entidad aún no ha
         aclarado si hubo datos personales afectados o cuáles. El riesgo es provisional. Volvemos a
         revisar estos casos y quitamos la etiqueta cuando se aclaran. No la usamos si solo falta la cifra
         de personas afectadas.
       </li>
       <li>
+        <Icon name="ibex" />
         <strong>IBEX 35.</strong> La empresa forma parte del índice de la bolsa española. Si delante
         aparece otro nombre, como «IAG · IBEX 35», quien cotiza es la matriz. Usamos la composición de
         diciembre de 2026, no la de la fecha de cada brecha.
       </li>
       <li>
+        <Icon name="factura" />
         <strong>Factura +1.000 M€.</strong> La empresa ingresa más de 1.000 millones de euros al año. En
         los bancos contamos los ingresos totales y en las aseguradoras, las primas. En las
         multinacionales vale la cifra mundial.
       </li>
       <li>
+        <Icon name="publica" />
         <strong>Organismo público.</strong> Administraciones y centros que dependen de ellas, como
         ministerios, ayuntamientos, hospitales, universidades e institutos públicos.
       </li>
       <li>
+        <Icon name="publica" />
         <strong>Empresa pública.</strong> Sociedades con más de la mitad del capital en manos públicas,
         como Renfe o RTVE.
       </li>
       <li>
+        <Icon name="participada" />
         <strong>Participación pública.</strong> Una administración española tiene menos de la mitad del
         capital de la empresa o de la matriz que la controla, como la SEPI en Telefónica. La ficha indica
         cuál es y su porcentaje si lo conocemos. Cambia con las compras y ventas de acciones.

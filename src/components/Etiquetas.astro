@@ -1,24 +1,27 @@
 ---
 import '../styles/etiquetas.css'
+import Icon from './Icon.astro'
 import type { Distintivos } from '../data/registro'
 
 interface Props {
   empresa?: Distintivos & { nombre: string }
   /** El alcance de la brecha sigue sin aclararse. */
   porConfirmar?: boolean
-  /** Enlaza cada etiqueta con los criterios. En las listas no, porque la fila ya es un enlace. */
+  /** Enlaza cada etiqueta con los criterios. No sirve dentro de otro enlace. */
   enlaces?: boolean
+  /** Muestra solo iconos, con el detalle al pasar el cursor. Para las listas. */
+  iconos?: boolean
 }
-const { empresa, porConfirmar, enlaces } = Astro.props
+const { empresa, porConfirmar, enlaces, iconos } = Astro.props
 const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa ?? {}
 const etiquetas = [
   porConfirmar && {
-    clase: 'pendiente',
+    clase: 'pendiente' as const,
     texto: 'Alcance por confirmar',
-    detalle: 'Aún no se ha aclarado si hubo datos personales afectados o cuáles',
+    detalle: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
   },
   ibex35 && {
-    clase: 'ibex',
+    clase: 'ibex' as const,
     texto: (ibex35 === nombre ? '' : ibex35 + ' · ') + 'IBEX 35',
     detalle:
       ibex35 === nombre
@@ -26,22 +29,21 @@ const etiquetas = [
         : `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
   },
   publica && {
-    clase: 'publica',
+    clase: 'publica' as const,
     texto: publica === 'empresa' ? 'Empresa pública' : 'Organismo público',
     detalle:
       publica === 'empresa'
-        ? 'Más de la mitad de su capital es público'
-        : 'Forma parte de una administración pública o depende de ella',
+        ? 'Empresa pública: más de la mitad de su capital es público'
+        : 'Organismo público: forma parte de una administración pública o depende de ella',
   },
   gran_empresa && {
-    clase: 'factura',
+    clase: 'factura' as const,
     texto: 'Factura +1.000 M€',
     detalle: 'Factura más de 1.000 millones de euros al año',
   },
   participacion_publica && {
-    clase: 'participada',
-    // En las listas no cabe quién participa. Se ve en la ficha.
-    texto: 'Participación pública' + (enlaces ? ': ' + participacion_publica : ''),
+    clase: 'participada' as const,
+    texto: 'Participación pública: ' + participacion_publica,
     detalle: 'Participación pública: ' + participacion_publica,
   },
 ].filter((e) => !!e)
@@ -50,14 +52,21 @@ const Etiqueta = enlaces ? 'a' : 'span'
 
 {etiquetas.length > 0 && (
   <span class="etiquetas">
-    {etiquetas.map(({ clase, texto, detalle }) => (
-      <Etiqueta
-        class:list={['etiqueta', clase]}
-        title={detalle}
-        href={enlaces ? '/criterios/#etiquetas' : undefined}
-      >
-        {texto}
-      </Etiqueta>
-    ))}
+    {etiquetas.map(({ clase, texto, detalle }) =>
+      iconos ? (
+        <span class="icono">
+          <Icon name={clase} size={17} />
+          <span>{detalle}</span>
+        </span>
+      ) : (
+        <Etiqueta
+          class:list={['etiqueta', clase]}
+          title={detalle}
+          href={enlaces ? '/criterios/#etiquetas' : undefined}
+        >
+          {texto}
+        </Etiqueta>
+      ),
+    )}
   </span>
 )}
