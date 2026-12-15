@@ -1,11 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { resolveMx } from 'node:dns/promises'
+import { Resolver } from 'node:dns/promises'
 import { setTimeout as wait } from 'node:timers/promises'
 
 import { config } from './config.mjs'
 const { zona, namespace, regla } = config
 if (!zona || !namespace || !regla) throw Error('Completa config.local.json para activar el correo')
 const dominio = 'brechas.es'
+// El DNS local puede recordar durante un rato que no había registros MX.
+const dns = new Resolver()
+dns.setServers(['1.1.1.1', '8.8.8.8'])
 const vigilar = process.argv.includes('--esperar')
 const fin = Date.now() + 24 * 60 * 60 * 1000
 function cf(...args) {
@@ -38,11 +41,12 @@ async function activar() {
       records.some((r) => r.name === dominio && !/^route[123]\.mx\.cloudflare\.net\.?$/.test(r.content))
     )
       return 'Hay otros registros MX'
-    routing('enable', '--name', dominio)
+    // Sin --name activa el dominio raíz: la API solo admite subdominios en ese parámetro.
+    routing('enable')
   }
   const state = routing('settings', 'get')
   if (!state.enabled || !state.synced) return 'Esperando sincronización de correo'
-  const mx = await resolveMx(dominio)
+  const mx = await dns.resolveMx(dominio)
   if (!mx.length || !mx.every((r) => /^route[123]\.mx\.cloudflare\.net\.?$/i.test(r.exchange)))
     return 'Esperando MX públicos'
   cf('kv', 'keys', 'put', 'correo-activo', '--namespace-id', namespace, '--body', '1')
@@ -55,7 +59,10 @@ do {
     console.log(new Date().toISOString(), status)
     if (status === 'Correo configurado') process.exit(0)
   } catch (e) {
-    console.error(new Date().toISOString(), e.code || e.status || 'No se pudo verificar el correo')
+    console.error(
+      new Date().toISOString(),
+      e.stderr?.trim() || e.code || e.message || 'No se pudo verificar el correo',
+    )
   }
   if (!vigilar) break
   await wait(5 * 60 * 1000)
