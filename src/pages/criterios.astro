@@ -1,5 +1,7 @@
 ---
 import Layout from '../components/Layout.astro'
+import Externo from '../components/Externo.astro'
+import { autor } from '../data/autor'
 
 export const prerender = false
 ---
@@ -10,11 +12,21 @@ export const prerender = false
 >
   <article>
     <h1>Criterios y privacidad</h1>
+    <h2 id="responsable">Quién está detrás</h2>
+    <p>
+      brechas.es es una iniciativa ciudadana independiente creada por {autor.nombre}, midudev,
+      programador y divulgador. Sus perfiles están en
+      {' '}<Externo href={autor.linkedin}>LinkedIn</Externo> y <Externo href={autor.github}>GitHub</Externo>.
+    </p>
+    <p>
+      Todos los gastos salen de su bolsillo. Ninguna entidad ha patrocinado la web ni ha colaborado en
+      la elaboración de sus listas.
+    </p>
     <h2>Qué recoge el registro</h2>
     <p>
-      Somos una iniciativa ciudadana independiente. Recogemos una selección de incidentes que afectan a
-      personas en España. El registro es parcial y se actualiza manualmente. Que una empresa no aparezca
-      aquí no significa que nunca haya sufrido una brecha.
+      Recogemos una selección de incidentes que afectan a personas en España. El registro es parcial y se
+      actualiza manualmente. Que una empresa no aparezca aquí no significa que nunca haya sufrido una
+      brecha.
     </p>
     <p>
       La fecha corresponde a una notificación o una publicación documentada. Si conocemos la fecha del
@@ -50,6 +62,10 @@ export const prerender = false
       </li>
     </ul>
     <h2>Privacidad de los avisos</h2>
+    <p>
+      El responsable del tratamiento de los datos personales es {autor.nombre}. Para ejercer tus derechos,
+      envía un mensaje por <Externo href={autor.linkedin}>LinkedIn</Externo>.
+    </p>
     <p>
       El buscador envía tu consulta al servidor para filtrar el registro. Evita introducir datos
       personales. Las búsquedas no se guardan en la caché compartida. Cloudflare puede usar cookies

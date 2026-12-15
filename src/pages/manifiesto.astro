@@ -1,6 +1,8 @@
 ---
 import Layout from '../components/Layout.astro'
+import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
+import { autor } from '../data/autor'
 const puntos = [
   [
     'Información inmediata',
@@ -79,6 +81,18 @@ export const prerender = false
       Nuestros datos no son gratis. Nuestra privacidad no es negociable. Y nuestra seguridad no puede
       depender de la buena voluntad de una empresa.
     </p>
+    <div class="firma">
+      <p>
+        Soy Miguel Ángel Durán, midudev, programador y divulgador. He creado brechas.es porque estoy
+        cansado de recibir estos correos. Lo pago todo yo y el código es abierto: cualquiera puede
+        revisarlo o corregirlo.
+      </p>
+      <p class="enlaces">
+        <Externo href={autor.linkedin}>LinkedIn</Externo>
+        <Externo href={autor.github}>GitHub</Externo>
+        <a href="/criterios/#responsable">Cómo se financia</a>
+      </p>
+    </div>
     <a class="history" href="/#registro">
       Consultar el registro de brechas <Icon name="arrow" />
     </a>

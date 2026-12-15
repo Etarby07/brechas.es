@@ -401,6 +401,24 @@ form {
   line-height: 1.4;
   font-weight: 500;
 }
+.firma {
+  margin-top: 42px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font:
+    400 15px/1.55 RegistroSans,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.firma + .history {
+  margin-top: 28px;
+}
 @media (max-width: 760px) {
   article {
     font-size: 18px;

@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
+import { autor } from '../data/autor'
 import { fecha } from '../data/registro'
 import serif from '../fonts/RegistroSerif.woff2?url'
 import italic from '../fonts/RegistroItalic.woff2?url'
@@ -38,6 +39,12 @@ const publisher = {
   name: 'brechas.es',
   url: absolute('/'),
   logo: absolute('/icon.svg'),
+  founder: {
+    '@type': 'Person',
+    name: autor.nombre,
+    alternateName: 'midudev',
+    sameAs: [autor.linkedin, autor.github],
+  },
 }
 const organization = article?.company ?? company
 const parent =
@@ -247,6 +254,7 @@ const schema = {
         <a href="/estadisticas/">Estadísticas</a>
         <a href="/criterios/">Criterios y privacidad</a>
         <a href="/avisar/">Enviar aviso</a>
+        <a href="/criterios/#responsable">Creado por midudev</a>
         <Externo href="https://github.com/midudev/brechas.es" class="source">
           <span>Código fuente</span>
         </Externo>
