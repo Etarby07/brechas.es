@@ -1,0 +1,84 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+const puntos = [
+  [
+    'Información inmediata',
+    'Que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos personales. Que nos mantengan al día con información clara a medida que avance la investigación.',
+  ],
+  [
+    'Transparencia',
+    'Queremos saber qué ha pasado, qué datos se han filtrado y qué medidas de seguridad han fallado. También qué se está haciendo para resolverlo y cómo se ha solucionado finalmente.',
+  ],
+  [
+    'Información pública',
+    'Que durante un mes la empresa muestre un aviso grande y claro en su página principal, con la fecha y una explicación de lo ocurrido. Un correo o una publicación en redes sociales se pierden con facilidad.',
+  ],
+  [
+    'Sanciones ejemplares y proporcionales',
+    'Que las multas sean proporcionales a la facturación de la empresa cuando haya actuado con negligencia al proteger nuestros datos.',
+  ],
+  [
+    'Compensaciones a los afectados',
+    'Que podamos obtener una indemnización por los daños materiales o morales que nos cause una filtración sin tener que afrontar procesos judiciales interminables.',
+  ],
+  [
+    'Un registro público de filtraciones',
+    'Que cualquier persona pueda consultar qué empresas han sufrido brechas de seguridad, cuándo ocurrieron, qué gravedad tuvieron y qué medidas se tomaron.',
+  ],
+  [
+    'Minimización de datos',
+    'Que las empresas dejen de recopilar y almacenar información personal que no necesitan.',
+  ],
+  [
+    'Responsabilidad ante la reincidencia',
+    'Que las empresas que incumplen repetidamente sus obligaciones de seguridad afronten consecuencias más severas.',
+  ],
+]
+---
+
+<Layout
+  title="Manifiesto ciudadano"
+  description="Ocho peticiones ciudadanas para que las empresas protejan nuestros datos y respondan cuando los exponen."
+>
+  <article class="letter">
+    <div class="letterhead">
+      <img src="/huella.svg" width="50" height="54" alt="" />
+      <h1>Manifiesto ciudadano</h1>
+    </div>
+    <p>Tenemos que hablar. Necesitamos un cambio urgente en este país.</p>
+    <p>
+      Otra semana, otro correo. Esta vez puede ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa.
+      Nos escriben para decirnos que nuestros datos han podido quedar expuestos.
+    </p>
+    <p>
+      Y no cualquier dato. En ocasiones es el DNI. En otras, hasta el número de la tarjeta, el código de
+      seguridad y la fecha de caducidad.
+    </p>
+    <p>
+      Esto tiene que cambiar y tiene que cambiar ya. Sabemos que la seguridad informática perfecta no
+      existe. Pero eso no es excusa. Las grandes empresas que manejan los datos de millones de ciudadanos
+      deben asumir las consecuencias de no protegerlos adecuadamente.
+    </p>
+    <h2>¿Qué pedimos?</h2>
+    <ol>
+      {puntos.map(([titulo, texto]) => (
+        <li>
+          <h3>{titulo}</h3>
+          <p>{texto}</p>
+        </li>
+      ))}
+    </ol>
+    <p>
+      No pedimos que las empresas sean invulnerables. Pedimos que proteger nuestros datos deje de ser una
+      prioridad secundaria.
+    </p>
+    <p class="closing">
+      Nuestros datos no son gratis. Nuestra privacidad no es negociable. Y nuestra seguridad no puede
+      depender de la buena voluntad de una empresa.
+    </p>
+    <a class="history" href="/#registro">
+      Consultar el registro de brechas <Icon name="arrow" />
+    </a>
+  </article>
+</Layout>

@@ -1,0 +1,53 @@
+---
+import Layout from '../../components/Layout.astro'
+import Icon from '../../components/Icon.astro'
+import Riesgo from '../../components/Riesgo.astro'
+import { empresas, slug, fecha, historial, logo, type Empresa } from '../../data/registro'
+export const getStaticPaths = () =>
+  (Object.keys(empresas) as Empresa[]).map((id) => ({ params: { id }, props: { id } }))
+const { id } = Astro.props
+const [nombre, sector] = empresas[id]
+const casos = historial(id)
+---
+
+<Layout
+  title={'Historial de ' + nombre}
+  description={
+    'Consulta las brechas documentadas de ' +
+    nombre +
+    ', los datos afectados y la respuesta de la empresa.'
+  }
+>
+  <article>
+    <a class="back" href="/#empresas">
+      <Icon name="back" />
+      Todas las empresas
+    </a>
+    <div class="meta">
+      <img width="40" height="40" src={logo(id)} alt="" />
+      {sector}
+    </div>
+    <h1>Historial de {nombre}</h1>
+    <p>
+      {casos.length} {casos.length === 1 ? 'brecha documentada' : 'brechas documentadas'}
+    </p>
+    {casos.map((c) => (
+      <a class="case" href={'/brecha/' + slug(c) + '/'}>
+        <div class="meta">
+          <time datetime={c.fecha}>{fecha(c.fecha)}</time>
+          <Riesgo nivel={c.riesgo} />
+        </div>
+        <h2>{c.titulo}</h2>
+        <p>{c.resumen}</p>
+        <p>{c.respuesta}</p>
+        <span class="action">
+          Ver ficha y fuentes <Icon name="arrow" />
+        </span>
+      </a>
+    ))}
+    <p class="note">
+      Este historial recoge los casos que hemos podido documentar. La existencia de varias brechas por sí
+      sola no acredita una infracción.
+    </p>
+  </article>
+</Layout>

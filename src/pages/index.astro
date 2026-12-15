@@ -1,0 +1,159 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+import Riesgo from '../components/Riesgo.astro'
+import { brechas, empresas, historial, logo, slug, riesgos, fecha, type Empresa } from '../data/registro'
+const ids = (Object.keys(empresas) as Empresa[]).sort((a, b) =>
+  empresas[a][0].localeCompare(empresas[b][0], 'es'),
+)
+const years = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
+---
+
+<Layout>
+  <section class="intro">
+    <img src="/huella.svg" width="62" height="66" alt="" />
+    <h1>brechas.es</h1>
+    <p>Registro ciudadano de brechas de seguridad en España</p>
+    <a class="manifest" href="/manifiesto/">
+      Leer el manifiesto <Icon name="arrow" size={17} />
+    </a>
+  </section>
+  <section aria-label="Registro" id="registro">
+    <div class="toolbar">
+      <nav aria-label="Vista del registro">
+        <a href="#registro" aria-current="true">
+          Brechas <span>{brechas.length}</span>
+        </a>
+        <a href="#empresas">
+          Empresas <span>{ids.length}</span>
+        </a>
+      </nav>
+      <div class="tools">
+        <div class="search" role="search">
+          <label for="buscar" aria-label="Buscar empresa o dato">
+            <svg
+              width="26"
+              height="26"
+              aria-hidden="true"
+              viewBox="0 0 28 28"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+            >
+              <circle cx="11.5" cy="11.5" r="9" stroke-width="1.5" />
+              <path d="M18 18l7 7" stroke-width="2.4" />
+              <g transform="rotate(22 11 11)" stroke-width="1.1">
+                <path d="M6.5 11c0-6.7 10-6.7 10 0v2.5m-10 1c2.4-1.6.1-6.3 5-6.3 4 0 2.2 4.8 4 7M9 16c2.5-2.1.9-5.7 2.6-5.7s.4 4.6 2 6.1M11.5 15.8v.8" />
+              </g>
+            </svg>
+          </label>
+          <input
+            id="buscar"
+            type="search"
+            placeholder="Buscar empresa o dato…"
+            aria-label="Buscar empresa o dato"
+            aria-keyshortcuts="/"
+            autocomplete="off"
+          />
+          <kbd aria-hidden="true">/</kbd>
+          <button id="borrar" aria-label="Borrar búsqueda">
+            <Icon name="close" />
+          </button>
+        </div>
+        <button id="filtrar" aria-expanded="false" aria-controls="filtros">
+          <Icon name="sliders" />
+          Filtros
+        </button>
+      </div>
+    </div>
+    <div id="filtros" hidden>
+      <div class="selects">
+        <label>
+          <Icon name="calendar" />
+          <select id="year" aria-label="Año">
+            <option value="">Todos los años</option>
+            {years.map((y) => (
+              <option>{y}</option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+        <label>
+          <Icon name="risk" />
+          <select id="risk" aria-label="Riesgo">
+            <option value="">Todos los riesgos</option>
+            {riesgos.map((r, i) => (
+              <option class={'level' + i} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+      </div>
+      <label>
+        <input id="repite" type="checkbox" /> Con más de una brecha
+      </label>
+      <button class="reset">Limpiar filtros</button>
+    </div>
+    <div id="brechas">
+      <div class="head grid">
+        <button id="orden" aria-label="Fecha, más recientes primero. Cambiar orden">
+          Fecha <Icon name="down" size={14} />
+        </button>
+        <span>Empresa</span>
+        <span class="data">Datos afectados</span>
+        <a href="/criterios/#riesgo">Riesgo</a>
+      </div>
+      <div id="lista">
+        {brechas.map((b) => (
+          <a
+            class="row grid"
+            data-company={b.empresa}
+            data-year={b.fecha.slice(0, 4)}
+            data-risk={b.riesgo}
+            data-search={[empresas[b.empresa][0], b.empresa, b.resumen, b.datos, b.titulo].join(' ')}
+            href={'/brecha/' + slug(b) + '/'}
+          >
+            <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
+            <strong>
+              <img width="28" height="28" src={logo(b.empresa)} alt="" />
+              {empresas[b.empresa][0]}
+            </strong>
+            <span class="data">{b.resumen}</span>
+            <Riesgo nivel={b.riesgo} />
+            <Icon name="arrow" size={19} />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div id="empresas" hidden>
+      <div class="head grid">
+        <span>Empresa</span>
+        <span>Brechas</span>
+        <span>Último aviso</span>
+      </div>
+      {ids.map((id) => (
+        <a href={'/empresa/' + id + '/'} class="row grid" data-id={id} data-count={historial(id).length}>
+          <strong>
+            <img width="28" height="28" src={logo(id)} alt="" />
+            {empresas[id][0]}
+          </strong>
+          <span>{historial(id).length}</span>
+          <time datetime={historial(id)[0].fecha}>{fecha(historial(id)[0].fecha, true)}</time>
+          <Icon name="arrow" size={19} />
+        </a>
+      ))}
+    </div>
+    <div id="empty" hidden>
+      <p>Sin resultados para esta búsqueda.</p>
+      <button class="reset">Ver todo el registro</button>
+    </div>
+    <p class="sr" aria-live="polite" id="total"></p>
+    <p class="note">
+      Selección de casos documentados. La fecha corresponde al aviso o a la publicación citada.{' '}
+      <a href="/criterios/">Cómo verificamos los casos</a>
+    </p>
+  </section>
+</Layout>
+<script src="../registro.ts"></script>

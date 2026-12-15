@@ -1,0 +1,10 @@
+node_modules/
+.astro/
+dist/
+.cloudflare/
+.env*
+.dev.vars*
+.DS_Store
+*.pem
+*.key
+config.local.json

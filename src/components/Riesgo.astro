@@ -1,0 +1,12 @@
+---
+import { riesgos, type Brecha } from '../data/registro'
+interface Props {
+  nivel: Brecha['riesgo']
+}
+const { nivel } = Astro.props
+---
+
+<span class={'risk level' + riesgos.indexOf(nivel)}>
+  <i></i>
+  {nivel}
+</span>

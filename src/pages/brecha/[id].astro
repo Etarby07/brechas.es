@@ -1,0 +1,57 @@
+---
+import Layout from '../../components/Layout.astro'
+import Riesgo from '../../components/Riesgo.astro'
+import Icon from '../../components/Icon.astro'
+import { brechas, empresas, slug, fecha, historial, logo } from '../../data/registro'
+
+export const getStaticPaths = () => brechas.map((b) => ({ params: { id: slug(b) }, props: { b } }))
+const { b } = Astro.props
+const [nombre] = empresas[b.empresa]
+const count = historial(b.empresa).length
+const url = '/empresa/' + b.empresa + '/'
+---
+
+<Layout title={nombre + ' · ' + b.titulo} description={b.hechos}>
+  <article>
+    <a class="back" href="/#registro">
+      <Icon name="back" />
+      Todas las brechas
+    </a>
+    <div class="meta">
+      <a href={url}>
+        <img src={logo(b.empresa)} width="30" height="30" alt="" />
+        {nombre}
+      </a>
+      <time datetime={b.fecha}>{fecha(b.fecha)}</time>
+    </div>
+    <h1>{b.titulo}</h1>
+    <div class="rating">
+      Riesgo estimado <Riesgo nivel={b.riesgo} /> <a href="/criterios/#riesgo">¿Cómo lo valoramos?</a>
+    </div>
+    <h2>Qué pasó</h2>
+    <p>{b.hechos}</p>
+    <h2>Qué datos pudieron quedar expuestos</h2>
+    <p>{b.datos}</p>
+    <h2>Qué hizo la empresa</h2>
+    <p>{b.respuesta}</p>
+    <h2>Qué puedes hacer</h2>
+    <p>{b.consejo}</p>
+    <p>
+      Si necesitas ayuda, puedes llamar al <a href="tel:017">017</a>, la{' '}
+      <a href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">línea gratuita de INCIBE</a>.
+    </p>
+    <h2>Fuentes</h2>
+    <ul class="sources">
+      {b.fuentes.map(([label, href]) => (
+        <li>
+          <a href={href}>
+            {label} <Icon name="external" size={15} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="history" href={url}>
+      Historial de {nombre} · {count} {count === 1 ? 'brecha' : 'brechas'} <Icon name="arrow" />
+    </a>
+  </article>
+</Layout>

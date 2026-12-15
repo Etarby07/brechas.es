@@ -1,0 +1,162 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+---
+
+<Layout
+  title="Avisar de una brecha"
+  description="Comunica una posible filtración sin dejar tu nombre ni tu correo. No envíes datos personales ni archivos."
+>
+  <article>
+    <h1>Avisar de una brecha</h1>
+    <p>
+      ¿Conoces un incidente que aún no se ha hecho público? Cuéntanos qué empresa está implicada, cuándo
+      ocurrió y cómo podemos contrastarlo. También puedes corregir una ficha.
+    </p>
+    <h2>Sin dar tu nombre ni tu correo</h2>
+    <p>
+      El navegador cifra el mensaje antes de enviarlo. No incluyas información que te identifique,
+      contraseñas, documentos ni datos de personas afectadas.
+    </p>
+    <form id="aviso" method="post" autocomplete="off">
+      <label for="texto">Tu aviso</label>
+      <textarea
+        id="texto"
+        required
+        minlength="20"
+        maxlength="3000"
+        rows="6"
+        spellcheck="false"
+        aria-describedby="ayuda"
+      ></textarea>
+      <small id="ayuda">Entre 20 y 3.000 caracteres. Solo texto.</small>
+      <button disabled>
+        Enviar aviso cifrado <Icon name="arrow" />
+      </button>
+      <noscript>Activa JavaScript para cifrar y enviar el mensaje.</noscript>
+      <div role="status" id="estado"></div>
+    </form>
+    <p class="note">
+      El buzón conserva el aviso cifrado durante 30 días. No podemos responderte por esta vía. Ningún
+      canal garantiza anonimato absoluto. <a href="/criterios/">Más sobre privacidad</a>
+    </p>
+    <h2>Por correo electrónico</h2>
+    <p id="correo" hidden>
+      Escribe a <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> si quieres que podamos
+      responderte. El correo revela tu dirección al equipo y puede incluir otros datos que te
+      identifiquen.
+    </p>
+    <p id="pendiente">
+      El buzón de correo todavía no está verificado. Mientras tanto, utiliza el formulario.
+    </p>
+  </article>
+</Layout>
+<script>
+  import clave from '../clave.json'
+  fetch('/api/correo')
+    .then((res) => res.json())
+    .then(({ activo }) => {
+      if (activo) {
+        document.getElementById('correo')!.hidden = false
+        document.getElementById('pendiente')!.hidden = true
+      }
+    })
+    .catch(() => {})
+  const form = document.querySelector('form')!
+  const texto = document.querySelector('textarea')!
+  const button = form.querySelector('button')!
+  const estado = document.querySelector('#estado')!
+  if (crypto.subtle) button.disabled = false
+  else estado.textContent = 'Se necesita una conexión segura y un navegador compatible con Web Crypto.'
+  texto.addEventListener('input', () => texto.setCustomValidity(''))
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (button.disabled) return
+    const mensaje = texto.value.trim()
+    if (mensaje.length < 20) {
+      texto.setCustomValidity('Escribe al menos 20 caracteres sin contar los espacios de los extremos.')
+      texto.reportValidity()
+      return
+    }
+    button.disabled = texto.readOnly = true
+    estado.textContent = 'Cifrando y enviando…'
+    try {
+      const pub = await crypto.subtle.importKey(
+        'jwk',
+        clave,
+        { name: 'RSA-OAEP', hash: 'SHA-256' },
+        false,
+        ['wrapKey'],
+      )
+      const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt'])
+      const wrapped = await crypto.subtle.wrapKey('raw', key, pub, 'RSA-OAEP')
+      const iv = crypto.getRandomValues(new Uint8Array(12))
+      const data = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(mensaje),
+      )
+      const res = await fetch('/api/aviso', {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        body: new Blob([wrapped, iv, data], { type: 'application/octet-stream' }),
+      })
+      if (res.status === 201) {
+        texto.value = ''
+        estado.textContent = 'Aviso recibido. Gracias por ayudarnos a investigar.'
+      } else {
+        estado.textContent =
+          res.status === 429
+            ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
+            : 'No se pudo guardar el aviso. Vuelve a intentarlo más tarde.'
+      }
+    } catch {
+      estado.textContent =
+        'No hemos podido confirmar el envío. Comprueba tu conexión e inténtalo de nuevo.'
+    } finally {
+      button.disabled = texto.readOnly = false
+    }
+  })
+</script>
+<style>
+  form {
+    margin: 24px 0;
+  }
+  label {
+    font-weight: 550;
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    margin: 7px 0;
+    padding: 14px;
+    resize: vertical;
+    font-size: 16px;
+  }
+  small {
+    color: var(--muted);
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    background: var(--ink);
+    color: white;
+    padding: 13px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  button:hover {
+    background: #39393c;
+    color: white;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  #estado {
+    font-weight: 550;
+  }
+</style>

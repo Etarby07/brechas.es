@@ -1,0 +1,74 @@
+---
+import '../styles/global.css'
+import Icon from './Icon.astro'
+import { fecha, revision } from '../data/registro'
+import serif from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-standard-normal.woff2?url'
+import sans from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+const {
+  title,
+  description = 'Consulta las brechas de seguridad y datos personales en España, el historial de cada empresa y el manifiesto ciudadano por nuestra privacidad.',
+} = Astro.props
+const home = Astro.url.pathname === '/'
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{home ? 'brechas.es · Registro ciudadano de brechas de seguridad en España' : title+' · brechas.es'}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title || 'brechas.es'} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">
+      Saltar al contenido
+    </a>
+    <header class="frame">
+      {home ? (
+        <span class="update">
+          <i></i>
+          <span class="longdate">Actualizado el {fecha(revision)}</span>
+          <span class="shortdate">Actualizado {fecha(revision, true)}</span>
+        </span>
+      ) : (
+        <a href="/" class="brand">
+          <img src="/huella.svg" width="30" height="32" alt="" />
+          brechas.es
+        </a>
+      )}
+      {Astro.url.pathname.startsWith('/avisar') ? (
+        <a href="/" class="action">
+          <Icon name="back" /> Registro
+        </a>
+      ) : (
+        <a href="/avisar/" class="action">
+          <Icon name="mail" /> Avisar de una brecha
+        </a>
+      )}
+    </header>
+    <main class="frame" id="contenido">
+      <slot />
+    </main>
+    <footer class="frame">
+      <a href="/" class="brand">
+        <img src="/huella.svg" width="24" height="26" alt="" />
+        brechas.es
+      </a>
+      <nav>
+        <a href="/manifiesto/">Manifiesto</a>
+        <a href="/criterios/">Criterios y privacidad</a>
+        <a href="/avisar/">Enviar aviso</a>
+        <a href="https://github.com/midudev/brechas.es" class="source">
+          <span>Código fuente</span>
+          <Icon name="external" size={15} />
+        </a>
+      </nav>
+    </footer>
+  </body>
+</html>
