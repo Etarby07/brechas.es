@@ -312,6 +312,11 @@
 .descargas a:hover {
   border-color: #aba9a6;
 }
+/* Aquí la separación la pone el gap del enlace: el espacio duro del icono no debe ocupar sitio. */
+.descargas .externo {
+  display: flex;
+  font-size: 0;
+}
 .estadisticas section > .grafica,
 .estadisticas section > .pareja {
   margin-top: 48px;
