@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro'
-import Icon from '../components/Icon.astro'
+const minimo = 20
+const maximo = 3000
 ---
 
 <Layout
@@ -19,20 +20,53 @@ import Icon from '../components/Icon.astro'
       contraseñas, documentos ni datos de personas afectadas.
     </p>
     <form id="aviso" method="post" autocomplete="off">
-      <label for="texto">Tu aviso</label>
-      <textarea
-        id="texto"
-        required
-        minlength="20"
-        maxlength="3000"
-        rows="6"
-        spellcheck="false"
-        aria-describedby="ayuda"
-      ></textarea>
-      <small id="ayuda">Entre 20 y 3.000 caracteres. Solo texto.</small>
-      <button disabled>
-        Enviar aviso cifrado <Icon name="arrow" />
-      </button>
+      <div class="carta">
+        <label for="texto">
+          Tu aviso
+          <span class="sello" aria-hidden="true">
+            <svg viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.2">
+              {[3, 10, 17, 24].map((y) => (
+                <path d={'M1 ' + y + ' q8 -5 16 0 t16 0 t16 0 t14 0'} />
+              ))}
+            </svg>
+            <img src="/huella.svg" width="46" height="52" alt="" />
+          </span>
+        </label>
+        <textarea
+          id="texto"
+          required
+          minlength={minimo}
+          maxlength={maximo}
+          rows="5"
+          spellcheck="false"
+          placeholder="Escribe aquí lo que ha ocurrido…"
+          aria-describedby="ayuda estado"
+        ></textarea>
+        <div class="acciones">
+          <small id="ayuda">
+            <span class="cuenta">
+              <span id="usados">0</span> / {maximo.toLocaleString('es-ES', { useGrouping: 'always' })}
+            </span>
+            <span id="minimo">Mínimo {minimo} caracteres</span>
+          </small>
+          <button type="submit" disabled>
+            <span>Enviar aviso cifrado</span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 3 2.8 10.2l7.8 3.2 3.2 7.8L21 3Zm0 0L10.6 13.4" />
+            </svg>
+          </button>
+        </div>
+      </div>
       <noscript>Activa JavaScript para cifrar y enviar el mensaje.</noscript>
       <div role="status" id="estado"></div>
     </form>
@@ -68,17 +102,36 @@ import Icon from '../components/Icon.astro'
   const estado = document.querySelector('#estado')!
   if (crypto.subtle) button.disabled = false
   else estado.textContent = 'Se necesita una conexión segura y un navegador compatible con Web Crypto.'
-  texto.addEventListener('input', () => texto.setCustomValidity(''))
+  const usados = form.querySelector('#usados')!
+  const ayuda = form.querySelector('#minimo')!
+  const formato = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
+  const actualizarCuenta = () => {
+    usados.textContent = formato.format(texto.value.length)
+    const faltan = texto.minLength - texto.value.trim().length
+    if (!texto.value) ayuda.textContent = `Mínimo ${texto.minLength} caracteres`
+    else if (faltan > 0)
+      ayuda.textContent = faltan === 1 ? 'Falta 1 carácter' : `Faltan ${faltan} caracteres`
+    else ayuda.textContent = 'Solo texto'
+  }
+  window.addEventListener('pageshow', actualizarCuenta)
+  texto.addEventListener('input', () => {
+    actualizarCuenta()
+    texto.removeAttribute('aria-invalid')
+    if (crypto.subtle) estado.textContent = ''
+  })
+  form.noValidate = true
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     if (button.disabled) return
     const mensaje = texto.value.trim()
-    if (mensaje.length < 20) {
-      texto.setCustomValidity('Escribe al menos 20 caracteres sin contar los espacios de los extremos.')
-      texto.reportValidity()
+    if (mensaje.length < texto.minLength) {
+      texto.setAttribute('aria-invalid', 'true')
+      estado.textContent = `Escribe al menos ${texto.minLength} caracteres. Los espacios al inicio y al final no cuentan.`
+      texto.focus()
       return
     }
     button.disabled = texto.readOnly = true
+    button.setAttribute('aria-busy', 'true')
     estado.textContent = 'Cifrando y enviando…'
     try {
       const pub = await crypto.subtle.importKey(
@@ -104,6 +157,7 @@ import Icon from '../components/Icon.astro'
       })
       if (res.status === 201) {
         texto.value = ''
+        actualizarCuenta()
         estado.textContent = 'Aviso recibido. Gracias por ayudarnos a investigar.'
       } else {
         estado.textContent =
@@ -115,48 +169,192 @@ import Icon from '../components/Icon.astro'
       estado.textContent =
         'No hemos podido confirmar el envío. Comprueba tu conexión e inténtalo de nuevo.'
     } finally {
+      button.removeAttribute('aria-busy')
       button.disabled = texto.readOnly = false
     }
   })
 </script>
 <style>
   form {
-    margin: 24px 0;
+    margin: 30px 0 20px;
   }
-  label {
-    font-weight: 550;
+  .carta {
+    padding: 18px 26px 22px;
+    background: #fffefa;
+    border: 1px solid #dedbd4;
+    border-radius: 12px;
+    box-shadow:
+      0 2px 3px #211d1305,
+      0 8px 26px #211d1306;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
-  textarea {
-    display: block;
-    width: 100%;
-    margin: 7px 0;
-    padding: 14px;
-    resize: vertical;
-    font-size: 16px;
+  .carta:has(textarea:focus) {
+    border-color: #787570;
+    box-shadow: 0 0 0 3px #19191b0a;
   }
-  small {
-    color: var(--muted);
+  .carta:has(textarea[aria-invalid]) {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px #c32a210d;
   }
-  button {
+  label,
+  .acciones,
+  #ayuda,
+  button,
+  .sello {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 20px 0;
+  }
+  label,
+  .acciones {
+    justify-content: space-between;
+  }
+  label {
+    font: 500 25px/1.2 var(--serif);
+    letter-spacing: -0.04em;
+    cursor: text;
+  }
+  .sello {
+    transform: rotate(6deg);
+    color: #d9382d;
+    pointer-events: none;
+  }
+  .sello svg {
+    width: 55px;
+    margin-right: -8px;
+    opacity: 0.6;
+    transform: rotate(-10deg) translateY(3px);
+    z-index: 1;
+  }
+  .sello img {
+    background: #fff0eb;
+    border: 1px dashed #d9382d;
+    outline: 1px solid #ea8177;
+    outline-offset: -5px;
+    padding: 9px 7px;
+    object-fit: contain;
+  }
+  textarea {
+    --renglon: 32px;
+    display: block;
+    margin: 12px 0 20px;
+    width: 100%;
+    min-height: calc(var(--renglon) * 4);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    resize: vertical;
+    color: var(--ink);
+    caret-color: var(--red);
+    font: 400 18px/var(--renglon) var(--serif);
+    background: repeating-linear-gradient(
+        transparent 0 calc(var(--renglon) - 1px),
+        #e6e3dd calc(var(--renglon) - 1px) var(--renglon)
+      )
+      local;
+  }
+  textarea::placeholder {
+    font-style: italic;
+    color: #716c65;
+    opacity: 1;
+  }
+  .acciones {
+    gap: 16px;
+  }
+  #ayuda {
+    font-size: 13px;
+    color: var(--muted);
+    gap: 11px;
+  }
+  .cuenta {
+    font-variant-numeric: tabular-nums;
+  }
+  #usados {
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .cuenta + span {
+    border-left: 1px solid #d6d3cd;
+    padding-left: 11px;
+    line-height: 1.15;
+  }
+  button {
+    justify-content: center;
+    gap: 14px;
+    padding: 0 20px 0 23px;
+    min-height: 47px;
     background: var(--ink);
     color: white;
-    padding: 13px 20px;
-    border-radius: 8px;
-    font-weight: 500;
+    font-weight: 520;
+    font-size: 14px;
+    border-radius: 50px;
+    transition: background 0.18s;
   }
-  button:hover {
-    background: #39393c;
+  button svg {
+    transition: transform 0.18s;
+  }
+  button:hover:not(:disabled),
+  button:focus-visible {
+    background: var(--red);
     color: white;
   }
+  button:hover:not(:disabled) svg {
+    transform: translate(2px, -2px);
+  }
   button:disabled {
-    opacity: 0.6;
+    background: #686766;
+    color: white;
     cursor: default;
   }
-  #estado {
-    font-weight: 550;
+  button[aria-busy] {
+    cursor: wait;
+  }
+  #estado:not(:empty),
+  noscript {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  form:has([aria-invalid]) #estado {
+    color: var(--red);
+  }
+  @media (max-width: 600px) {
+    .carta {
+      padding: 16px 18px 18px;
+    }
+    label {
+      font-size: 23px;
+    }
+    .sello {
+      transform: rotate(6deg) scale(0.86);
+      transform-origin: right;
+    }
+    textarea {
+      margin: 8px 0 14px;
+      font-size: 17px;
+    }
+    .acciones {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #ayuda {
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .cuenta + span {
+      border: none;
+      padding: 0;
+    }
+  }
+  @media (forced-colors: active) {
+    textarea:focus {
+      outline: 2px solid Highlight;
+    }
+    button {
+      border: 1px solid ButtonText;
+    }
   }
 </style>
