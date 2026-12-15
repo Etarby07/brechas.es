@@ -30,7 +30,7 @@ Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con 
 2. Crea una migración en `migrations` con el número siguiente, como `0003_nombre.sql`. Toma como modelo `0002_registro.sql`. No modifiques una migración ya aplicada: corrige los datos con otra.
 3. Añade la empresa en `empresas` si falta y su icono en `public/logos/<id>.png`. Usa su identificador existente si ya figura en el registro.
 4. Añade la ficha en `brechas` con la fecha de la comunicación o publicación citada. Distingue la fecha del incidente en el relato. Actualiza la ficha existente si cambia el alcance del mismo incidente. La combinación de empresa y fecha determina la URL y debe ser única.
-5. Distingue las categorías potencialmente afectadas de las confirmadas y las cifras de tarjetas, registros y personas. Documenta las medidas y añade en `fuentes` al menos un enlace. Revisa el criterio de riesgo en `src/pages/criterios.astro`.
+5. Distingue las categorías potencialmente afectadas de las confirmadas y las cifras de tarjetas, registros y personas. Documenta las medidas y añade en `fuentes` al menos un enlace. Busca siempre el aviso oficial en la web de la entidad, de su matriz o del proveedor atacado. Si existe, ponlo primero con el orden 0 y conserva también las fuentes externas. Si ya no está publicado, enlaza la copia de Internet Archive e indícalo en el título. Revisa el criterio de riesgo en `src/pages/criterios.astro`.
 6. Comprueba el resultado con `pnpm datos` y `pnpm test`, y publica con `pnpm datos --remoto`. Los cambios de datos se ven en unos minutos sin volver a desplegar. Si añades un icono, despliega antes el sitio.
 
 ## Estadísticas de la AEPD
