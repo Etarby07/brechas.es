@@ -8,5 +8,5 @@ const { href, class: clase } = Astro.props
 ---
 
 <a href={href} class={clase} target="_blank" rel="noopener"
-  ><slot /> <Icon name="external" size={15} /><span class="sr"> (se abre en una pestaña nueva)</span></a
+  ><slot /><span class="externo">&nbsp;<Icon name="external" size={15} /></span><span class="sr"> (se abre en una pestaña nueva)</span></a
 >
