@@ -87,6 +87,7 @@ footer,
 .update,
 .risk,
 .back,
+header nav,
 footer nav {
   display: flex;
   align-items: center;
@@ -98,6 +99,9 @@ footer {
 header {
   height: 88px;
   font-size: 13px;
+}
+header nav {
+  gap: 26px;
 }
 .update {
   gap: 9px;
@@ -203,6 +207,12 @@ footer nav {
     height: 68px;
     font-size: 12px;
   }
+  header nav {
+    gap: 16px;
+  }
+  .resto {
+    display: none;
+  }
   .update {
     gap: 6px;
     line-height: 1.35;
@@ -239,6 +249,11 @@ footer nav {
   }
   header {
     font-size: 11px;
+  }
+}
+@media (max-width: 340px) {
+  header nav svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

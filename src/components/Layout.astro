@@ -211,15 +211,27 @@ const schema = {
           brechas.es
         </a>
       )}
-      {Astro.url.pathname.startsWith('/avisar') ? (
-        <a href="/" class="action">
-          <Icon name="back" /> Registro
+      <nav aria-label="Principal">
+        <a
+          href="/estadisticas/"
+          class="action"
+          aria-current={path === '/estadisticas/' ? 'page' : undefined}
+        >
+          <Icon name="chart" /> Estadísticas
         </a>
-      ) : (
-        <a href="/avisar/" class="action">
-          <Icon name="mail" /> Avisar de una brecha
-        </a>
-      )}
+        {path === '/avisar/' ? (
+          <a href="/" class="action">
+            <Icon name="back" /> Registro
+          </a>
+        ) : (
+          <a href="/avisar/" class="action" aria-label="Avisar de una brecha">
+            <Icon name="mail" />
+            <span>
+              Avisar<span class="resto"> de una brecha</span>
+            </span>
+          </a>
+        )}
+      </nav>
     </header>
     <main class="frame" id="contenido">
       <slot />
