@@ -151,6 +151,30 @@ const schema = {
       : []),
   ],
 }
+const pie: [string, [string, string][]][] = [
+  [
+    'Registro',
+    [
+      ['Brechas', '/brechas/'],
+      ['Empresas', '/empresas/'],
+      ['Estadísticas', '/estadisticas/'],
+    ],
+  ],
+  [
+    'Proyecto',
+    [
+      ['Manifiesto', '/manifiesto/'],
+      ['Criterios y privacidad', '/criterios/'],
+    ],
+  ],
+  [
+    'Colabora',
+    [
+      ['Avisar de una brecha', '/avisar/'],
+      ['Código fuente', 'https://github.com/midudev/brechas.es'],
+    ],
+  ],
+]
 ---
 
 <!doctype html>
@@ -246,21 +270,41 @@ const schema = {
     <main class="frame" id="contenido">
       <slot />
     </main>
-    <footer class="frame">
-      <a href="/" class="brand">
-        <img src="/huella.svg" width="24" height="26" alt="" />
-        brechas.es
-      </a>
-      <nav>
-        <a href="/manifiesto/">Manifiesto</a>
-        <a href="/estadisticas/">Estadísticas</a>
-        <a href="/criterios/">Criterios y privacidad</a>
-        <a href="/avisar/">Enviar aviso</a>
-        <a href="/criterios/#responsable">Creado por midudev</a>
-        <Externo href="https://github.com/midudev/brechas.es" class="source">
-          <span>Código fuente</span>
-        </Externo>
-      </nav>
+    <footer>
+      <div class="frame">
+        <div class="lema">
+          <a href="/" class="brand">
+            <img src="/huella.svg" width="30" height="32" alt="" />
+            brechas.es
+          </a>
+          <p>Registro ciudadano de brechas de seguridad en España</p>
+        </div>
+        <nav aria-label="Pie de página">
+          {pie.map(([titulo, enlaces]) => (
+            <div>
+              <h2>{titulo}</h2>
+              <ul>
+                {enlaces.map(([texto, href]) => (
+                  <li>
+                    {href.startsWith('/') ? (
+                      <a href={href} aria-current={path === href ? 'page' : undefined}>
+                        {texto}
+                      </a>
+                    ) : (
+                      <Externo href={href} class="source">
+                        {texto}
+                      </Externo>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <p class="credito">
+          Creado por <a href="/criterios/#responsable">midudev</a>, sin patrocinadores.
+        </p>
+      </div>
     </footer>
   </body>
 </html>

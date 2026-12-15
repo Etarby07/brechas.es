@@ -147,7 +147,7 @@ if (host) {
       assert.equal(contar(html, enlaces), listas.get(path), path)
       assert.equal(page.mainEntity.itemListElement.length, listas.get(path), path)
     }
-    if (path === '/manifiesto/') assert.equal(contar(html, /<li\b/g), 8)
+    if (path === '/manifiesto/') assert.equal(contar(html.split('<footer')[0], /<li\b/g), 8)
   }
 
   for (let i = 0; i < paginas.length; i += 4)

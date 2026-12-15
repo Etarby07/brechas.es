@@ -32,6 +32,7 @@
 }
 body {
   margin: 0;
+  min-height: 100dvh;
   color: var(--ink);
   font:
     15px/1.5 RegistroSans,
@@ -81,22 +82,17 @@ button:hover {
   margin: auto;
 }
 header,
-footer,
 .action,
 .brand,
 .update,
 .risk,
 .back,
-header nav,
-footer nav {
+header nav {
   display: flex;
   align-items: center;
 }
-header,
-footer {
-  justify-content: space-between;
-}
 header {
+  justify-content: space-between;
   height: 88px;
   font-size: 13px;
 }
@@ -167,29 +163,82 @@ textarea {
 .level3 i {
   background: #5f9f6b;
 }
-.note,
-footer {
+.note {
   font-size: 13px;
   color: var(--muted);
-}
-.note {
   margin-top: 24px;
   text-wrap: balance;
 }
-footer.frame {
-  margin-top: 80px;
-  padding: 32px 0 52px;
-  border-top: 1px solid var(--line);
-  gap: 24px;
-  flex-wrap: wrap;
+footer {
+  position: sticky;
+  top: 100dvh;
+  margin-top: 96px;
+  overflow: hidden;
+  background: #f6f6f5;
+  color: var(--muted);
+  font-size: 14px;
+}
+footer::before {
+  content: '';
+  position: absolute;
+  top: -210px;
+  left: calc(50% - 860px);
+  width: 900px;
+  aspect-ratio: 72 / 76;
+  background: #eeedeb;
+  mask: url('/huella.svg') center / contain no-repeat;
+}
+footer .frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 72px 48px;
+  padding: 64px 0 36px;
 }
 footer .brand {
-  font-size: 22px;
+  width: fit-content;
   color: var(--ink);
 }
+.lema p {
+  max-width: 15em;
+  margin-top: 16px;
+  font: 400 19px/1.4 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
 footer nav {
-  gap: 25px;
-  flex-wrap: wrap;
+  display: flex;
+  gap: 64px;
+}
+footer h2 {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+}
+footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+footer li a {
+  display: inline-flex;
+  padding: 5px 0;
+}
+footer a[aria-current] {
+  color: var(--ink);
+}
+footer a:hover {
+  color: var(--red);
+}
+.credito {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.credito a {
+  color: var(--ink);
+  text-decoration: underline;
 }
 @media (max-width: 940px) {
   .frame {
@@ -239,8 +288,23 @@ footer nav {
     width: 7px;
     height: 7px;
   }
+  footer::before {
+    top: 60px;
+    left: auto;
+    right: -230px;
+    width: 560px;
+  }
+  footer .frame {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    padding: 48px 0 28px;
+  }
   footer nav {
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 32px 56px;
+  }
+  footer li a {
+    padding: 8px 0;
   }
 }
 @media (max-width: 380px) {
