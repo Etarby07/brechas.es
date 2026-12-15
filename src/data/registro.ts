@@ -39,8 +39,7 @@ export interface Empresa extends Distintivos {
 
 export const slug = (b: Pick<Resumen, 'empresa' | 'fecha'>) => b.empresa + '-' + b.fecha
 export const original = (id: string) => '/logos/' + id + '.png'
-export const miniatura = (id: string) => '/logos/' + id + '.webp'
-export const logo = import.meta.env?.PROD ? miniatura : original
+export const miniatura = (id: string, formato: 'avif' | 'webp') => '/logos/' + id + '.' + formato
 export const fecha = (iso: string, corta = false) =>
   new Date(iso).toLocaleDateString('es-ES', {
     timeZone: 'UTC',

@@ -3,13 +3,13 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
 import { ruta } from '../src/data/filtros.ts'
-import { logo, riesgos, slug } from '../src/data/registro.ts'
+import { original, riesgos, slug } from '../src/data/registro.ts'
 
 const { brechas, empresas, historial, fuentes } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
 for (const { id, sector, publica, participacion_publica } of empresas) {
-  accessSync('public' + logo(id))
+  accessSync('public' + original(id))
   assert(historial.has(id), 'Empresa sin brechas: ' + id)
   assert(sector !== 'Administración' || publica, 'Falta la etiqueta del sector público en ' + id)
   assert(!publica || !participacion_publica, 'Etiquetas públicas incompatibles en ' + id)

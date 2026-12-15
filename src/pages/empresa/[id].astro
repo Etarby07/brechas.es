@@ -2,9 +2,10 @@
 import Layout from '../../components/Layout.astro'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
+import Logo from '../../components/Logo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import { historial } from '../../data/consultas'
-import { slug, fecha, logo } from '../../data/registro'
+import { slug, fecha } from '../../data/registro'
 
 export const prerender = false
 
@@ -30,7 +31,7 @@ const { nombre, sector, casos } = empresa
       Todas las empresas
     </a>
     <div class="meta">
-      <img width="40" height="40" src={logo(id)} alt="" />
+      <Logo {id} size={40} />
       {sector}
       <Etiquetas {empresa} enlaces />
     </div>

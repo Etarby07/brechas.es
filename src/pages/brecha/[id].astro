@@ -4,9 +4,10 @@ import Etiquetas from '../../components/Etiquetas.astro'
 import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
+import Logo from '../../components/Logo.astro'
 import { ruta } from '../../data/filtros'
 import { ficha } from '../../data/consultas'
-import { fecha, logo } from '../../data/registro'
+import { fecha } from '../../data/registro'
 
 export const prerender = false
 
@@ -34,7 +35,7 @@ const url = '/empresa/' + b.empresa + '/'
     </a>
     <div class="meta">
       <a href={url}>
-        <img src={logo(b.empresa)} width="30" height="30" alt="" />
+        <Logo id={b.empresa} size={30} />
         {nombre}
       </a>
       <Etiquetas empresa={b} porConfirmar={!!b.revisar} enlaces />

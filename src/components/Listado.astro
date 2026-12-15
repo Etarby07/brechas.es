@@ -5,9 +5,10 @@ import Etiquetas from './Etiquetas.astro'
 import Filas from './Filas.astro'
 import Icon from './Icon.astro'
 import Layout from './Layout.astro'
+import Logo from './Logo.astro'
 import * as datos from '../data/consultas'
 import { describir, ruta, type Filtros, type Vista } from '../data/filtros'
-import { fecha, logo, slug } from '../data/registro'
+import { fecha, slug } from '../data/registro'
 
 interface Props {
   vista: Vista
@@ -71,14 +72,7 @@ const total =
           {empresas.map((e, i) => (
             <a class="row grid" href={`/empresa/${e.id}/`}>
               <strong>
-                <img
-                  width="28"
-                  height="28"
-                  src={logo(e.id)}
-                  loading={i < 6 ? 'eager' : 'lazy'}
-                  fetchpriority="low"
-                  alt=""
-                />
+                <Logo id={e.id} size={28} loading={i < 6 ? 'eager' : 'lazy'} fetchpriority="low" />
                 <span class="nombre">
                   {e.nombre}{' '}
                   <Etiquetas empresa={e} iconos />

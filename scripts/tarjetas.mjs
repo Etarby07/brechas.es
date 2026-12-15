@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { leerRegistro } from './registro.mjs'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
@@ -94,19 +94,27 @@ export async function tarjetas({ dir }) {
       'Riesgo estimado ' + b.riesgo.toLowerCase(),
       b.empresa,
     )
-  // Los logos se muestran a 26–40 px. Conservamos el original para las tarjetas.
-  const icono = createCanvas(80, 80)
-  const pincel = icono.getContext('2d')
-  pincel.imageSmoothingQuality = 'high'
+  // Los logos se muestran a 26–40 px. El original solo se usa en las tarjetas y no se publica.
+  async function iconos({ id }) {
+    const marca = await loadImage('public' + original(id))
+    const mayor = Math.max(marca.width, marca.height)
+    const lado = Math.min(80, mayor)
+    const w = (marca.width * lado) / mayor
+    const h = (marca.height * lado) / mayor
+    const icono = createCanvas(lado, lado)
+    const pincel = icono.getContext('2d')
+    pincel.imageSmoothingQuality = 'high'
+    pincel.drawImage(marca, (lado - w) / 2, (lado - h) / 2, w, h)
+    const destino = (path) => new URL(path.slice(1), dir)
+    await writeFile(
+      destino(miniatura(id, 'avif')),
+      await icono.encode('avif', { quality: 50, speed: 0, threads: 1 }),
+    )
+    await writeFile(destino(miniatura(id, 'webp')), await icono.encode('webp', 85))
+    await rm(destino(original(id)))
+  }
+  await Promise.all(empresas.map(iconos))
   for (const e of empresas) {
-    const marca = await loadImage('public' + original(e.id))
-    const escala = 80 / Math.max(marca.width, marca.height)
-    const w = marca.width * escala
-    const h = marca.height * escala
-    pincel.clearRect(0, 0, 80, 80)
-    pincel.drawImage(marca, (80 - w) / 2, (80 - h) / 2, w, h)
-    await writeFile(new URL(miniatura(e.id).slice(1), dir), await icono.encode('webp', 92))
-
     const casos = historial.get(e.id)
     const total = casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
     await guardar(

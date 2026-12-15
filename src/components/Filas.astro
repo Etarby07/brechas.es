@@ -1,8 +1,9 @@
 ---
 import Etiquetas from './Etiquetas.astro'
 import Icon from './Icon.astro'
+import Logo from './Logo.astro'
 import Riesgo from './Riesgo.astro'
-import { fecha, logo, slug, type Resumen } from '../data/registro'
+import { fecha, slug, type Resumen } from '../data/registro'
 
 interface Props {
   brechas: Resumen[]
@@ -22,14 +23,7 @@ interface Props {
     <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
       <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
       <strong>
-        <img
-          width="28"
-          height="28"
-          src={logo(b.empresa)}
-          loading={i < 6 ? 'eager' : 'lazy'}
-          fetchpriority="low"
-          alt=""
-        />
+        <Logo id={b.empresa} size={28} loading={i < 6 ? 'eager' : 'lazy'} fetchpriority="low" />
         <span class="nombre">
           {b.nombre}{' '}
           <Etiquetas empresa={b} porConfirmar={!!b.revisar} iconos />
