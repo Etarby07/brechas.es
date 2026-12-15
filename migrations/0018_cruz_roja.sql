@@ -1,0 +1,6 @@
+-- Aviso de Cruz Roja del 2 de octubre de 2025 por el ataque a un proveedor de atención telefónica.
+INSERT INTO brechas (empresa, fecha, riesgo, resumen, titulo, hechos, datos, respuesta, consejo, revision) VALUES
+  ('cruzroja', '2025-10-02', 'Alto', 'Datos bancarios y de afiliación', 'Posible acceso a datos de socios y donantes de Cruz Roja', 'Un proveedor externo de atención telefónica de Cruz Roja sufrió un ciberataque. La organización avisó el 2 de octubre de 2025 de que los datos de socios y donantes podían haber quedado comprometidos, aunque no tenía pruebas de que se hubieran extraído. No nombró al proveedor ni dio una cifra de afectados.', 'Información personal de socios y donantes, como datos bancarios y de afiliación.', 'Cruz Roja lo notificó a la AEPD, cortó las comunicaciones con el proveedor y reforzó la seguridad. Sus sistemas internos no se vieron afectados.', 'Si eras socio o donante en 2025, revisa los recibos de tu banco y desconfía de quien te llame en nombre de Cruz Roja para pedirte datos.', '2026-12-15');
+
+INSERT INTO fuentes (empresa, fecha, orden, titulo, url) VALUES
+  ('cruzroja', '2025-10-02', 1, 'Cruz Roja · Aviso a socios y donantes', 'https://www2.cruzroja.es/-/incidente-de-ciberseguridad-en-un-proveedor-de-contact-center');
