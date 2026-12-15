@@ -43,6 +43,7 @@ const { nombre, sector, casos } = empresa
         <div class="meta">
           <time datetime={c.fecha}>{fecha(c.fecha)}</time>
           <Riesgo nivel={c.riesgo} />
+          <Etiquetas porConfirmar={!!c.revisar} />
         </div>
         <h2>{c.titulo}</h2>
         <p>{c.resumen}</p>

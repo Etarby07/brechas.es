@@ -3,13 +3,20 @@ import '../styles/etiquetas.css'
 import type { Distintivos } from '../data/registro'
 
 interface Props {
-  empresa: Distintivos & { nombre: string }
+  empresa?: Distintivos & { nombre: string }
+  /** El alcance de la brecha sigue sin aclararse. */
+  porConfirmar?: boolean
   /** Enlaza cada etiqueta con los criterios. En las listas no, porque la fila ya es un enlace. */
   enlaces?: boolean
 }
-const { empresa, enlaces } = Astro.props
-const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
+const { empresa, porConfirmar, enlaces } = Astro.props
+const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa ?? {}
 const etiquetas = [
+  porConfirmar && {
+    clase: 'pendiente',
+    texto: 'Alcance por confirmar',
+    detalle: 'Aún no se ha aclarado si hubo datos personales afectados o cuáles',
+  },
   ibex35 && {
     clase: 'ibex',
     texto: (ibex35 === nombre ? '' : ibex35 + ' · ') + 'IBEX 35',

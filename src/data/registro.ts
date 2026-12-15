@@ -20,6 +20,8 @@ export interface Resumen extends Distintivos {
   resumen: string
   titulo: string
   datos: string
+  /** Día en que hay que volver a mirar el caso, o null si el alcance está claro. */
+  revisar: string | null
 }
 export interface Brecha extends Resumen {
   hechos: string

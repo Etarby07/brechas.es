@@ -23,6 +23,10 @@
   background: var(--ink);
   color: white;
 }
+.etiqueta.pendiente,
+.meta a.etiqueta.pendiente {
+  border-style: dashed;
+}
 .etiqueta.publica,
 .meta a.etiqueta.publica {
   background: #ecebe8;

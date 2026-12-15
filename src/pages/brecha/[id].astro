@@ -37,7 +37,7 @@ const url = '/empresa/' + b.empresa + '/'
         <img src={logo(b.empresa)} width="30" height="30" alt="" />
         {nombre}
       </a>
-      <Etiquetas empresa={b} enlaces />
+      <Etiquetas empresa={b} porConfirmar={!!b.revisar} enlaces />
       <time datetime={b.fecha}>{fecha(b.fecha)}</time>
     </div>
     <h1>{b.titulo}</h1>

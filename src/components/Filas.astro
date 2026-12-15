@@ -32,7 +32,7 @@ interface Props {
         />
         <span class="nombre">
           {b.nombre}
-          <Etiquetas empresa={b} />
+          <Etiquetas empresa={b} porConfirmar={!!b.revisar} />
         </span>
       </strong>
       <span class="data">{b.resumen}</span>

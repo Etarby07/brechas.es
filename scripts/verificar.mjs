@@ -23,6 +23,12 @@ const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
 for (const { url } of fuentes) new URL(url)
 console.log(brechas.length + ' brechas de ' + empresas.length + ' empresas')
+// Avisa sin fallar: una revisión atrasada no debe impedir publicar.
+const hoy = new Date().toISOString().slice(0, 10)
+for (const caso of brechas.filter((b) => b.revisar).sort((a, b) => a.revisar.localeCompare(b.revisar)))
+  console.log(
+    (caso.revisar <= hoy ? '⚠ Toca revisar ' : 'Por confirmar: ') + slug(caso) + ' · ' + caso.revisar,
+  )
 
 const host = process.argv[2]
 if (host) {
@@ -155,11 +161,18 @@ if (host) {
       assert.equal(page.mainEntity.itemListElement.length, listas.get(path), path)
     }
     const etiquetas = contar(html, /class="etiquetas"/g)
-    const empresa = path.match(/^\/(?:brecha|empresa)\/([a-z0-9]+)/)?.[1]
-    if (empresa) assert.equal(etiquetas, Number(etiquetadas.has(empresa)), path)
-    else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
-    else if (path === '/brechas/')
-      assert.equal(etiquetas, brechas.filter((b) => etiquetadas.has(b.empresa)).length, path)
+    const conEtiquetas = (b) => etiquetadas.has(b.empresa) || b.revisar
+    const [, tipo, empresa] = path.match(/^\/(brecha|empresa)\/([a-z0-9]+)/) ?? []
+    if (tipo === 'brecha') {
+      const caso = brechas.find((b) => path === `/brecha/${slug(b)}/`)
+      assert.equal(etiquetas, Number(!!conEtiquetas(caso)), path)
+      assert.equal(contar(html, /class="etiqueta pendiente"/g), Number(!!caso.revisar), path)
+    } else if (tipo === 'empresa') {
+      // La empresa lleva las suyas en la cabecera y cada caso abierto, la de alcance por confirmar.
+      const abiertos = historial.get(empresa).filter((b) => b.revisar).length
+      assert.equal(etiquetas, Number(etiquetadas.has(empresa)) + abiertos, path)
+    } else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
+    else if (path === '/brechas/') assert.equal(etiquetas, brechas.filter(conEtiquetas).length, path)
     if (path === '/manifiesto/') assert.equal(contar(html.split('<footer')[0], /<li\b/g), 8)
   }
 

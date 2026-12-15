@@ -3,7 +3,7 @@ import type { Filtros } from './filtros'
 import type { Brecha, Empresa, Resumen, Distintivos } from './registro'
 
 const distintivos = 'e.ibex35, e.gran_empresa, e.publica, e.participacion_publica'
-const columnas = `b.empresa, e.nombre, ${distintivos}, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos`
+const columnas = `b.empresa, e.nombre, ${distintivos}, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos, b.revisar`
 const tablas = 'brechas b JOIN empresas e ON e.id = b.empresa'
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
@@ -86,7 +86,7 @@ export async function historial(id: string) {
   const [empresa, casos] = await env.DB.batch<any>([
     env.DB.prepare(`SELECT e.nombre, e.sector, ${distintivos} FROM empresas e WHERE e.id = ?`).bind(id),
     env.DB.prepare(
-      'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta, revision FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
+      'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta, revision, revisar FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
     ).bind(id),
   ])
   if (!empresa.results.length) return null
@@ -94,7 +94,7 @@ export async function historial(id: string) {
     ...(empresa.results[0] as Distintivos & { nombre: string; sector: string }),
     casos: casos.results as Pick<
       Brecha,
-      'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta' | 'revision'
+      'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta' | 'revision' | 'revisar'
     >[],
   }
 }
