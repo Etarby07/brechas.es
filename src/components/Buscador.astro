@@ -89,36 +89,38 @@ const activos = !!(anio || riesgo || reiteradas)
     </div>
   </div>
   <div id="filtros" hidden={!activos}>
-    <div class="selects">
+    <div class="campos">
+      <div class="selects">
+        <label>
+          <Icon name="calendar" />
+          <select id="year" name="anio" aria-label="Año">
+            <option value="">Todos los años</option>
+            {anios.map((a) => (
+              <option selected={a === anio}>{a}</option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+        <label>
+          <Icon name="risk" />
+          <select id="risk" name="riesgo" aria-label="Riesgo">
+            <option value="">Todos los riesgos</option>
+            {riesgos.map((r, i) => (
+              <option class={'level' + i} value={clave(r)} selected={r === riesgo}>
+                {r}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+      </div>
       <label>
-        <Icon name="calendar" />
-        <select id="year" name="anio" aria-label="Año">
-          <option value="">Todos los años</option>
-          {anios.map((a) => (
-            <option selected={a === anio}>{a}</option>
-          ))}
-        </select>
-        <Icon name="chevron" size={16} />
+        <input id="repite" name="reiteradas" type="checkbox" value="1" checked={reiteradas} /> Con más de
+        una brecha
       </label>
-      <label>
-        <Icon name="risk" />
-        <select id="risk" name="riesgo" aria-label="Riesgo">
-          <option value="">Todos los riesgos</option>
-          {riesgos.map((r, i) => (
-            <option class={'level' + i} value={clave(r)} selected={r === riesgo}>
-              {r}
-            </option>
-          ))}
-        </select>
-        <Icon name="chevron" size={16} />
-      </label>
+      <button type="button" class="reset" id="limpiar">
+        Limpiar filtros
+      </button>
     </div>
-    <label>
-      <input id="repite" name="reiteradas" type="checkbox" value="1" checked={reiteradas} /> Con más de
-      una brecha
-    </label>
-    <button type="button" class="reset" id="limpiar">
-      Limpiar filtros
-    </button>
   </div>
 </form>

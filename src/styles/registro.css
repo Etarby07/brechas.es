@@ -5,7 +5,7 @@
 #filtrar,
 #orden,
 .manifest,
-#filtros,
+.campos,
 #filtros label {
   display: flex;
   align-items: center;
@@ -240,32 +240,37 @@
   height: 7px;
 }
 #filtros {
-  gap: 24px;
+  /* El panel se despliega en lugar de empujar la lista de golpe. Anima la fila y no la altura
+     porque Safari no sabe animar hasta una altura automática. */
+  display: grid;
+  grid-template-rows: 1fr;
   padding: 20px 0;
-  flex-wrap: wrap;
   font-size: 14px;
   border-bottom: 1px solid var(--line);
-  /* El panel se despliega en lugar de empujar la lista de golpe. */
-  interpolate-size: allow-keywords;
   overflow-y: clip;
   transition:
-    height 0.22s var(--ease-out),
+    grid-template-rows 0.22s var(--ease-out),
     padding 0.22s var(--ease-out),
     opacity 0.18s var(--ease-out),
     display 0.22s allow-discrete;
 }
 #filtros[hidden] {
-  height: 0;
+  grid-template-rows: 0fr;
   padding-block: 0;
   opacity: 0;
 }
 /* Solo al pulsar el botón: si la página ya llega filtrada, el panel aparece abierto. */
 @starting-style {
   #filtros[data-animar] {
-    height: 0;
+    grid-template-rows: 0fr;
     padding-block: 0;
     opacity: 0;
   }
+}
+.campos {
+  flex-wrap: wrap;
+  gap: 24px;
+  min-height: 0;
 }
 #filtros label {
   gap: 8px;
@@ -558,7 +563,7 @@ input[type='checkbox'] {
   .toolbar nav {
     gap: 24px;
   }
-  #filtros {
+  .campos {
     gap: 12px;
   }
   #brechas .head {
