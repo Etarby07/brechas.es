@@ -1,6 +1,7 @@
 ---
 import '../styles/registro.css'
 import Buscador from './Buscador.astro'
+import Etiquetas from './Etiquetas.astro'
 import Filas from './Filas.astro'
 import Icon from './Icon.astro'
 import Layout from './Layout.astro'
@@ -78,7 +79,10 @@ const total =
                   fetchpriority="low"
                   alt=""
                 />
-                {e.nombre}
+                <span class="nombre">
+                  {e.nombre}
+                  <Etiquetas empresa={e} />
+                </span>
               </strong>
               <span>{e.brechas}</span>
               <time datetime={e.ultima}>{fecha(e.ultima, true)}</time>

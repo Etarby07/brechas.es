@@ -8,10 +8,14 @@ import { logo, riesgos, slug } from '../src/data/registro.ts'
 const { brechas, empresas, historial, fuentes } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
-for (const { id } of empresas) {
+for (const { id, sector, publica } of empresas) {
   accessSync('public' + logo(id))
   assert(historial.has(id), 'Empresa sin brechas: ' + id)
+  assert(sector !== 'Administración' || publica, 'Falta la etiqueta del sector público en ' + id)
 }
+const etiquetadas = new Set(
+  empresas.filter((e) => e.ibex35 || e.gran_empresa || e.publica).map((e) => e.id),
+)
 const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
 for (const { url } of fuentes) new URL(url)
@@ -147,6 +151,12 @@ if (host) {
       assert.equal(contar(html, enlaces), listas.get(path), path)
       assert.equal(page.mainEntity.itemListElement.length, listas.get(path), path)
     }
+    const etiquetas = contar(html, /class="etiquetas"/g)
+    const empresa = path.match(/^\/(?:brecha|empresa)\/([a-z0-9]+)/)?.[1]
+    if (empresa) assert.equal(etiquetas, Number(etiquetadas.has(empresa)), path)
+    else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
+    else if (path === '/brechas/')
+      assert.equal(etiquetas, brechas.filter((b) => etiquetadas.has(b.empresa)).length, path)
     if (path === '/manifiesto/') assert.equal(contar(html.split('<footer')[0], /<li\b/g), 8)
   }
 

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro'
+import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import { historial } from '../../data/consultas'
@@ -31,6 +32,7 @@ const { nombre, sector, casos } = empresa
     <div class="meta">
       <img width="40" height="40" src={logo(id)} alt="" />
       {sector}
+      <Etiquetas {empresa} enlaces />
     </div>
     <h1>Historial de {nombre}</h1>
     <p>

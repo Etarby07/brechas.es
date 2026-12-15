@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro'
+import Etiquetas from '../../components/Etiquetas.astro'
 import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
@@ -36,6 +37,7 @@ const url = '/empresa/' + b.empresa + '/'
         <img src={logo(b.empresa)} width="30" height="30" alt="" />
         {nombre}
       </a>
+      <Etiquetas empresa={b} enlaces />
       <time datetime={b.fecha}>{fecha(b.fecha)}</time>
     </div>
     <h1>{b.titulo}</h1>

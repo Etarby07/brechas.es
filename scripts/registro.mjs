@@ -13,7 +13,7 @@ export function leerRegistro() {
     const brechas = consulta(
       'SELECT b.*, e.nombre FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY fecha DESC, empresa',
     )
-    const empresas = consulta('SELECT id, nombre, sector FROM empresas')
+    const empresas = consulta('SELECT id, nombre, sector, ibex35, gran_empresa, publica FROM empresas')
     const fuentes = consulta('SELECT empresa, fecha, url FROM fuentes')
     return { brechas, empresas, fuentes, historial: Map.groupBy(brechas, (b) => b.empresa) }
   } finally {

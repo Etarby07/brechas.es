@@ -1,0 +1,50 @@
+---
+import '../styles/etiquetas.css'
+import type { Distintivos } from '../data/registro'
+
+interface Props {
+  empresa: Distintivos & { nombre: string }
+  /** Enlaza cada etiqueta con los criterios. En las listas no, porque la fila ya es un enlace. */
+  enlaces?: boolean
+}
+const { empresa, enlaces } = Astro.props
+const { nombre, ibex35, gran_empresa, publica } = empresa
+const etiquetas = [
+  ibex35 && {
+    clase: 'ibex',
+    texto: (ibex35 === nombre ? '' : ibex35 + ' · ') + 'IBEX 35',
+    detalle:
+      ibex35 === nombre
+        ? 'Forma parte del IBEX 35'
+        : `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
+  },
+  publica && {
+    clase: 'publica',
+    texto: publica === 'empresa' ? 'Empresa pública' : 'Organismo público',
+    detalle:
+      publica === 'empresa'
+        ? 'Más de la mitad de su capital es público'
+        : 'Forma parte de una administración pública o depende de ella',
+  },
+  gran_empresa && {
+    clase: 'factura',
+    texto: 'Factura +1.000 M€',
+    detalle: 'Factura más de 1.000 millones de euros al año',
+  },
+].filter((e) => !!e)
+const Etiqueta = enlaces ? 'a' : 'span'
+---
+
+{etiquetas.length > 0 && (
+  <span class="etiquetas">
+    {etiquetas.map(({ clase, texto, detalle }) => (
+      <Etiqueta
+        class:list={['etiqueta', clase]}
+        title={detalle}
+        href={enlaces ? '/criterios/#etiquetas' : undefined}
+      >
+        {texto}
+      </Etiqueta>
+    ))}
+  </span>
+)}

@@ -1,4 +1,5 @@
 ---
+import Etiquetas from './Etiquetas.astro'
 import Icon from './Icon.astro'
 import Riesgo from './Riesgo.astro'
 import { fecha, logo, slug, type Resumen } from '../data/registro'
@@ -29,7 +30,10 @@ interface Props {
           fetchpriority="low"
           alt=""
         />
-        {b.nombre}
+        <span class="nombre">
+          {b.nombre}
+          <Etiquetas empresa={b} />
+        </span>
       </strong>
       <span class="data">{b.resumen}</span>
       <Riesgo nivel={b.riesgo} />

@@ -1,8 +1,9 @@
 import { env } from 'cloudflare:workers'
 import type { Filtros } from './filtros'
-import type { Brecha, Empresa, Resumen } from './registro'
+import type { Brecha, Empresa, Resumen, Distintivos } from './registro'
 
-const columnas = 'b.empresa, e.nombre, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos'
+const distintivos = 'e.ibex35, e.gran_empresa, e.publica'
+const columnas = `b.empresa, e.nombre, ${distintivos}, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos`
 const tablas = 'brechas b JOIN empresas e ON e.id = b.empresa'
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
@@ -51,7 +52,7 @@ export async function filtrar({ anio, riesgo, reiteradas, q, antiguas }: Filtros
 /** Empresas con su recuento completo, también cuando la lista está filtrada. */
 export async function empresas(ids?: Set<string>) {
   const { results } = await env.DB.prepare(
-    `SELECT e.id, e.nombre, count(*) brechas, max(b.fecha) ultima
+    `SELECT e.id, e.nombre, ${distintivos}, count(*) brechas, max(b.fecha) ultima
      FROM ${tablas} GROUP BY e.id`,
   ).all<Empresa>()
   return results
@@ -63,10 +64,9 @@ export async function ficha(slug: string) {
   const [, empresa, fecha] = /^([a-z0-9]+)-(\d{4}-\d\d-\d\d)$/.exec(slug) ?? []
   if (!empresa || !fecha) return null
   const [brecha, fuentes, total] = await env.DB.batch<any>([
-    env.DB.prepare(`SELECT b.*, e.nombre FROM ${tablas} WHERE b.empresa = ? AND b.fecha = ?`).bind(
-      empresa,
-      fecha,
-    ),
+    env.DB.prepare(
+      `SELECT b.*, e.nombre, ${distintivos} FROM ${tablas} WHERE b.empresa = ? AND b.fecha = ?`,
+    ).bind(empresa, fecha),
     env.DB.prepare(
       'SELECT titulo, url FROM fuentes WHERE empresa = ? AND fecha = ? ORDER BY orden',
     ).bind(empresa, fecha),
@@ -84,14 +84,14 @@ export async function ficha(slug: string) {
 
 export async function historial(id: string) {
   const [empresa, casos] = await env.DB.batch<any>([
-    env.DB.prepare('SELECT nombre, sector FROM empresas WHERE id = ?').bind(id),
+    env.DB.prepare(`SELECT e.nombre, e.sector, ${distintivos} FROM empresas e WHERE e.id = ?`).bind(id),
     env.DB.prepare(
       'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta, revision FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
     ).bind(id),
   ])
   if (!empresa.results.length) return null
   return {
-    ...(empresa.results[0] as { nombre: string; sector: string }),
+    ...(empresa.results[0] as Distintivos & { nombre: string; sector: string }),
     casos: casos.results as Pick<
       Brecha,
       'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta' | 'revision'

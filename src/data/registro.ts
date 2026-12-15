@@ -1,7 +1,16 @@
 export const riesgos = ['Muy alto', 'Alto', 'Medio', 'Bajo'] as const
 export type Riesgo = (typeof riesgos)[number]
 
-export interface Resumen {
+/** Columnas de la empresa que deciden sus etiquetas. */
+export interface Distintivos {
+  /** Sociedad del IBEX 35: la propia empresa o su matriz. */
+  ibex35: string | null
+  /** 1 si factura más de 1.000 millones de euros al año. */
+  gran_empresa: number
+  /** Empresa pública, organismo público o null si es privada. */
+  publica: 'empresa' | 'organismo' | null
+}
+export interface Resumen extends Distintivos {
   empresa: string
   nombre: string
   fecha: string
@@ -17,7 +26,7 @@ export interface Brecha extends Resumen {
   revision: string
   fuentes: [string, string][]
 }
-export interface Empresa {
+export interface Empresa extends Distintivos {
   id: string
   nombre: string
   brechas: number
