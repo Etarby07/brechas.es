@@ -28,12 +28,17 @@
   background: #ecebe8;
   border-color: #ecebe8;
 }
+.etiqueta.participada,
+.meta a.etiqueta.participada {
+  border-color: #c9c6c0;
+}
 .meta a.etiqueta {
   font-size: 12px;
   padding: 3px 8px;
 }
 .meta a.etiqueta:hover,
-.meta a.etiqueta.publica:hover {
+.meta a.etiqueta.publica:hover,
+.meta a.etiqueta.participada:hover {
   border-color: var(--red);
   color: var(--red);
 }

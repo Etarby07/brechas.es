@@ -9,6 +9,8 @@ export interface Distintivos {
   gran_empresa: number
   /** Empresa pública, organismo público o null si es privada. */
   publica: 'empresa' | 'organismo' | null
+  /** Administración con menos de la mitad del capital, como «SEPI, 10 %». */
+  participacion_publica: string | null
 }
 export interface Resumen extends Distintivos {
   empresa: string

@@ -8,13 +8,16 @@ import { logo, riesgos, slug } from '../src/data/registro.ts'
 const { brechas, empresas, historial, fuentes } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
-for (const { id, sector, publica } of empresas) {
+for (const { id, sector, publica, participacion_publica } of empresas) {
   accessSync('public' + logo(id))
   assert(historial.has(id), 'Empresa sin brechas: ' + id)
   assert(sector !== 'Administración' || publica, 'Falta la etiqueta del sector público en ' + id)
+  assert(!publica || !participacion_publica, 'Etiquetas públicas incompatibles en ' + id)
 }
 const etiquetadas = new Set(
-  empresas.filter((e) => e.ibex35 || e.gran_empresa || e.publica).map((e) => e.id),
+  empresas
+    .filter((e) => e.ibex35 || e.gran_empresa || e.publica || e.participacion_publica)
+    .map((e) => e.id),
 )
 const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))

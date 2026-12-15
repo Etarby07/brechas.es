@@ -8,7 +8,7 @@ interface Props {
   enlaces?: boolean
 }
 const { empresa, enlaces } = Astro.props
-const { nombre, ibex35, gran_empresa, publica } = empresa
+const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
 const etiquetas = [
   ibex35 && {
     clase: 'ibex',
@@ -30,6 +30,12 @@ const etiquetas = [
     clase: 'factura',
     texto: 'Factura +1.000 M€',
     detalle: 'Factura más de 1.000 millones de euros al año',
+  },
+  participacion_publica && {
+    clase: 'participada',
+    // En las listas no cabe quién participa. Se ve en la ficha.
+    texto: 'Participación pública' + (enlaces ? ': ' + participacion_publica : ''),
+    detalle: 'Participación pública: ' + participacion_publica,
   },
 ].filter((e) => !!e)
 const Etiqueta = enlaces ? 'a' : 'span'

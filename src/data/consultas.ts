@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import type { Filtros } from './filtros'
 import type { Brecha, Empresa, Resumen, Distintivos } from './registro'
 
-const distintivos = 'e.ibex35, e.gran_empresa, e.publica'
+const distintivos = 'e.ibex35, e.gran_empresa, e.publica, e.participacion_publica'
 const columnas = `b.empresa, e.nombre, ${distintivos}, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos`
 const tablas = 'brechas b JOIN empresas e ON e.id = b.empresa'
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
