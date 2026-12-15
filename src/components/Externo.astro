@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro'
+interface Props {
+  href: string
+  class?: string
+}
+const { href, class: clase } = Astro.props
+---
+
+<a href={href} class={clase} target="_blank" rel="noopener"
+  ><slot /> <Icon name="external" size={15} /><span class="sr"> (se abre en una pestaña nueva)</span></a
+>

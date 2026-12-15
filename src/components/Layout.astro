@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import Externo from './Externo.astro'
 import Icon from './Icon.astro'
 import { fecha } from '../data/registro'
 import serif from '../fonts/RegistroSerif.woff2?url'
@@ -246,10 +247,9 @@ const schema = {
         <a href="/estadisticas/">Estadísticas</a>
         <a href="/criterios/">Criterios y privacidad</a>
         <a href="/avisar/">Enviar aviso</a>
-        <a href="https://github.com/midudev/brechas.es" class="source">
+        <Externo href="https://github.com/midudev/brechas.es" class="source">
           <span>Código fuente</span>
-          <Icon name="external" size={15} />
-        </a>
+        </Externo>
       </nav>
     </footer>
   </body>

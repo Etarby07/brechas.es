@@ -4,6 +4,7 @@ import '../styles/cifras.css'
 import Barras from '../components/Barras.astro'
 import Claves from '../components/Claves.astro'
 import Columnas from '../components/Columnas.astro'
+import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
 import Mapa from '../components/Mapa.astro'
 import {
@@ -61,9 +62,7 @@ export const prerender = false
       <a href={descargas.json} download>
         <Icon name="down" size={16} /> JSON
       </a>
-      <a href={ultimo.url}>
-        Informe de {mes} (PDF) <Icon name="external" size={15} />
-      </a>
+      <Externo href={ultimo.url}>Informe de {mes} (PDF)</Externo>
     </div>
     <Claves />
 
@@ -112,10 +111,10 @@ export const prerender = false
                   <td>{numero(valor)}</td>
                   <td>{numero(personasMes.get(periodo)!)}</td>
                   <td>
-                    <a href={informe.url}>
+                    <Externo href={informe.url}>
                       {nombreMes(informe.mes, { month: 'short', year: 'numeric' })}
                       <span class="sr">, informe en PDF</span>
-                    </a>
+                    </Externo>
                   </td>
                 </tr>
               ))}
@@ -235,7 +234,7 @@ export const prerender = false
         <li>
           <strong>Más notificaciones no significa más brechas en la misma proporción.</strong> Cuando
           falla un proveedor, cada organización afectada puede enviar la suya.{' '}
-          <a href={blog}>Lo explica la AEPD</a>.
+          <Externo href={blog}>Lo explica la AEPD</Externo>.
         </li>
         <li>
           Una misma persona puede aparecer en varias brechas. La cifra de personas informadas suma
@@ -261,7 +260,7 @@ export const prerender = false
       <ul class="informes">
         {informes.map((informe) => (
           <li>
-            <a href={informe.url}>{nombreMes(informe.mes)}</a>
+            <Externo href={informe.url}>{nombreMes(informe.mes)}</Externo>
           </li>
         ))}
       </ul>

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro'
+import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
 import { ruta } from '../../data/filtros'
@@ -51,15 +52,13 @@ const url = '/empresa/' + b.empresa + '/'
     <p>{b.consejo}</p>
     <p>
       Si necesitas ayuda, puedes llamar al <a href="tel:017">017</a>, la{' '}
-      <a href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">línea gratuita de INCIBE</a>.
+      <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">línea gratuita de INCIBE</Externo>.
     </p>
     <h2>Fuentes</h2>
     <ul class="sources">
       {b.fuentes.map(([label, href]) => (
         <li>
-          <a href={href}>
-            {label} <Icon name="external" size={15} />
-          </a>
+          <Externo href={href}>{label}</Externo>
         </li>
       ))}
     </ul>
