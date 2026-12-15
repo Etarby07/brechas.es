@@ -32,6 +32,13 @@ const afectados = Object.entries(ultimo.afectados).filter(
 )
 const blog =
   'https://www.aepd.es/prensa-y-comunicacion/blog/incremento-de-las-notificaciones-de-brechas-de-datos-y-medidas-para'
+// El sector público de tres comunidades notifica a su propia autoridad.
+const ambito =
+  'https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion'
+const catalana =
+  'https://www.eldebate.com/espana/cataluna/20260209/brechas-datos-publicos-afectaron-730000-catalanes-2025-triple-ano-anterior_383355.html'
+const andaluza =
+  'https://www.democrata.es/andalucia/el-consejo-de-transparencia-eleva-un-54-los-asuntos-tramitados-en-2025-y-marca-record-historico/'
 const description = `Gráficas y datos descargables de las brechas notificadas a la AEPD: evolución mensual, causas, gravedad y territorios. Último informe, ${mes}.`
 
 export const prerender = false
@@ -235,6 +242,13 @@ export const prerender = false
           <strong>Más notificaciones no significa más brechas en la misma proporción.</strong> Cuando
           falla un proveedor, cada organización afectada puede enviar la suya.{' '}
           <Externo href={blog}>Lo explica la AEPD</Externo>.
+        </li>
+        <li>
+          <strong>Falta parte del sector público de Andalucía, Cataluña y el País Vasco.</strong>{' '}
+          Allí, la administración autonómica y los ayuntamientos{' '}
+          <Externo href={ambito}>notifican a su propia autoridad</Externo> y no a la AEPD. En 2025, la
+          catalana recibió <Externo href={catalana}>232 notificaciones</Externo> y la andaluza,{' '}
+          <Externo href={andaluza}>55</Externo>. No hemos encontrado la cifra vasca.
         </li>
         <li>
           Una misma persona puede aparecer en varias brechas. La cifra de personas informadas suma
