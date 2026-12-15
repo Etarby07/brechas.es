@@ -92,7 +92,8 @@
     font-weight: 480;
     line-height: 1.4;
     letter-spacing: 0;
-    text-wrap: wrap;
+    text-align: center;
+    text-wrap: balance;
     pointer-events: none;
   }
 }
