@@ -21,8 +21,12 @@ async function politica(html: string) {
 
 export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }, next) => {
   if (isPrerendered || !import.meta.env.PROD || url.pathname.startsWith('/api/')) return next()
+  if (/^\/(brecha|empresa)\/[a-z0-9-]+$/.test(url.pathname)) {
+    return new Response(null, { status: 301, headers: { Location: url.pathname + '/' + url.search } })
+  }
+  const busqueda = url.searchParams.has('q')
   const cache = (caches as unknown as { default: Cache }).default
-  const guardada = request.method === 'GET' ? await cache.match(url) : undefined
+  const guardada = !busqueda && request.method === 'GET' ? await cache.match(url) : undefined
   if (guardada) return new Response(guardada.body, guardada)
 
   const original = await next()
@@ -31,7 +35,8 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   const respuesta = new Response(cuerpo, original)
   for (const [nombre, valor] of Object.entries(cabeceras)) respuesta.headers.set(nombre, valor)
   if (html) respuesta.headers.set('Content-Security-Policy', await politica(cuerpo as string))
-  if (request.method === 'GET' && respuesta.status === 200) {
+  if (busqueda) respuesta.headers.set('Cache-Control', 'private, no-store')
+  else if (request.method === 'GET' && respuesta.status === 200) {
     // Los cambios de la base de datos tardan cinco minutos como máximo en publicarse.
     respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300')
     waitUntil(cache.put(url, respuesta.clone()))

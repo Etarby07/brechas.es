@@ -28,6 +28,11 @@ async function actualizar(escribiendo = false) {
       document.getElementById(id)!.replaceWith(pagina.getElementById(id)!)
     document.getElementById('total')!.textContent = pagina.getElementById('total')!.textContent
     document.title = pagina.title
+    // Mantén las etiquetas de la URL visible al filtrar sin recargar la página.
+    const seo =
+      'meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[name^="twitter:"],link[rel="canonical"],script[type="application/ld+json"]'
+    document.head.querySelectorAll(seo).forEach((el) => el.remove())
+    document.head.append(...pagina.head.querySelectorAll(seo))
     filtrar.classList.toggle('active', filtros.some((f) => f.value) || reiteradas.checked)
     const { pathname, search } = new URL(respuesta.url)
     if (actual !== pathname + search) {

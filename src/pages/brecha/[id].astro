@@ -2,6 +2,7 @@
 import Layout from '../../components/Layout.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
+import { ruta } from '../../data/filtros'
 import { ficha } from '../../data/consultas'
 import { fecha, logo } from '../../data/registro'
 
@@ -16,7 +17,12 @@ const url = '/empresa/' + b.empresa + '/'
 
 <Layout
   title={`Brecha de ${nombre} (${b.fecha.slice(0, 4)}) · ${b.resumen}`}
-  description={b.hechos}
+  modified={b.revision}
+  description={
+    b.hechos.length <= 165
+      ? b.hechos
+      : `${b.titulo}. Consulta los datos afectados, la respuesta de ${nombre} y las recomendaciones para protegerte.`
+  }
   article={{ headline: b.titulo, company: nombre, url, sources: b.fuentes.map(([, href]) => href) }}
 >
   <article>
@@ -60,5 +66,9 @@ const url = '/empresa/' + b.empresa + '/'
     <a class="history" href={url}>
       Historial de {nombre} · {count} {count === 1 ? 'brecha' : 'brechas'} <Icon name="arrow" />
     </a>
+    <p class="note">
+      Ver <a href={ruta('brechas', { anio: b.fecha.slice(0, 4) })}>brechas de {b.fecha.slice(0, 4)}</a> o{' '}
+      <a href={ruta('brechas', { riesgo: b.riesgo })}>brechas de riesgo {b.riesgo.toLowerCase()}</a>.
+    </p>
   </article>
 </Layout>

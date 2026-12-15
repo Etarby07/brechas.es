@@ -86,7 +86,7 @@ export async function historial(id: string) {
   const [empresa, casos] = await env.DB.batch<any>([
     env.DB.prepare('SELECT nombre, sector FROM empresas WHERE id = ?').bind(id),
     env.DB.prepare(
-      'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
+      'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta, revision FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
     ).bind(id),
   ])
   if (!empresa.results.length) return null
@@ -94,7 +94,7 @@ export async function historial(id: string) {
     ...(empresa.results[0] as { nombre: string; sector: string }),
     casos: casos.results as Pick<
       Brecha,
-      'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta'
+      'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta' | 'revision'
     >[],
   }
 }

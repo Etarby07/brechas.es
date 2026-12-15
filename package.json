@@ -26,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "latest",
     "@cloudflare/workers-types": "latest",
+    "@napi-rs/canvas": "1.2.1",
     "cf": "1.1.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",

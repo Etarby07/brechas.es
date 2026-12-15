@@ -16,11 +16,12 @@ const { nombre, sector, casos } = empresa
 <Layout
   title={'Historial de brechas de seguridad de ' + nombre}
   items={casos.map((c) => '/brecha/' + slug(c) + '/')}
-  description={
-    'Consulta las brechas documentadas de ' +
-    nombre +
-    ', los datos afectados y la respuesta de la empresa.'
-  }
+  company={nombre}
+  modified={casos
+    .map((c) => c.revision)
+    .sort()
+    .at(-1)}
+  description={`${nombre} registra ${casos.length} ${casos.length === 1 ? 'brecha documentada' : 'brechas documentadas'}. Último aviso del ${fecha(casos[0].fecha)}. Consulta los datos afectados, las medidas y las fuentes.`}
 >
   <article>
     <a class="back" href="/empresas/">

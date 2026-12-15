@@ -6,7 +6,18 @@ export default defineConfig({
   site: 'https://brechas.es',
   adapter: cloudflare({ imageService: 'passthrough' }),
   session: false,
-  integrations: [{ name: 'estilos', hooks: { 'astro:build:done': estilos } }],
+  integrations: [
+    { name: 'estilos', hooks: { 'astro:build:done': estilos } },
+    {
+      name: 'tarjetas-sociales',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const { tarjetas } = await import('./scripts/tarjetas.mjs')
+          await tarjetas({ dir })
+        },
+      },
+    },
+  ],
   build: { inlineStylesheets: 'always' },
   vite: { build: { assetsInlineLimit: 0 } },
 })

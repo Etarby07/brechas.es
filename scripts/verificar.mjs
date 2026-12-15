@@ -1,28 +1,20 @@
 // Comprueba las migraciones en una base de datos en memoria y, si se indica una URL, el sitio publicado.
 import { strict as assert } from 'node:assert'
-import { accessSync, readdirSync, readFileSync } from 'node:fs'
-import { DatabaseSync } from 'node:sqlite'
+import { accessSync } from 'node:fs'
+import { leerRegistro } from './registro.mjs'
 import { ruta } from '../src/data/filtros.ts'
 import { logo, riesgos, slug } from '../src/data/registro.ts'
 
-const db = new DatabaseSync(':memory:')
-for (const archivo of readdirSync('migrations').sort())
-  db.exec(readFileSync('migrations/' + archivo, 'utf8'))
-const consulta = (sql) => db.prepare(sql).all()
-const brechas = consulta('SELECT b.*, e.nombre FROM brechas b JOIN empresas e ON e.id = b.empresa')
-const empresas = consulta('SELECT id, nombre FROM empresas')
-const historial = Map.groupBy(brechas, (b) => b.empresa)
+const { brechas, empresas, historial, fuentes } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
 for (const { id } of empresas) {
   accessSync('public' + logo(id))
   assert(historial.has(id), 'Empresa sin brechas: ' + id)
 }
-const sinFuente = consulta(
-  'SELECT empresa, fecha FROM brechas b WHERE NOT EXISTS (SELECT 1 FROM fuentes f WHERE f.empresa = b.empresa AND f.fecha = b.fecha)',
-)
-assert.deepEqual(sinFuente, [], 'Brechas sin fuente')
-for (const { url } of consulta('SELECT url FROM fuentes')) new URL(url)
+const documentadas = new Set(fuentes.map(slug))
+for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
+for (const { url } of fuentes) new URL(url)
 console.log(brechas.length + ' brechas de ' + empresas.length + ' empresas')
 
 const host = process.argv[2]
@@ -93,7 +85,17 @@ if (host) {
     assert.equal(contar(html, /<h1\b/g), 1, path)
     assert(html.includes(`rel="canonical" href="${site + path}"`), path)
     assert(html.includes(`property="og:url" content="${site + path}"`), path)
-    assert(html.includes(`property="og:image" content="${site}/registro.png"`), path)
+    const imagen = path === '/' ? '/registro.png' : '/og' + path.slice(0, -1) + '.png'
+    assert(html.includes(`property="og:image" content="${site + imagen}"`), path)
+    assert(html.includes(`name="twitter:image" content="${site + imagen}"`), path)
+    for (const tag of ['og:image:alt', 'twitter:title', 'twitter:description', 'twitter:image:alt'])
+      assert(html.includes(`"${tag}" content="`), path)
+    const preview = await pedir(imagen)
+    assert.equal(preview.status, 200, imagen)
+    assert.equal(preview.headers.get('content-type'), 'image/png', imagen)
+    const bytes = Buffer.from(await preview.arrayBuffer())
+    assert.equal(bytes.readUInt32BE(16), 1200, imagen)
+    assert.equal(bytes.readUInt32BE(20), 630, imagen)
     assert(!html.includes('noindex'), path)
     const title = html.match(/<title>(.+?)<\/title>/)?.[1]
     const description = html.match(/name="description" content="([^"]+)"/)?.[1]
@@ -104,11 +106,20 @@ if (host) {
     const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]
     assert(json, path)
     const graph = JSON.parse(json)['@graph']
-    const page = graph.find((item) => item.url === site + path && item['@type'] !== 'WebSite')
+    const page = graph.find(
+      (item) =>
+        item.url === site + path && ['WebPage', 'CollectionPage', 'Article'].includes(item['@type']),
+    )
     assert(page, path)
+    if (path !== '/') {
+      const trail = graph.find((item) => item['@type'] === 'BreadcrumbList')
+      assert.equal(trail.itemListElement.at(-1).item, site + path)
+    }
     if (path.startsWith('/brecha/')) {
       assert.equal(page['@type'], 'Article')
       assert(page.citation.length > 0, path)
+      assert.equal(page.image, site + imagen)
+      assert.match(page.dateModified, /^\d{4}-\d{2}-\d{2}$/)
       assert(html.includes('Fuentes'), path)
     }
     if (listas.has(path)) {
