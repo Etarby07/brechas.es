@@ -29,7 +29,7 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.p
 const canonical = absolute(path)
 const image = absolute(home ? '/registro.png' : '/og' + (imagePath ?? path).slice(0, -1) + '.png')
 const imageAlt = home
-  ? 'brechas.es · Registro ciudadano de brechas de seguridad en España'
+  ? 'brechas.es · Registro público de brechas de seguridad y exposición de datos personales en España'
   : article
     ? article.company + ' · ' + article.headline
     : title
@@ -277,7 +277,7 @@ const pie: [string, [string, string][]][] = [
             <img src="/huella.svg?v=2" width="30" height="32" alt="" />
             brechas.es
           </a>
-          <p>Registro ciudadano de brechas de seguridad en España</p>
+          <p>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</p>
         </div>
         <nav aria-label="Pie de página">
           {pie.map(([titulo, enlaces]) => (

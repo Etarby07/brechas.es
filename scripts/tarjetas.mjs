@@ -118,7 +118,7 @@ export async function tarjetas({ dir }) {
       e.id,
     )
   }
-  const resumen = (path, titulo, total) => guardar(path, 'Registro ciudadano', titulo, total, 'España')
+  const resumen = (path, titulo, total) => guardar(path, 'Registro público', titulo, total, 'España')
   const contar = (casos) =>
     casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
   await resumen('/empresas/', 'Empresas con brechas de seguridad', empresas.length + ' empresas')
