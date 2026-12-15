@@ -51,16 +51,27 @@ if (host) {
     'X-Frame-Options',
     'Permissions-Policy',
   ]
-  // Las páginas del Worker deben llevar las mismas cabeceras que _headers da a los archivos estáticos.
+  // Compara la política de las páginas sin los hashes ni el nonce propios de cada respuesta.
   const proteccion = (res) =>
-    seguridad.map((nombre) => res.headers.get(nombre)?.replace(/ 'sha256-[^']+'/g, ''))
-  const referencia = proteccion(await pedir('/criterios/'))
+    seguridad.map((nombre) => res.headers.get(nombre)?.replace(/ '(?:sha256|nonce)-[^']+'/g, ''))
+  const criterios = await pedir('/criterios/')
+  const referencia = proteccion(criterios)
+  await criterios.body.cancel()
   assert(referencia.every(Boolean), 'Faltan cabeceras de seguridad')
 
   const titles = new Set()
   const descriptions = new Set()
   const robots = await pedir('/robots.txt')
   assert((await robots.text()).includes('Sitemap: ' + site + '/sitemap.xml'))
+  // El nonce de Cloudflare ha de cambiar incluso cuando el HTML está en caché.
+  const nonce = async () => {
+    const res = await pedir('/')
+    const valor = res.headers.get(seguridad[0]).match(/'nonce-([^']+)'/)?.[1]
+    await res.body.cancel()
+    assert(valor)
+    return valor
+  }
+  assert.notEqual(await nonce(), await nonce())
   const sitemap = await pedir('/sitemap.xml')
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
@@ -69,7 +80,7 @@ if (host) {
   assert.equal(image.headers.get('content-type'), 'image/png')
   await image.body.cancel()
 
-  for (const path of paginas) {
+  async function verificarPagina(path) {
     const res = await pedir(path)
     assert.equal(res.status, 200, path)
     const html = await res.text()
@@ -129,6 +140,9 @@ if (host) {
     }
     if (path === '/manifiesto/') assert.equal(contar(html, /<li\b/g), 8)
   }
+
+  for (let i = 0; i < paginas.length; i += 4)
+    await Promise.all(paginas.slice(i, i + 4).map(verificarPagina))
 
   // Cada combinación de filtros tiene una sola URL.
   const combinada = ruta('brechas', { anio: '2026', riesgo: 'Alto', q: 'dni' })

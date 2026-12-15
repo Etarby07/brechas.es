@@ -1,5 +1,7 @@
 ---
 import Layout from '../components/Layout.astro'
+
+export const prerender = false
 ---
 
 <Layout
@@ -49,8 +51,9 @@ import Layout from '../components/Layout.astro'
     </ul>
     <h2>Privacidad de los avisos</h2>
     <p>
-      Las búsquedas se hacen en tu dispositivo. Esta web no instala cookies de seguimiento ni usa
-      analítica de terceros.
+      El buscador envía tu consulta al servidor para filtrar el registro. Evita introducir datos
+      personales. Las búsquedas no se guardan en la caché compartida. Cloudflare puede usar cookies
+      de seguridad para detectar abusos. Esta web no usa analítica de terceros.
     </p>
     <p>
       El formulario cifra el texto en tu navegador. El buzón guarda el mensaje cifrado durante un máximo

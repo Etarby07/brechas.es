@@ -19,5 +19,8 @@ export default defineConfig({
     },
   ],
   build: { inlineStylesheets: 'always' },
-  vite: { build: { assetsInlineLimit: 0 } },
+  vite: {
+    build: { assetsInlineLimit: 0 },
+    define: { 'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)) },
+  },
 })

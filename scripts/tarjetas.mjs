@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { leerRegistro } from './registro.mjs'
-import { fecha, logo, riesgos, slug } from '../src/data/registro.ts'
+import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
 import { ruta } from '../src/data/filtros.ts'
 
 export async function tarjetas({ dir }) {
@@ -61,7 +61,7 @@ export async function tarjetas({ dir }) {
     ctx.fillStyle = '#d6d3cd'
     for (const y of [146, 492]) ctx.fillRect(70, y, 1060, 2)
     if (empresa) {
-      const marca = await loadImage('public' + logo(empresa))
+      const marca = await loadImage('public' + original(empresa))
       const scale = 96 / Math.max(marca.width, marca.height)
       const w = marca.width * scale,
         h = marca.height * scale
@@ -94,7 +94,19 @@ export async function tarjetas({ dir }) {
       'Riesgo estimado ' + b.riesgo.toLowerCase(),
       b.empresa,
     )
+  // Los logos se muestran a 26–40 px. Conservamos el original para las tarjetas.
+  const icono = createCanvas(80, 80)
+  const pincel = icono.getContext('2d')
+  pincel.imageSmoothingQuality = 'high'
   for (const e of empresas) {
+    const marca = await loadImage('public' + original(e.id))
+    const escala = 80 / Math.max(marca.width, marca.height)
+    const w = marca.width * escala
+    const h = marca.height * escala
+    pincel.clearRect(0, 0, 80, 80)
+    pincel.drawImage(marca, (80 - w) / 2, (80 - h) / 2, w, h)
+    await writeFile(new URL(miniatura(e.id).slice(1), dir), await icono.encode('webp', 92))
+
     const casos = historial.get(e.id)
     const total = casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
     await guardar(

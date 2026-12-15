@@ -25,7 +25,9 @@ export interface Empresa {
 }
 
 export const slug = (b: Pick<Resumen, 'empresa' | 'fecha'>) => b.empresa + '-' + b.fecha
-export const logo = (id: string) => '/logos/' + id + '.png'
+export const original = (id: string) => '/logos/' + id + '.png'
+export const miniatura = (id: string) => '/logos/' + id + '.webp'
+export const logo = import.meta.env?.PROD ? miniatura : original
 export const fecha = (iso: string, corta = false) =>
   new Date(iso).toLocaleDateString('es-ES', {
     timeZone: 'UTC',

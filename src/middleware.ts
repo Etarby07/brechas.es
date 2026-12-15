@@ -1,7 +1,7 @@
 import { defineMiddleware } from 'astro:middleware'
 import { waitUntil } from 'cloudflare:workers'
 
-// Cloudflare aplica public/_headers solo a los archivos estáticos. `pnpm test` comprueba que coinciden.
+// Cloudflare aplica public/_headers solo a los archivos estáticos.
 const cabeceras = {
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
@@ -19,15 +19,34 @@ async function politica(html: string) {
   return `default-src 'self'; style-src ${estilos}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
 }
 
+// Cloudflare aplica el nonce al script de protección contra bots. Se añade después
+// de la caché para que dos visitantes nunca reciban la misma autorización.
+function entregar(respuesta: Response) {
+  const csp = respuesta.headers.get('Content-Security-Policy')
+  if (csp && respuesta.headers.get('Content-Type')?.startsWith('text/html')) {
+    const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
+    respuesta.headers.set('Content-Security-Policy', csp + `; script-src 'self' 'nonce-${nonce}'`)
+    if (respuesta.headers.get('Cache-Control')?.startsWith('public'))
+      respuesta.headers.set('Cache-Control', 'private, max-age=60')
+  }
+  return respuesta
+}
+
 export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }, next) => {
   if (isPrerendered || !import.meta.env.PROD || url.pathname.startsWith('/api/')) return next()
-  if (/^\/(brecha|empresa)\/[a-z0-9-]+$/.test(url.pathname)) {
+  if (
+    /^\/(brecha|empresa)\/[a-z0-9-]+$/.test(url.pathname) ||
+    /^\/(avisar|criterios|estadisticas|manifiesto)$/.test(url.pathname)
+  ) {
     return new Response(null, { status: 301, headers: { Location: url.pathname + '/' + url.search } })
   }
   const busqueda = url.searchParams.has('q')
   const cache = (caches as unknown as { default: Cache }).default
-  const guardada = !busqueda && request.method === 'GET' ? await cache.match(url) : undefined
-  if (guardada) return new Response(guardada.body, guardada)
+  // El HTML de la versión anterior puede apuntar a recursos que ya no existen.
+  const clave = new URL(url)
+  clave.searchParams.set('_build', import.meta.env.BRECHAS_BUILD)
+  const guardada = !busqueda && request.method === 'GET' ? await cache.match(clave) : undefined
+  if (guardada) return entregar(new Response(guardada.body, guardada))
 
   const original = await next()
   const html = original.headers.get('Content-Type')?.startsWith('text/html')
@@ -39,7 +58,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   else if (request.method === 'GET' && respuesta.status === 200) {
     // Los cambios de la base de datos tardan cinco minutos como máximo en publicarse.
     respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300')
-    waitUntil(cache.put(url, respuesta.clone()))
+    waitUntil(cache.put(clave, respuesta.clone()))
   }
-  return respuesta
+  return entregar(respuesta)
 })
