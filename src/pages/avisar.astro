@@ -1,5 +1,6 @@
 ---
 import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
 const minimo = 20
 const maximo = 3000
 ---
@@ -20,7 +21,7 @@ const maximo = 3000
       contraseñas, documentos ni datos de personas afectadas.
     </p>
     <form id="aviso" method="post" autocomplete="off" novalidate>
-      <div class="carta">
+      <div class="carta" id="redaccion">
         <label for="texto">
           Tu aviso
           <span class="sello" aria-hidden="true">
@@ -51,6 +52,7 @@ const maximo = 3000
           </small>
           <button type="submit" disabled>
             <span>Enviar aviso cifrado</span>
+            <span class="enviando">Cifrando y enviando…</span>
             <svg
               width="20"
               height="20"
@@ -67,6 +69,53 @@ const maximo = 3000
           </button>
         </div>
       </div>
+      <section
+        class="carta recibo"
+        id="recibo"
+        tabindex="-1"
+        aria-labelledby="recibido"
+        aria-describedby="gracias"
+        hidden
+      >
+        <svg
+          class="matasellos"
+          viewBox="0 0 202 86"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          {[31, 39, 47, 55].map((y) => (
+            <path
+              d={`M2 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 M136 ${y} q8 -5 16 0 t16 0 t16 0 t16 0`}
+              opacity=".55"
+              stroke-width="1.4"
+            />
+          ))}
+          <g transform="rotate(-9 101 43)">
+            <circle cx="101" cy="43" r="39" fill="#fffefa" stroke-width="2" />
+            <circle cx="101" cy="43" r="34" stroke-width="1.5" stroke-dasharray="1 4.34" />
+            <circle cx="101" cy="43" r="29" fill="#edf6ee" stroke-width="1.3" />
+            <path
+              class="marca"
+              d="M86 43l10 10 21-21"
+              stroke-width="4"
+              stroke-linejoin="round"
+              pathLength="1"
+            />
+          </g>
+        </svg>
+        <h2 id="recibido">Aviso recibido</h2>
+        <p id="gracias">Tu mensaje se ha guardado cifrado. Gracias por ayudarnos a investigar.</p>
+        <div class="siguiente">
+          <a href="/#registro">
+            Volver al registro <Icon name="arrow" size={17} />
+          </a>
+          <button type="button" id="otro">
+            Enviar otro aviso
+          </button>
+        </div>
+      </section>
       <div id="sin-script">
         El formulario necesita JavaScript para cifrar tu aviso. Si el contador no responde, comprueba que
         esté habilitado y recarga la página.
@@ -191,7 +240,7 @@ const maximo = 3000
     padding-left: 11px;
     line-height: 1.15;
   }
-  button {
+  button[type='submit'] {
     justify-content: center;
     gap: 14px;
     padding: 0 20px 0 23px;
@@ -206,8 +255,8 @@ const maximo = 3000
   button svg {
     transition: transform 0.18s;
   }
-  button:hover:not(:disabled),
-  button:focus-visible {
+  button[type='submit']:hover:not(:disabled),
+  button[type='submit']:focus-visible {
     background: var(--red);
     color: white;
   }
@@ -222,6 +271,94 @@ const maximo = 3000
   button[aria-busy] {
     cursor: wait;
   }
+  button:not([aria-busy]) .enviando,
+  button[aria-busy] span:first-child,
+  button[aria-busy] svg {
+    display: none;
+  }
+  .recibo {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 333px;
+    padding: 32px 22px;
+    text-align: center;
+    scroll-margin-block: 20px;
+  }
+  .recibo:focus {
+    outline: none;
+  }
+  .matasellos {
+    width: 184px;
+    color: #20734d;
+  }
+  .recibo h2 {
+    margin: 14px 0 10px;
+    font-size: clamp(34px, 6vw, 42px);
+  }
+  .recibo p {
+    max-width: 370px;
+    color: #55534f;
+    font: 400 18px/1.45 var(--serif);
+    text-wrap: balance;
+  }
+  .siguiente {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    margin-top: 24px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .siguiente a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 19px;
+    border-radius: 50px;
+    color: white;
+    background: var(--ink);
+    text-decoration: none;
+  }
+  .siguiente a:hover {
+    background: var(--red);
+  }
+  #otro {
+    min-height: 44px;
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: #b7b3aa;
+    text-underline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .matasellos {
+      animation: sellar 0.32s ease-out;
+    }
+    .marca {
+      stroke-dasharray: 1;
+      animation: marcar 0.28s 0.18s ease-out backwards;
+    }
+    @keyframes sellar {
+      from {
+        opacity: 0;
+        transform: scale(1.18) rotate(-5deg);
+      }
+      70% {
+        transform: scale(0.96);
+      }
+    }
+    @keyframes marcar {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+  }
   #estado:not(:empty),
   #sin-script {
     display: block;
@@ -232,6 +369,15 @@ const maximo = 3000
   @media (max-width: 600px) {
     .carta {
       padding: 16px 18px 18px;
+    }
+    .recibo {
+      min-height: 363px;
+      padding-block: 28px;
+    }
+    .siguiente {
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 20px;
     }
     label {
       font-size: 23px;

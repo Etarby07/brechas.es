@@ -31,6 +31,22 @@ function iniciar() {
   if (texto) actualizar(texto)
 }
 
+function mostrarRecibo(form: HTMLFormElement, recibido: boolean) {
+  const recibo = form.querySelector<HTMLElement>('#recibo')!
+  const texto = form.querySelector<HTMLTextAreaElement>('#texto')!
+  form.querySelector<HTMLElement>('#redaccion')!.hidden = recibido
+  recibo.hidden = !recibido
+  const destino = recibido ? recibo : texto
+  destino.focus({ preventScroll: true })
+  destino.scrollIntoView({ block: 'nearest' })
+}
+
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) return
+  const otro = event.target.closest<HTMLButtonElement>('#aviso #otro')
+  if (otro?.form) mostrarRecibo(otro.form, false)
+})
+
 document.addEventListener('input', (event) => {
   const texto = event.target
   if (!(texto instanceof HTMLTextAreaElement) || !texto.matches('#aviso #texto')) return
@@ -48,7 +64,7 @@ document.addEventListener('submit', async (event) => {
 
   button.disabled = texto.readOnly = true
   button.setAttribute('aria-busy', 'true')
-  estado.textContent = 'Cifrando y enviando…'
+  estado.textContent = ''
   try {
     const pub = await crypto.subtle.importKey(
       'jwk',
@@ -73,7 +89,7 @@ document.addEventListener('submit', async (event) => {
     })
     if (res.status === 201) {
       texto.value = ''
-      estado.textContent = 'Aviso recibido. Gracias por ayudarnos a investigar.'
+      mostrarRecibo(form, true)
     } else {
       estado.textContent =
         res.status === 429
