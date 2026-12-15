@@ -1,0 +1,93 @@
+---
+import '../styles/cifras.css'
+import Barras from './Barras.astro'
+import Claves from './Claves.astro'
+import Columnas from './Columnas.astro'
+import Icon from './Icon.astro'
+import {
+  ciber,
+  decimal,
+  descargas,
+  formulario,
+  nombreMes,
+  notificaciones,
+  numero,
+  ordenar,
+  totalAnual,
+  ultimo,
+} from '../data/aepd'
+
+const mes = nombreMes(ultimo.mes)
+const year = ultimo.mes.slice(0, 4)
+const previo = String(Number(year) - 1)
+const veces = totalAnual(notificaciones, year) / totalAnual(notificaciones, previo)
+const medios = ordenar(ultimo.medios).slice(0, 5)
+---
+
+<section class="cifras contexto" aria-labelledby="contexto">
+  <h2 id="contexto">El contexto, en cifras</h2>
+  <p class="entradilla">
+    {veces > 1 ? (
+      <>
+        De enero a {nombreMes(ultimo.mes, { month: 'long' })} de {year}, la Agencia Española de
+        Protección de Datos (AEPD) recibió{' '}
+        <strong>
+          {decimal(veces)} veces las notificaciones de todo {previo}
+        </strong>
+        .
+      </>
+    ) : (
+      <>
+        Brechas notificadas a la <strong>Agencia Española de Protección de Datos (AEPD)</strong>.
+      </>
+    )}
+  </p>
+  <Claves />
+  <figure class="grafica">
+    <h3>Notificaciones de brechas al mes</h3>
+    <p class="aclaracion">
+      Bajo cada año, su total. {year} llega hasta {nombreMes(ultimo.mes, { month: 'long' })}.
+    </p>
+    <Columnas
+      serie={notificaciones}
+      etiqueta="Notificaciones de brechas al mes"
+      unidad="notificaciones"
+      formato={numero}
+    />
+    <p class="aclaracion">
+      Cuando falla un proveedor, cada organización afectada puede enviar su propia notificación.{' '}
+      <a href="/estadisticas/#lectura">Cómo leer estos datos</a>
+    </p>
+  </figure>
+  <div class="pareja">
+    <figure class="grafica">
+      <h3>Cómo se producen</h3>
+      <p class="aclaracion">Las cinco vías más citadas en {mes}.</p>
+      <Barras
+        datos={medios.map(([nombre, valor]) => [nombre.replace(ciber, ''), valor])}
+        total={formulario}
+      />
+    </figure>
+    <figure class="grafica">
+      <h3>Gravedad para las personas</h3>
+      <p class="aclaracion">Según la organización que notifica.</p>
+      <Barras
+        datos={Object.entries(ultimo.severidad)}
+        total={formulario}
+        clase={(_, i) => (i < 3 ? 'nivel' + i : i === 3 ? 'neutro' : 'desconocido')}
+      />
+    </figure>
+  </div>
+  <a class="mas" href="/estadisticas/">
+    Ver todas las estadísticas <Icon name="arrow" size={17} />
+  </a>
+  <p class="fuente">
+    <a href={ultimo.url}>Fuente: informe de la AEPD de {mes} (PDF)</a>
+    <a href={descargas.csv} download>
+      Descargar CSV
+    </a>
+    <a href={descargas.json} download>
+      Descargar JSON
+    </a>
+  </p>
+</section>

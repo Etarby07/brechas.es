@@ -1,0 +1,24 @@
+---
+import { numero, porcentaje } from '../data/aepd'
+
+interface Props {
+  datos: [string, number][]
+  total: number
+  maximo?: number
+  clase?: (nombre: string, i: number) => string | false
+}
+const { datos, total, clase, maximo = Math.max(...datos.map(([, valor]) => valor)) } = Astro.props
+---
+
+<ul class="barras">
+  {datos.map(([nombre, valor], i) => (
+    <li class:list={[clase?.(nombre, i)]}>
+      <span>{nombre}</span>
+      <svg aria-hidden="true" width="100%" height="10">
+        {valor > 0 && <rect width={Math.max((valor / maximo) * 100, 1.2) + '%'} height="10" rx="2" />}
+      </svg>
+      <b>{numero(valor)}</b>
+      <small>{porcentaje(valor, total)}</small>
+    </li>
+  ))}
+</ul>

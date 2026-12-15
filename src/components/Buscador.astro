@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro'
+import { clave, ruta, type Filtros, type Vista } from '../data/filtros'
+import { riesgos } from '../data/registro'
+
+interface Props {
+  vista: Vista
+  anios: string[]
+  brechas: number
+  empresas: number
+  filtros?: Filtros
+  /** Actualiza la lista sin recargar la página. */
+  vivo?: boolean
+}
+const { vista, anios, brechas, empresas, filtros = {}, vivo } = Astro.props
+const { anio, riesgo, reiteradas, q, antiguas } = filtros
+const activos = !!(anio || riesgo || reiteradas)
+---
+
+<script src="../registro.ts"></script>
+<form id="buscador" action={ruta(vista)} data-vivo={vivo}>
+  {antiguas && <input type="hidden" name="orden" value="antiguas" />}
+  <div class="toolbar">
+    <nav id="vistas" aria-label="Vista del registro">
+      <a href={ruta('brechas', filtros)} aria-current={vista === 'brechas' ? 'true' : undefined}>
+        Brechas <span>{brechas}</span>
+      </a>
+      <a
+        href={ruta('empresas', { ...filtros, antiguas: undefined })}
+        aria-current={vista === 'empresas' ? 'true' : undefined}
+      >
+        Empresas <span>{empresas}</span>
+      </a>
+    </nav>
+    <div class="tools">
+      <div class="search" role="search">
+        <label for="buscar">
+          <span class="sr">Buscar empresa o dato</span>
+          <svg
+            width="26"
+            height="26"
+            aria-hidden="true"
+            viewBox="0 0 28 28"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+          >
+            <circle cx="11.5" cy="11.5" r="9" stroke-width="1.5" />
+            <path d="M18 18l7 7" stroke-width="2.4" />
+            <g transform="rotate(22 11 11)" stroke-width="1.1">
+              <path d="M6.5 11c0-6.7 10-6.7 10 0v2.5m-10 1c2.4-1.6.1-6.3 5-6.3 4 0 2.2 4.8 4 7M9 16c2.5-2.1.9-5.7 2.6-5.7s.4 4.6 2 6.1M11.5 15.8v.8" />
+            </g>
+          </svg>
+        </label>
+        <input
+          id="buscar"
+          name="q"
+          type="search"
+          value={q}
+          maxlength="100"
+          placeholder="Buscar empresa o dato…"
+          aria-keyshortcuts="/"
+          autocomplete="off"
+        />
+        <kbd aria-hidden="true">/</kbd>
+        <button type="button" id="borrar" aria-label="Borrar búsqueda">
+          <Icon name="close" />
+        </button>
+      </div>
+      <button
+        type="button"
+        id="filtrar"
+        class:list={{ active: activos }}
+        aria-expanded={activos ? 'true' : 'false'}
+        aria-controls="filtros"
+      >
+        <Icon name="sliders" />
+        Filtros
+      </button>
+    </div>
+  </div>
+  <div id="filtros" hidden={!activos}>
+    <div class="selects">
+      <label>
+        <Icon name="calendar" />
+        <select id="year" name="anio" aria-label="Año">
+          <option value="">Todos los años</option>
+          {anios.map((a) => (
+            <option selected={a === anio}>{a}</option>
+          ))}
+        </select>
+        <Icon name="chevron" size={16} />
+      </label>
+      <label>
+        <Icon name="risk" />
+        <select id="risk" name="riesgo" aria-label="Riesgo">
+          <option value="">Todos los riesgos</option>
+          {riesgos.map((r, i) => (
+            <option class={'level' + i} value={clave(r)} selected={r === riesgo}>
+              {r}
+            </option>
+          ))}
+        </select>
+        <Icon name="chevron" size={16} />
+      </label>
+    </div>
+    <label>
+      <input id="repite" name="reiteradas" type="checkbox" value="1" checked={reiteradas} /> Con más de
+      una brecha
+    </label>
+    <button type="button" class="reset" id="limpiar">
+      Limpiar filtros
+    </button>
+  </div>
+</form>

@@ -2,18 +2,25 @@
 import Layout from '../../components/Layout.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
-import { brechas, empresas, slug, fecha, historial, logo } from '../../data/registro'
+import { ficha } from '../../data/consultas'
+import { fecha, logo } from '../../data/registro'
 
-export const getStaticPaths = () => brechas.map((b) => ({ params: { id: slug(b) }, props: { b } }))
-const { b } = Astro.props
-const [nombre] = empresas[b.empresa]
-const count = historial(b.empresa).length
+export const prerender = false
+
+const datos = await ficha(Astro.params.id!)
+if (!datos) return new Response(null, { status: 404 })
+const { brecha: b, total: count } = datos
+const { nombre } = b
 const url = '/empresa/' + b.empresa + '/'
 ---
 
-<Layout title={nombre + ' · ' + b.titulo} description={b.hechos}>
+<Layout
+  title={`Brecha de ${nombre} (${b.fecha.slice(0, 4)}) · ${b.resumen}`}
+  description={b.hechos}
+  article={{ headline: b.titulo, company: nombre, url, sources: b.fuentes.map(([, href]) => href) }}
+>
   <article>
-    <a class="back" href="/#registro">
+    <a class="back" href="/brechas/">
       <Icon name="back" />
       Todas las brechas
     </a>

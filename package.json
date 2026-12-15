@@ -8,8 +8,10 @@
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "cf deploy",
+    "datos": "node scripts/datos.mjs",
     "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
+    "informes": "node scripts/informes.mjs",
     "test": "node scripts/verificar.mjs"
   },
   "dependencies": {

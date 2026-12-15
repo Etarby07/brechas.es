@@ -1,14 +1,84 @@
 ---
 import '../styles/global.css'
 import Icon from './Icon.astro'
-import { fecha, revision } from '../data/registro'
-import serif from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-standard-normal.woff2?url'
-import sans from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
-const {
-  title,
-  description = 'Consulta las brechas de seguridad y datos personales en España, el historial de cada empresa y el manifiesto ciudadano por nuestra privacidad.',
-} = Astro.props
+import { fecha } from '../data/registro'
+import serif from '../fonts/RegistroSerif.woff2?url'
+import italic from '../fonts/RegistroItalic.woff2?url'
+import sans from '../fonts/RegistroSans.woff2?url'
+
+interface Props {
+  title: string
+  description: string
+  noindex?: boolean
+  article?: { headline: string; company: string; url: string; sources: string[] }
+  items?: string[]
+  revision?: string
+  dataset?: { periodo: string; fuentes: string[]; archivos: [string, string][] }
+}
+
+const { title, description, noindex, article, items, revision, dataset } = Astro.props
 const home = Astro.url.pathname === '/'
+const absolute = (path: string) => new URL(path, Astro.site).href
+const canonical = absolute(Astro.url.pathname)
+const image = absolute('/registro.png')
+const site = { '@type': 'WebSite', '@id': absolute('/#website'), name: 'brechas.es', url: absolute('/') }
+const page = {
+  '@type': article ? 'Article' : items ? 'CollectionPage' : 'WebPage',
+  name: title,
+  description,
+  url: canonical,
+  inLanguage: 'es-ES',
+  isPartOf: { '@id': site['@id'] },
+  ...(revision && { dateModified: revision }),
+  ...(article && {
+    headline: article.headline,
+    about: { '@type': 'Organization', name: article.company },
+    citation: article.sources,
+    mainEntityOfPage: canonical,
+    image,
+  }),
+  ...(items && {
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: items.map((url, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: absolute(url),
+      })),
+    },
+  }),
+  ...(dataset && {
+    mainEntity: {
+      '@type': 'Dataset',
+      name: title,
+      description,
+      inLanguage: 'es-ES',
+      isAccessibleForFree: true,
+      creator: { '@type': 'Organization', name: 'Agencia Española de Protección de Datos' },
+      spatialCoverage: 'España',
+      temporalCoverage: dataset.periodo,
+      isBasedOn: dataset.fuentes,
+      distribution: dataset.archivos.map(([encodingFormat, url]) => ({
+        '@type': 'DataDownload',
+        encodingFormat,
+        contentUrl: absolute(url),
+      })),
+    },
+  }),
+}
+const trail = [
+  { name: site.name, item: site.url },
+  ...(article ? [{ name: article.company, item: absolute(article.url) }] : []),
+  { name: article?.headline ?? title, item: canonical },
+]
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
+}
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [site, page, ...(!home ? [breadcrumbs] : [])],
+}
 ---
 
 <!doctype html>
@@ -16,21 +86,45 @@ const home = Astro.url.pathname === '/'
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{home ? 'brechas.es · Registro ciudadano de brechas de seguridad en España' : title+' · brechas.es'}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={title || 'brechas.es'} />
-    <meta property="og:description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    {home && <link rel="preload" href={italic} as="font" type="font/woff2" crossorigin />}
+    <title>{title} · brechas.es</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:site_name" content={site.name} />
+        <meta property="og:locale" content="es_ES" />
+        <meta property="og:type" content={article ? 'article' : 'website'} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+          property="og:image:alt"
+          content="brechas.es · Registro ciudadano de brechas de seguridad en España"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
+        />
+      </>
+    )}
   </head>
   <body>
     <a class="skip" href="#contenido">
       Saltar al contenido
     </a>
     <header class="frame">
-      {home ? (
+      {revision ? (
         <span class="update">
           <i></i>
           <span class="longdate">Actualizado el {fecha(revision)}</span>
@@ -62,6 +156,7 @@ const home = Astro.url.pathname === '/'
       </a>
       <nav>
         <a href="/manifiesto/">Manifiesto</a>
+        <a href="/estadisticas/">Estadísticas</a>
         <a href="/criterios/">Criterios y privacidad</a>
         <a href="/avisar/">Enviar aviso</a>
         <a href="https://github.com/midudev/brechas.es" class="source">

@@ -1,0 +1,107 @@
+import { env } from 'cloudflare:workers'
+import type { Filtros } from './filtros'
+import type { Brecha, Empresa, Resumen } from './registro'
+
+const columnas = 'b.empresa, e.nombre, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos'
+const tablas = 'brechas b JOIN empresas e ON e.id = b.empresa'
+const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+
+export async function totales() {
+  const fila = await env.DB.prepare(
+    'SELECT count(*) brechas, count(DISTINCT empresa) empresas, max(revision) revision FROM brechas',
+  ).first<{ brechas: number; empresas: number; revision: string }>()
+  return fila!
+}
+
+export async function ultimas(cantidad: number) {
+  const { results } = await env.DB.prepare(
+    `SELECT ${columnas} FROM ${tablas} ORDER BY b.fecha DESC, b.empresa LIMIT ?`,
+  )
+    .bind(cantidad)
+    .all<Resumen>()
+  return results
+}
+
+export async function anios() {
+  const { results } = await env.DB.prepare(
+    'SELECT DISTINCT substr(fecha, 1, 4) anio FROM brechas ORDER BY anio DESC',
+  ).all<{ anio: string }>()
+  return results.map((fila) => fila.anio)
+}
+
+export async function filtrar({ anio, riesgo, reiteradas, q, antiguas }: Filtros) {
+  const orden = antiguas ? 'ASC' : 'DESC'
+  const { results } = await env.DB.prepare(
+    `SELECT ${columnas} FROM ${tablas}
+     WHERE (?1 IS NULL OR substr(b.fecha, 1, 4) = ?1)
+       AND (?2 IS NULL OR b.riesgo = ?2)
+       AND (NOT ?3 OR (SELECT count(*) FROM brechas o WHERE o.empresa = b.empresa) > 1)
+     ORDER BY b.fecha ${orden}, b.empresa`,
+  )
+    .bind(anio ?? null, riesgo ?? null, reiteradas ? 1 : 0)
+    .all<Resumen>()
+  if (!q) return results
+  // SQLite no ignora las tildes al comparar, así que el texto se busca aquí.
+  const texto = normalizar(q)
+  return results.filter((b) =>
+    normalizar([b.nombre, b.empresa, b.resumen, b.datos, b.titulo].join(' ')).includes(texto),
+  )
+}
+
+/** Empresas con su recuento completo, también cuando la lista está filtrada. */
+export async function empresas(ids?: Set<string>) {
+  const { results } = await env.DB.prepare(
+    `SELECT e.id, e.nombre, count(*) brechas, max(b.fecha) ultima
+     FROM ${tablas} GROUP BY e.id`,
+  ).all<Empresa>()
+  return results
+    .filter((e) => !ids || ids.has(e.id))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+}
+
+export async function ficha(slug: string) {
+  const [, empresa, fecha] = /^([a-z0-9]+)-(\d{4}-\d\d-\d\d)$/.exec(slug) ?? []
+  if (!empresa || !fecha) return null
+  const [brecha, fuentes, total] = await env.DB.batch<any>([
+    env.DB.prepare(`SELECT b.*, e.nombre FROM ${tablas} WHERE b.empresa = ? AND b.fecha = ?`).bind(
+      empresa,
+      fecha,
+    ),
+    env.DB.prepare(
+      'SELECT titulo, url FROM fuentes WHERE empresa = ? AND fecha = ? ORDER BY orden',
+    ).bind(empresa, fecha),
+    env.DB.prepare('SELECT count(*) total FROM brechas WHERE empresa = ?').bind(empresa),
+  ])
+  if (!brecha.results.length) return null
+  return {
+    brecha: {
+      ...brecha.results[0],
+      fuentes: fuentes.results.map((f: { titulo: string; url: string }) => [f.titulo, f.url]),
+    } as Brecha,
+    total: total.results[0].total as number,
+  }
+}
+
+export async function historial(id: string) {
+  const [empresa, casos] = await env.DB.batch<any>([
+    env.DB.prepare('SELECT nombre, sector FROM empresas WHERE id = ?').bind(id),
+    env.DB.prepare(
+      'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
+    ).bind(id),
+  ])
+  if (!empresa.results.length) return null
+  return {
+    ...(empresa.results[0] as { nombre: string; sector: string }),
+    casos: casos.results as Pick<
+      Brecha,
+      'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta'
+    >[],
+  }
+}
+
+export async function indice() {
+  const { results } = await env.DB.prepare(
+    'SELECT empresa, fecha, revision FROM brechas ORDER BY fecha DESC, empresa',
+  ).all<{ empresa: string; fecha: string; revision: string }>()
+  return results
+}

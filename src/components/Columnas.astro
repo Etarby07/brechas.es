@@ -1,0 +1,84 @@
+---
+import { nombreMes, totalAnual, type Serie } from '../data/aepd'
+
+interface Props {
+  serie: Serie
+  etiqueta: string
+  unidad: string
+  formato: (valor: number) => string
+}
+const { serie, etiqueta, unidad, formato } = Astro.props
+const { mensual } = serie
+const actual = mensual.at(-1)!.periodo.slice(0, 4)
+const maximo = Math.max(...mensual.map(({ valor }) => valor))
+const pico = mensual.findIndex(({ valor }) => valor === maximo)
+
+// Entre dos y cuatro líneas de referencia en valores redondos.
+const base = 10 ** Math.floor(Math.log10(maximo))
+const paso = [0.2, 0.5, 1, 2, 5].map((factor) => factor * base).find((valor) => maximo / valor <= 4)!
+const marcas = Array.from({ length: Math.floor(maximo / paso) }, (_, i) => (i + 1) * paso)
+
+const alto = 240
+const aire = 26
+const altura = (valor: number) => (valor / maximo) * (alto - aire)
+const ancho = (unidades: number) => (unidades / mensual.length) * 100 + '%'
+const years = mensual.flatMap(({ periodo }, i) =>
+  i === 0 || periodo.endsWith('-01') ? [{ year: periodo.slice(0, 4), i }] : [],
+)
+const alFinal = pico > mensual.length * 0.8
+---
+
+<div
+  class="columnas"
+  tabindex="0"
+  role="group"
+  aria-label={etiqueta + '. Usa las flechas para recorrer los meses.'}
+>
+  <svg width="100%" height={alto + 50} aria-hidden="true">
+    {marcas.map((valor) => (
+      <>
+        <line class="marca" x1="0" x2="100%" y1={alto - altura(valor)} y2={alto - altura(valor)} />
+        <text x="0" y={alto - altura(valor) - 6}>
+          {formato(valor)}
+        </text>
+      </>
+    ))}
+    {/* El marco interior recorta la base para redondear solo el extremo de cada columna. */}
+    <svg width="100%" height={alto}>
+      {mensual.map(({ periodo, valor }, i) => (
+        <rect
+          class:list={['columna', { actual: periodo.startsWith(actual) }]}
+          data-mes={nombreMes(periodo)}
+          data-valor={formato(valor) + ' ' + unidad}
+          x={ancho(i + 0.14)}
+          y={alto - altura(valor)}
+          width={ancho(0.72)}
+          height={altura(valor) + 4}
+          rx="2"
+        />
+      ))}
+    </svg>
+    <text
+      class="pico"
+      x={alFinal ? ancho(pico + 0.86) : ancho(pico + 0.5)}
+      y={aire - 9}
+      text-anchor={alFinal ? 'end' : 'middle'}
+    >
+      {formato(maximo)}
+    </text>
+    <line class="base" x1="0" x2="100%" y1={alto} y2={alto} />
+    {years.map(({ year, i }) => (
+      <>
+        <line class="base" x1={ancho(i)} x2={ancho(i)} y1={alto} y2={alto + 8} />
+        <text class="year" x={ancho(i)} dx="6" y={alto + 22}>
+          {year}
+        </text>
+        <text x={ancho(i)} dx="6" y={alto + 40}>
+          {formato(totalAnual(serie, year))}
+        </text>
+      </>
+    ))}
+  </svg>
+  <output hidden></output>
+</div>
+<script src="../graficas.ts"></script>

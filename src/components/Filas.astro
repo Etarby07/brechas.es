@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro'
+import Riesgo from './Riesgo.astro'
+import { fecha, logo, slug, type Resumen } from '../data/registro'
+
+interface Props {
+  brechas: Resumen[]
+}
+---
+
+<div id="brechas">
+  <div class="head grid">
+    <slot>
+      <span>Fecha</span>
+    </slot>
+    <span>Empresa</span>
+    <span class="data">Datos afectados</span>
+    <a href="/criterios/#riesgo">Riesgo</a>
+  </div>
+  {Astro.props.brechas.map((b, i) => (
+    <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
+      <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
+      <strong>
+        <img
+          width="28"
+          height="28"
+          src={logo(b.empresa)}
+          loading={i < 6 ? 'eager' : 'lazy'}
+          fetchpriority="low"
+          alt=""
+        />
+        {b.nombre}
+      </strong>
+      <span class="data">{b.resumen}</span>
+      <Riesgo nivel={b.riesgo} />
+      <Icon name="arrow" size={19} />
+    </a>
+  ))}
+</div>

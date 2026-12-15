@@ -2,16 +2,20 @@
 import Layout from '../../components/Layout.astro'
 import Icon from '../../components/Icon.astro'
 import Riesgo from '../../components/Riesgo.astro'
-import { empresas, slug, fecha, historial, logo, type Empresa } from '../../data/registro'
-export const getStaticPaths = () =>
-  (Object.keys(empresas) as Empresa[]).map((id) => ({ params: { id }, props: { id } }))
-const { id } = Astro.props
-const [nombre, sector] = empresas[id]
-const casos = historial(id)
+import { historial } from '../../data/consultas'
+import { slug, fecha, logo } from '../../data/registro'
+
+export const prerender = false
+
+const id = Astro.params.id!
+const empresa = await historial(id)
+if (!empresa) return new Response(null, { status: 404 })
+const { nombre, sector, casos } = empresa
 ---
 
 <Layout
-  title={'Historial de ' + nombre}
+  title={'Historial de brechas de seguridad de ' + nombre}
+  items={casos.map((c) => '/brecha/' + slug(c) + '/')}
   description={
     'Consulta las brechas documentadas de ' +
     nombre +
@@ -19,7 +23,7 @@ const casos = historial(id)
   }
 >
   <article>
-    <a class="back" href="/#empresas">
+    <a class="back" href="/empresas/">
       <Icon name="back" />
       Todas las empresas
     </a>

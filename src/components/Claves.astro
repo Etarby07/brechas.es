@@ -1,0 +1,60 @@
+---
+import {
+  formulario,
+  millones,
+  nombreMes,
+  notificaciones,
+  numero,
+  personas,
+  porcentaje,
+  totalAnual,
+  ultimo,
+} from '../data/aepd'
+
+const mes = nombreMes(ultimo.mes)
+const year = ultimo.mes.slice(0, 4)
+const previo = String(Number(year) - 1)
+const recibidas = ultimo.entrada.Recibidas
+const anterior = notificaciones.mensual.at(-2)!
+const variacion = recibidas / anterior.valor - 1
+---
+
+<dl class="claves">
+  <div>
+    <dt>
+      notificaciones en {mes}
+      <small>
+        <b>
+          {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? 'menos' : 'más'}
+        </b>{' '}
+        que en {nombreMes(anterior.periodo, { month: 'long' })}
+      </small>
+    </dt>
+    <dd>{numero(recibidas)}</dd>
+  </div>
+  <div>
+    <dt>
+      notificaciones en lo que va de {year}
+      <small>
+        <b>{numero(totalAnual(notificaciones, previo))}</b> en todo {previo}
+      </small>
+    </dt>
+    <dd>{numero(totalAnual(notificaciones, year))}</dd>
+  </div>
+  <div>
+    <dt>
+      tienen un origen malintencionado
+      <small>
+        <b>{numero(ultimo.intencion.Malintencionado)}</b> de {numero(formulario)} notificaciones
+      </small>
+    </dt>
+    <dd>{porcentaje(ultimo.intencion.Malintencionado, formulario)}</dd>
+  </div>
+  <div>
+    <dt>
+      millones de personas informadas de una brecha
+      <small>cifra aproximada de {mes}</small>
+    </dt>
+    <dd>{millones(personas.mensual.at(-1)!.valor)}</dd>
+  </div>
+</dl>

@@ -1,0 +1,54 @@
+---
+import { numero, type Tabla } from '../data/aepd'
+
+interface Props {
+  datos: Tabla
+}
+const { datos } = Astro.props
+// Posición aproximada de cada comunidad en una cuadrícula.
+const celdas: Record<string, [abreviatura: string, columna: number, fila: number]> = {
+  Galicia: ['Galicia', 0, 0],
+  Asturias: ['Asturias', 1, 0],
+  Cantabria: ['Cantabria', 2, 0],
+  'País Vasco': ['Euskadi', 3, 0],
+  Navarra: ['Navarra', 4, 0],
+  'Castilla y León': ['C. y León', 1.5, 1],
+  'La Rioja': ['La Rioja', 3, 1],
+  Aragón: ['Aragón', 4, 1],
+  Cataluña: ['Cataluña', 5, 1],
+  Extremadura: ['Extremadura', 0.7, 2],
+  'Comunidad de Madrid': ['Madrid', 1.75, 2],
+  'Castilla-La Mancha': ['C.-La Mancha', 2.85, 2],
+  'Comunidad Valenciana': ['C. Valenciana', 4.1, 2],
+  'Illes Balears': ['Balears', 5.1, 2],
+  Andalucía: ['Andalucía', 2, 3],
+  'Región de Murcia': ['Murcia', 3.4, 3],
+  Canarias: ['Canarias', 0, 4],
+  Ceuta: ['Ceuta', 2, 4],
+  Melilla: ['Melilla', 3, 4],
+}
+const lado = 80
+const radio = 30
+const maximo = Math.max(...Object.values(datos))
+---
+
+<svg class="mapa" viewBox={`0 0 ${lado * 6.1} ${(lado + 6) * 5}`} aria-hidden="true">
+  {Object.entries(celdas).map(([nombre, [abreviatura, columna, fila]]) => {
+    const x = (columna + 0.5) * lado
+    const y = fila * (lado + 6) + radio + 4
+    // El área, y no el radio, es proporcional al valor.
+    const r = radio * Math.sqrt(datos[nombre] / maximo)
+    const dentro = r > 16
+    return (
+      <g>
+        <circle cx={x} cy={y} r={r} />
+        <text class:list={['valor', { dentro }]} x={x} y={dentro ? y + 5 : y - r - 5}>
+          {numero(datos[nombre])}
+        </text>
+        <text x={x} y={y + Math.max(r, 12) + 16}>
+          {abreviatura}
+        </text>
+      </g>
+    )
+  })}
+</svg>

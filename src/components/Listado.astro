@@ -1,0 +1,106 @@
+---
+import '../styles/registro.css'
+import Buscador from './Buscador.astro'
+import Filas from './Filas.astro'
+import Icon from './Icon.astro'
+import Layout from './Layout.astro'
+import * as datos from '../data/consultas'
+import { describir, ruta, type Filtros, type Vista } from '../data/filtros'
+import { fecha, logo, slug } from '../data/registro'
+
+interface Props {
+  vista: Vista
+  filtros: Filtros
+}
+const { vista, filtros } = Astro.props
+const porEmpresa = vista === 'empresas'
+const [brechas, anios] = await Promise.all([datos.filtrar(filtros), datos.anios()])
+const ids = new Set(brechas.map((b) => b.empresa))
+const empresas = porEmpresa ? await datos.empresas(ids) : []
+
+const detalle = describir(filtros, vista)
+const titulo =
+  (porEmpresa
+    ? 'Empresas con brechas de seguridad'
+    : detalle
+      ? 'Brechas de seguridad'
+      : 'Todas las brechas') +
+  (detalle ? ' ' + detalle : porEmpresa ? '' : ' de seguridad') +
+  (filtros.q ? ` con «${filtros.q}»` : '')
+const total =
+  brechas.length +
+  (brechas.length === 1 ? ' brecha en ' : ' brechas en ') +
+  ids.size +
+  (ids.size === 1 ? ' empresa' : ' empresas')
+---
+
+<Layout
+  title={titulo}
+  description={`${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`}
+  items={
+    porEmpresa ? empresas.map((e) => `/empresa/${e.id}/`) : brechas.map((b) => `/brecha/${slug(b)}/`)
+  }
+  noindex={!!filtros.q || !brechas.length}
+>
+  <section aria-labelledby="titulo" class="listado">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1 id="titulo">{titulo}</h1>
+    <Buscador {vista} {anios} {filtros} brechas={brechas.length} empresas={ids.size} vivo />
+    <div id="resultados">
+      {!brechas.length ? (
+        <div id="empty">
+          <p>Sin resultados para esta búsqueda.</p>
+          <a href={ruta(vista)}>Ver todo el registro</a>
+        </div>
+      ) : porEmpresa ? (
+        <div id="empresas">
+          <div class="head grid">
+            <span>Empresa</span>
+            <span>Brechas</span>
+            <span>Último aviso</span>
+          </div>
+          {empresas.map((e, i) => (
+            <a class="row grid" href={`/empresa/${e.id}/`}>
+              <strong>
+                <img
+                  width="28"
+                  height="28"
+                  src={logo(e.id)}
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  fetchpriority="low"
+                  alt=""
+                />
+                {e.nombre}
+              </strong>
+              <span>{e.brechas}</span>
+              <time datetime={e.ultima}>{fecha(e.ultima, true)}</time>
+              <Icon name="arrow" size={19} />
+            </a>
+          ))}
+        </div>
+      ) : (
+        <Filas {brechas}>
+          <a
+            id="orden"
+            class:list={{ asc: filtros.antiguas }}
+            href={ruta(vista, { ...filtros, antiguas: !filtros.antiguas })}
+            aria-label={`Fecha, más ${filtros.antiguas ? 'antiguas' : 'recientes'} primero. Cambiar orden`}
+          >
+            Fecha <Icon name="down" size={14} />
+          </a>
+        </Filas>
+      )}
+    </div>
+    <p class="sr" aria-live="polite" id="total">
+      {total}
+    </p>
+    <p class="note">
+      Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.
+      La fecha corresponde al aviso o a la publicación citada.{' '}
+      <a href="/criterios/">Cómo verificamos los casos</a>
+    </p>
+  </section>
+</Layout>
