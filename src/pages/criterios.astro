@@ -63,10 +63,6 @@ export const prerender = false
     </ul>
     <h2>Privacidad de los avisos</h2>
     <p>
-      El responsable del tratamiento de los datos personales es {autor.nombre}. Para ejercer tus derechos,
-      envía un mensaje por <Externo href={autor.linkedin}>LinkedIn</Externo>.
-    </p>
-    <p>
       El buscador envía tu consulta al servidor para filtrar el registro. Evita introducir datos
       personales. Las búsquedas no se guardan en la caché compartida. Cloudflare puede usar cookies
       de seguridad para detectar abusos. Esta web no usa analítica de terceros.
@@ -85,6 +81,21 @@ export const prerender = false
       Usamos los avisos para investigar posibles brechas y corregir fichas. Ningún mensaje se publica
       automáticamente. Puedes <a href="/avisar/">enviarnos una corrección</a> indicando la ficha y una
       fuente pública.
+    </p>
+    <h2 id="correo">Si nos escribes por correo</h2>
+    <p>
+      Al escribir a <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> recibimos tu dirección y los
+      datos que incluyas en el mensaje. El responsable del tratamiento es {autor.nombre}. Los usamos solo
+      para comprobar el aviso y contestarte, por nuestro interés legítimo en verificar lo que publicamos.
+    </p>
+    <p>
+      Cloudflare reenvía los mensajes y Google los almacena en Gmail. Los borramos cuando dejan de hacer
+      falta para investigar el caso o responderte.
+    </p>
+    <p>
+      Puedes pedir el acceso, la rectificación o la supresión de tus datos, limitar su uso u oponerte a
+      él escribiendo a la misma dirección. También puedes reclamar ante la
+      {' '}<Externo href="https://www.aepd.es/">AEPD</Externo>.
     </p>
   </article>
 </Layout>
