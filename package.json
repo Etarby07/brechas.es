@@ -16,7 +16,7 @@
     "informes": "node scripts/informes.mjs",
     "test": "node scripts/verificar.mjs",
     "build:ci": "pnpm test && pnpm check && cf build",
-    "deploy:ci": "pnpm datos --remoto && cf deploy --prebuilt"
+    "deploy:ci": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",

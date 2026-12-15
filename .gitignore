@@ -8,3 +8,4 @@ dist/
 *.pem
 *.key
 config.local.json
+migrations/

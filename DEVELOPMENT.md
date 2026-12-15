@@ -8,7 +8,9 @@ Con Node 26 y pnpm 12, instala con `pnpm install`, crea la base de datos local c
 
 Formatea el código con `pnpm format` y revísalo con `pnpm lint`. Ambos comandos usan Bun (probado con 1.5.0-canary) y su configuración está en `bunfig.toml`. Bun no formatea ni analiza los archivos `.astro`: sus tipos se comprueban con `pnpm check`.
 
-El desarrollo local no requiere credenciales. Para gestionar la instancia de producción, guarda en `config.local.json` los identificadores de Cloudflare de la cuenta (`accountId`), de la base de datos D1 (`baseDatos`), del espacio KV (`namespace`), de la zona (`zona`) y de la regla de reenvío (`regla`). Este archivo está excluido de Git. Si despliegas una instancia independiente, usa tu propio dominio y genera tu propio par de claves antes de recibir avisos. La clave pública incluida corresponde a brechas.es.
+Las migraciones de D1 no se publican en GitHub: `pnpm datos` necesita tu copia de la carpeta `migrations`. Guarda una copia de seguridad, porque Git no la conserva. Si la carpeta no existe, `pnpm test` y la compilación leen el registro de la base de datos de producción.
+
+Con esa carpeta, el desarrollo local no requiere credenciales. Para gestionar la instancia de producción, guarda en `config.local.json` los identificadores de Cloudflare de la cuenta (`accountId`), de la base de datos D1 (`baseDatos`), del espacio KV (`namespace`), de la zona (`zona`) y de la regla de reenvío (`regla`). Este archivo está excluido de Git. Si despliegas una instancia independiente, usa tu propio dominio y genera tu propio par de claves antes de recibir avisos. La clave pública incluida corresponde a brechas.es.
 
 Para generar y desplegar una misma compilación usa `pnpm exec cf build`, `pnpm exec cf deploy --prebuilt --dry-run` y finalmente `pnpm exec cf deploy --prebuilt`. Comprueba las páginas con `pnpm test https://brechas.es`.
 
@@ -32,7 +34,7 @@ Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con 
 4. Añade la ficha en `brechas` con la fecha de la comunicación o publicación citada. Distingue la fecha del incidente en el relato. Actualiza la ficha existente si cambia el alcance del mismo incidente. La combinación de empresa y fecha determina la URL y debe ser única.
 5. Distingue las categorías potencialmente afectadas de las confirmadas y las cifras de tarjetas, registros y personas. Documenta las medidas y añade en `fuentes` al menos un enlace. Busca siempre el aviso oficial en la web de la entidad, de su matriz o del proveedor atacado. Si existe, ponlo primero con el orden 0 y conserva también las fuentes externas. Si ya no está publicado, enlaza la copia de Internet Archive e indícalo en el título. Revisa el criterio de riesgo en `src/pages/criterios.astro`.
 6. Si la entidad confirma el ataque pero no ha aclarado si hubo datos personales afectados o cuáles, pon en `revisar` el día en que hay que volver a mirarlo, una semana después si es reciente. La ficha muestra la etiqueta «Alcance por confirmar» mientras esa columna tenga fecha. `pnpm test` lista estos casos y avisa con ⚠ de los que ya toca revisar. Al hacerlo, actualiza `revision` y pon otra fecha, o `NULL` si se ha aclarado. No la uses si solo falta la cifra de personas afectadas.
-7. Comprueba el resultado con `pnpm datos` y `pnpm test`, y publica con `pnpm datos --remoto`. Los cambios de datos se ven en unos minutos sin volver a desplegar. Si añades un icono, despliega antes el sitio.
+7. Comprueba el resultado con `pnpm datos` y `pnpm test`, y publica los datos con `pnpm datos --remoto`. El despliegue automático no aplica migraciones. Los cambios se ven en unos minutos. Si añades una ficha o un icono, vuelve a desplegar justo después: la compilación lee los datos de producción para generar las tarjetas sociales y los iconos.
 
 ## Estadísticas de la AEPD
 

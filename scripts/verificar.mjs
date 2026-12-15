@@ -1,4 +1,4 @@
-// Comprueba las migraciones en una base de datos en memoria y, si se indica una URL, el sitio publicado.
+// Comprueba el registro y, si se indica una URL, el sitio publicado.
 import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
