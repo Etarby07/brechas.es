@@ -42,8 +42,13 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   }
   const busqueda = url.searchParams.has('q')
   const cache = (caches as unknown as { default: Cache }).default
-  // El HTML de la versión anterior puede apuntar a recursos que ya no existen.
+  // Solo cuentan los parámetros que cambian la página (los filtros redirigen y orden la invierte).
   const clave = new URL(url)
+  clave.search = ''
+  for (const filtro of ['anio', 'riesgo', 'reiteradas'])
+    if (url.searchParams.has(filtro)) clave.searchParams.set(filtro, '')
+  if (url.searchParams.get('orden') === 'antiguas') clave.searchParams.set('orden', 'antiguas')
+  // El HTML de la versión anterior puede apuntar a recursos que ya no existen.
   clave.searchParams.set('_build', import.meta.env.BRECHAS_BUILD)
   const guardada = !busqueda && request.method === 'GET' ? await cache.match(clave) : undefined
   if (guardada) return entregar(new Response(guardada.body, guardada))
