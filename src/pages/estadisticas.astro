@@ -35,8 +35,9 @@ const blog =
 // El sector público de tres comunidades notifica a su propia autoridad.
 const ambito =
   'https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion'
-const catalana =
-  'https://www.eldebate.com/espana/cataluna/20260209/brechas-datos-publicos-afectaron-730000-catalanes-2025-triple-ano-anterior_383355.html'
+const catalana = 'https://www.apdcat.cat/ca/actualitat/noticies/2026/NVS26'
+const vasca =
+  'https://www.euskadi.eus/contenidos/informacion/publicaciones_avpd/es_def/adjuntos/memoria_avpd-2025_web-es.pdf#page=65'
 const andaluza =
   'https://www.democrata.es/andalucia/el-consejo-de-transparencia-eleva-un-54-los-asuntos-tramitados-en-2025-y-marca-record-historico/'
 const description = `Gráficas y datos descargables de las brechas notificadas a la AEPD: evolución mensual, causas, gravedad y territorios. Último informe, ${mes}.`
@@ -248,7 +249,8 @@ export const prerender = false
           Allí, la administración autonómica y los ayuntamientos{' '}
           <Externo href={ambito}>notifican a su propia autoridad</Externo> y no a la AEPD. En 2025, la
           catalana recibió <Externo href={catalana}>232 notificaciones</Externo> y la andaluza,{' '}
-          <Externo href={andaluza}>55</Externo>. No hemos encontrado la cifra vasca.
+          <Externo href={andaluza}>55</Externo>. La vasca cuenta{' '}
+          <Externo href={vasca}>37 brechas</Externo>, y cada una puede sumar varias notificaciones.
         </li>
         <li>
           Una misma persona puede aparecer en varias brechas. La cifra de personas informadas suma
