@@ -179,9 +179,6 @@ textarea {
 .nivel rect.llena {
   opacity: 1;
 }
-.nivel rect.llena {
-  fill: currentColor;
-}
 .level1 .nivel {
   color: #f17f30;
 }
