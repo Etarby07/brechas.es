@@ -1,21 +1,21 @@
 import { createHash } from 'node:crypto'
 import { glob, readFile, writeFile } from 'node:fs/promises'
 
-// Permite únicamente los estilos compilados por Astro sin habilitar unsafe-inline.
+// Permite únicamente los estilos y scripts compilados por Astro sin habilitar unsafe-inline.
 export async function estilos({ dir }) {
-  const hashes = new Set()
+  const hashes = { script: new Set(), style: new Set() }
   for await (const path of glob('**/*.html', { cwd: dir })) {
     const html = await readFile(new URL(path, dir), 'utf8')
-    for (const [, css] of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) {
-      hashes.add(`'sha256-${createHash('sha256').update(css).digest('base64')}'`)
-    }
+    for (const [, etiqueta, codigo] of html.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g))
+      hashes[etiqueta].add(`'sha256-${createHash('sha256').update(codigo).digest('base64')}'`)
   }
-  if (!hashes.size) throw new Error('No se encontraron estilos en el HTML generado')
   const path = new URL('_headers', dir)
-  const headers = await readFile(path, 'utf8')
-  if (!headers.includes("style-src 'self'")) throw new Error('Falta style-src en _headers')
-  await writeFile(
-    path,
-    headers.replace("style-src 'self'", `style-src 'self' ${[...hashes].sort().join(' ')}`),
-  )
+  let headers = await readFile(path, 'utf8')
+  for (const [etiqueta, lista] of Object.entries(hashes)) {
+    const directiva = etiqueta + "-src 'self'"
+    if (!lista.size) throw new Error(`No se encontró ningún ${etiqueta} en el HTML generado`)
+    if (!headers.includes(directiva)) throw new Error(`Falta ${etiqueta}-src en _headers`)
+    headers = headers.replace(directiva, [directiva, ...[...lista].sort()].join(' '))
+  }
+  await writeFile(path, headers)
 }

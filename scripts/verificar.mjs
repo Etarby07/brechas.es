@@ -105,9 +105,7 @@ if (host) {
   ]
   // Compara la política de las páginas sin los hashes ni el nonce propios de cada respuesta.
   const proteccion = (res) =>
-    seguridad.map((nombre) =>
-      res.headers.get(nombre)?.replace(/; script-src 'self' 'nonce-[^']+'| 'sha256-[^']+'/g, ''),
-    )
+    seguridad.map((nombre) => res.headers.get(nombre)?.replace(/ '(?:nonce|sha256)-[^']+'/g, ''))
   const criterios = await pedir('/criterios/')
   const referencia = proteccion(criterios)
   await criterios.body.cancel()
@@ -130,6 +128,24 @@ if (host) {
   const portada = await pedir('/')
   assert(!portada.headers.get(seguridad[0]).includes('nonce-'))
   await portada.body.cancel()
+  // Si la página no ha cambiado, el navegador no la vuelve a descargar.
+  const repetida = await fetch(new URL('/', host), {
+    headers: { 'If-None-Match': portada.headers.get('etag') },
+  })
+  assert.equal(repetida.status, 304)
+  // Solo en escritorio se prepara la página siguiente.
+  for (const [movil, reglas] of [
+    ['?0', '"/precarga.json"'],
+    ['?1', null],
+  ]) {
+    const res = await fetch(new URL('/', host), { headers: { 'Sec-CH-UA-Mobile': movil } })
+    await res.body.cancel()
+    const recibidas = res.headers.get('speculation-rules')
+    assert(recibidas === reglas || (!reglas && !recibidas?.includes('precarga')), 'Precarga ' + movil)
+  }
+  const precarga = await pedir('/precarga.json')
+  assert.equal(precarga.headers.get('content-type'), 'application/speculationrules+json')
+  await precarga.body.cancel()
   const sitemap = await pedir('/sitemap.xml')
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
@@ -160,11 +176,11 @@ if (host) {
     assert.equal(res.status, 200, path)
     const html = await res.text()
     assert.deepEqual(proteccion(res), referencia, 'Cabeceras de seguridad en ' + path)
-    for (const [, css] of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) {
-      const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(css)))
+    for (const [, etiqueta, codigo] of html.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)) {
+      const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codigo)))
       assert(
         res.headers.get(seguridad[0]).includes(hash.toString('base64')),
-        'Estilo bloqueado en ' + path,
+        `Bloqueado el ${etiqueta} de ${path}`,
       )
     }
     assert(html.includes('lang="es"'), path)

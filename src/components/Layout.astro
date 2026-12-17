@@ -3,13 +3,13 @@ import '../styles/global.css'
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
 import Huella from './Huella.astro'
+import Transiciones from './Transiciones.astro'
 import { autor } from '../data/autor'
 import { fecha } from '../data/registro'
 import { conMarca } from '../data/textos'
 import serif from '../fonts/RegistroSerif.woff2?url'
 import italic from '../fonts/RegistroItalic.woff2?url'
 import sans from '../fonts/RegistroSans.woff2?url'
-import transiciones from '../transiciones.js?url'
 
 interface Props {
   title: string
@@ -185,7 +185,7 @@ const pie: [string, [string, string][]][] = [
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <script is:inline src={transiciones}></script>
+    <Transiciones />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />

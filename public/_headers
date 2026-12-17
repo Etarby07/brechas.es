@@ -3,7 +3,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /logos/*
@@ -18,6 +18,11 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 /icon-512.png
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/site.webmanifest
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/precarga.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=86400
 /registro.png
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 /og/*

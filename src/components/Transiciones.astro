@@ -1,9 +1,13 @@
+---
 // Al pasar de una lista a la ficha (o volver), el logo de la fila o tarjeta que se pulsó
 // comparte nombre con el de la cabecera de la ficha y viaja entre las dos páginas.
-// Se carga en <head> sin aplazar para que «pagereveal» llegue a tiempo.
+// Va dentro del HTML y en <head> para que «pagereveal» llegue a tiempo sin retrasar la primera pintura.
+// En la portada, una misma ficha puede estar destacada y también en la lista: cuenta la pulsada.
+---
+
+<script is:inline>
 ;(() => {
   const ruta = (url) => (url ? new URL(url).pathname : '')
-  // En la portada, una misma ficha puede estar destacada y también en la lista.
   let pulsado
   addEventListener('click', (event) => {
     pulsado = event.target.closest?.('a')
@@ -28,3 +32,4 @@
     nombrar(logoDe(ruta(navigation.activation.from?.url)), event.viewTransition)
   })
 })()
+</script>

@@ -43,10 +43,10 @@ export const graves = { riesgos: ['Muy alto', 'Alto'], dias: 30, cantidad: 4 } a
 export const slug = (b: Pick<Resumen, 'empresa' | 'fecha'>) => b.empresa + '-' + b.fecha
 export const original = (id: string) => '/logos/' + id + '.png'
 export const miniatura = (id: string, formato: 'avif' | 'webp') => '/logos/' + id + '.' + formato
-export const fecha = (iso: string, corta = false) =>
-  new Date(iso).toLocaleDateString('es-ES', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: corta ? 'short' : 'long',
-    year: 'numeric',
-  })
+// Crear un formateador cuesta más que usarlo, y cada lista escribe cientos de fechas.
+const formato = (month: 'short' | 'long') =>
+  new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month, year: 'numeric' })
+// PURE los deja fuera del JavaScript del buscador, que no escribe fechas.
+const largo = /* @__PURE__ */ formato('long')
+const corto = /* @__PURE__ */ formato('short')
+export const fecha = (iso: string, corta = false) => (corta ? corto : largo).format(new Date(iso))

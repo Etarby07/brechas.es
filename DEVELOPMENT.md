@@ -18,7 +18,13 @@ El dominio principal es `https://brechas.es`. Cloudflare fuerza HTTPS y una regl
 
 ## Rendimiento e indexación
 
-La portada, las listas, las fichas y el sitemap se generan en el Worker con los datos de D1 y se guardan cinco minutos en la caché de Cloudflare. El resto de páginas son estáticas. La política de seguridad lleva los hashes del CSS incluido en el HTML: la compilación los añade a `_headers` y `src/middleware.ts` los calcula en las páginas del Worker.
+La portada, las listas, las fichas, el formulario, el RSS y el sitemap se generan en el Worker. El resto de páginas son estáticas. La política de seguridad lleva los hashes del CSS y del script incluidos en el HTML: la compilación los añade a `_headers` y `src/middleware.ts` los calcula en las páginas del Worker.
+
+`src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare. Las páginas, las búsquedas y el MCP filtran esa copia con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada minuto se comprueba leyendo una fila. El HTML se guarda un día por versión y por despliegue. Un cambio hecho en D1 sin una migración no se ve hasta el día siguiente o hasta volver a desplegar.
+
+Si la página no ha cambiado, el Worker responde 304 sin leerla. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
+
+En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. En el móvil no se usa, porque cada toque para desplazarse pediría una ficha. Speed Brain de Cloudflare no sirve aquí: responde 503 a todas las precargas de las páginas de un Worker.
 
 Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alto/reiteradas/` o `/empresas/2025/?q=dni`. `src/data/filtros.ts` las genera y las interpreta. Las búsquedas y las listas vacías no se indexan.
 
@@ -38,7 +44,7 @@ Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. 
 
 Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petición declara su versión, y las anteriores, que empiezan con `initialize`. No admite el antiguo transporte HTTP+SSE, sustituido en 2025. Cualquier web puede consultarlo, porque los datos son públicos y no hay credenciales.
 
-Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del formulario de avisos. El listado se guarda cinco minutos en la caché y las fichas de cada búsqueda se leen en una sola consulta.
+Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del formulario de avisos.
 
 ## Añadir un incidente
 

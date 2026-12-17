@@ -1,3 +1,5 @@
+import { leer, ruta, type Vista } from './data/filtros'
+
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!
 const buscar = campo<HTMLInputElement>('buscar')
@@ -7,20 +9,24 @@ const filtros = [...panel.querySelectorAll<HTMLSelectElement>('select')]
 const reiteradas = campo<HTMLInputElement>('repite')
 // En la portada, buscar o filtrar lleva a la lista completa.
 const vivo = buscador.hasAttribute('data-vivo')
+// La URL propia de cada combinación de filtros. Pedirla directamente ahorra una redirección.
+const destino = () => {
+  const [, vista] = new URL(buscador.action).pathname.split('/')
+  const campos = new FormData(buscador) as unknown as Record<string, string>
+  return ruta(vista as Vista, leer('', new URLSearchParams(campos))!)
+}
 let peticion: AbortController | undefined
 let espera: ReturnType<typeof setTimeout>
 let actual = location.pathname + location.search
 
 async function actualizar(escribiendo = false) {
   clearTimeout(espera)
-  if (!vivo) return buscador.submit()
+  const url = destino()
+  if (!vivo) return location.assign(url)
   peticion?.abort()
   const { signal } = (peticion = new AbortController())
-  const query = new URLSearchParams()
-  for (const [nombre, valor] of new FormData(buscador)) if (valor) query.append(nombre, String(valor))
   try {
-    // El servidor redirige a la URL propia de cada combinación de filtros.
-    const respuesta = await fetch(buscador.action + '?' + query, { signal })
+    const respuesta = await fetch(url, { signal })
     if (!respuesta.ok) throw new Error()
     const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html')
     if (signal.aborted) return
@@ -42,13 +48,12 @@ async function actualizar(escribiendo = false) {
     document.head.querySelectorAll(seo).forEach((el) => el.remove())
     document.head.append(...pagina.head.querySelectorAll(seo))
     filtrar.classList.toggle('active', filtros.some((f) => f.value) || reiteradas.checked)
-    const { pathname, search } = new URL(respuesta.url)
-    if (actual !== pathname + search) {
-      actual = pathname + search
+    if (actual !== url) {
+      actual = url
       history[escribiendo ? 'replaceState' : 'pushState'](null, '', actual)
     }
   } catch {
-    if (!signal.aborted) buscador.submit()
+    if (!signal.aborted) location.assign(url)
   }
 }
 const borrar = () => {

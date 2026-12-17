@@ -1,6 +1,5 @@
-import { waitUntil } from 'cloudflare:workers'
-import { fichas, filtrar, normalizar } from './consultas'
-import { slug, type Resumen, type Riesgo } from './registro'
+import { filtrar, normalizar } from './consultas'
+import { slug, type Riesgo } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
 type Nivel = keyof typeof niveles
@@ -139,32 +138,18 @@ function leer(argumentos: Record<string, unknown>) {
   return filtros
 }
 
-/** El listado sirve para todas las búsquedas, así que se guarda cinco minutos como las páginas. */
-async function listado(site: URL): Promise<Resumen[]> {
-  const cache = (caches as unknown as { default: Cache }).default
-  const clave = new URL('/mcp?listado=' + import.meta.env.BRECHAS_BUILD, site)
-  const guardado = await cache.match(clave)
-  if (guardado) return guardado.json()
-  const brechas = await filtrar({})
-  const copia = Response.json(brechas, { headers: { 'Cache-Control': 'public, s-maxage=300' } })
-  waitUntil(cache.put(clave, copia))
-  return brechas
-}
-
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
   const { empresa, datos, desde, hasta, riesgo, limite, salto } = leer(argumentos)
-  const casos = (await listado(site)).filter(
+  const casos = (await filtrar({ riesgo })).filter(
     (b) =>
-      (!riesgo || b.riesgo === riesgo) &&
       (!desde || b.fecha >= desde) &&
       (!hasta || b.fecha <= hasta) &&
       normalizar(b.nombre).includes(empresa) &&
       (normalizar(b.resumen).includes(datos) || normalizar(b.datos).includes(datos)),
   )
   const fin = salto + limite
-  const pagina = await fichas(casos.slice(salto, fin))
   return {
-    notices: pagina.map((b) => ({
+    notices: casos.slice(salto, fin).map((b) => ({
       url: new URL(`/brecha/${slug(b)}/`, site).href,
       company: b.nombre,
       notifiedOn: b.fecha,
