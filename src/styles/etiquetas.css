@@ -9,10 +9,7 @@
   border: 1px solid var(--ink);
   border-radius: 5px;
   padding: 2px 7px;
-  font:
-    600 11px/1.4 RegistroSans,
-    Arial,
-    sans-serif;
+  font: 600 11px/1.4 var(--sans);
   letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
@@ -50,70 +47,6 @@
   background: var(--red);
   color: white;
 }
-.row .nombre {
-  min-width: 0;
-}
-.row .etiquetas {
-  gap: 0;
-  vertical-align: -4px;
-}
-.icono {
-  position: relative;
-  display: flex;
-  padding: 2px 3px;
-  color: #6b6b70;
-}
-@media (hover: hover) {
-  .icono:hover {
-    color: var(--ink);
-  }
-  .icono:hover::after {
-    position: absolute;
-    z-index: 1;
-    top: calc(100% + 5px);
-    left: 50%;
-    translate: -50%;
-    width: max-content;
-    max-width: 270px;
-    padding: 6px 10px;
-    border-radius: 7px;
-    background: var(--ink);
-    color: white;
-    font-size: 12px;
-    font-weight: 480;
-    line-height: 1.4;
-    letter-spacing: 0;
-    text-align: center;
-    text-wrap: balance;
-    pointer-events: none;
-    /* Con espera: al recorrer la lista con el cursor no salta un aviso en cada fila. */
-    animation: aparecer 0.15s var(--ease-out) 0.3s backwards;
-  }
-  .icono.pendiente:hover::after {
-    content: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles';
-  }
-  .icono.ibex-propia:hover::after {
-    content: 'Forma parte del IBEX 35';
-  }
-  .icono.publica-empresa:hover::after {
-    content: 'Empresa pública: más de la mitad de su capital es público';
-  }
-  .icono.publica-organismo:hover::after {
-    content: 'Organismo público: forma parte de una administración pública o depende de ella';
-  }
-  .icono.factura:hover::after {
-    content: 'Factura más de 1.000 millones de euros al año';
-  }
-  .icono[data-d]:hover::after {
-    content: attr(data-d);
-  }
-}
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    translate: -50% -3px;
-  }
-}
 .leyenda {
   list-style: none;
   padding: 0;
@@ -126,26 +59,4 @@
   position: absolute;
   left: 0;
   top: 0.25em;
-}
-/* En pantallas táctiles no hay cursor para ver el detalle: explica los iconos sobre la lista. */
-.leyenda-lista {
-  display: none;
-}
-@media (hover: none) {
-  .leyenda-lista {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    margin: 0;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-    list-style: none;
-    color: var(--muted);
-    font-size: 12px;
-  }
-  .leyenda-lista li {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
 }

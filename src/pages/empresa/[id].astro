@@ -1,6 +1,7 @@
 ---
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
+import '../../styles/etiquetas.css'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
@@ -13,7 +14,7 @@ import { descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '
 export const prerender = false
 
 const id = Astro.params.id!
-const empresa = await historial(id)
+const empresa = /^[a-z0-9]+$/.test(id) ? await historial(id) : null
 if (!empresa) return new Response(null, { status: 404 })
 const { nombre, sector, casos, casosSector } = empresa
 const [{ fecha: ultima, riesgo }] = casos

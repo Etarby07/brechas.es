@@ -5,7 +5,7 @@ import Icon from './Icon.astro'
 import Huella from './Huella.astro'
 import Transiciones from './Transiciones.astro'
 import { autor } from '../data/autor'
-import { iconosLista, icons, trazosHuella } from '../data/iconos'
+import { iconosLista, icons } from '../data/iconos'
 import { fecha } from '../data/registro'
 import { conMarca } from '../data/textos'
 import serif from '../fonts/RegistroSerif.woff2?url'
@@ -192,10 +192,10 @@ const pie: [string, [string, string][]][] = [
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    {transiciones && <Transiciones />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    {transiciones && <Transiciones />}
     <title>{conMarca(title)}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
@@ -305,14 +305,12 @@ const pie: [string, [string, string][]][] = [
         stroke-linejoin="round"
         stroke-width="3.6"
       >
-        <g transform="rotate(22 36 38)">
-          {trazosHuella.map(({ d }) => <path {d} />)}
-        </g>
+        <use href="#huella-g" />
       </svg>
       <div class="frame">
         <div class="lema">
           <a href="/" class="brand">
-            <Huella width={30} height={32} />
+            <Huella id="huella-g" width={30} height={32} />
             brechas.es
           </a>
           <p>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</p>

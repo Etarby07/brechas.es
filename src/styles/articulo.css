@@ -94,75 +94,14 @@ form {
 .case .action {
   margin-top: 14px;
 }
-.letter {
-  font-size: 21px;
-}
-.letterhead {
-  text-align: center;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 40px;
-  margin-bottom: 44px;
-}
-.letterhead h1 {
-  margin: 16px 0 0;
-  font-size: clamp(40px, 6vw, 65px);
-}
-.letter h2 {
-  font-size: 38px;
-}
-.letter ol {
-  margin: 28px 0 45px;
-  padding-left: 1.35em;
-}
-.letter li {
-  margin-bottom: 25px;
-}
-.letter h3,
-.letter li::marker {
-  font-size: 24px;
-  font-weight: 580;
-  margin-bottom: 6px;
-  letter-spacing: -0.03em;
-}
-.letter li::marker {
-  color: var(--red);
-}
-.closing {
-  font-size: 1.3em;
-  letter-spacing: -0.03em;
-  line-height: 1.4;
-  font-weight: 500;
-}
-.firma {
-  margin-top: 42px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
-}
-.enlaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  font: 400 15px/1.55 var(--sans);
-  letter-spacing: -0.015em;
-}
-.firma + .history {
-  margin-top: 28px;
-}
 @media (max-width: 760px) {
   article {
     font-size: 18px;
     margin: 30px auto;
   }
-  .letter {
-    font-size: 19px;
-  }
   .meta,
   .rating {
     gap: 10px;
-  }
-  .letterhead {
-    padding-bottom: 28px;
-    margin-bottom: 30px;
   }
   article h2 {
     font-size: 26px;

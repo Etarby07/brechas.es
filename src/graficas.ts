@@ -66,3 +66,5 @@ for (const grafica of document.querySelectorAll<HTMLElement>('.columnas')) {
     mostrar(acotar(destino))
   })
 }
+
+export {}

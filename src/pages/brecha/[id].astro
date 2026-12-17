@@ -1,6 +1,7 @@
 ---
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
+import '../../styles/etiquetas.css'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
@@ -13,7 +14,8 @@ import { descripcionBrecha, tituloBrecha } from '../../data/textos'
 
 export const prerender = false
 
-const datos = await ficha(Astro.params.id!)
+const id = Astro.params.id!
+const datos = /^[a-z0-9]+-20\d\d-\d\d-\d\d$/.test(id) ? await ficha(id) : null
 if (!datos) return new Response(null, { status: 404 })
 const { brecha: b, total: count } = datos
 const { nombre } = b

@@ -1,3 +1,24 @@
+.ic-chevron {
+  background: currentColor;
+  clip-path: polygon(22% 34%, 28% 28%, 50% 50%, 72% 28%, 78% 34%, 50% 62%);
+}
+.ic-close {
+  background: currentColor;
+  clip-path: polygon(
+    27% 22%,
+    50% 45%,
+    73% 22%,
+    78% 27%,
+    55% 50%,
+    78% 73%,
+    73% 78%,
+    50% 55%,
+    27% 78%,
+    22% 73%,
+    45% 50%,
+    22% 27%
+  );
+}
 .toolbar,
 .tools,
 .search,

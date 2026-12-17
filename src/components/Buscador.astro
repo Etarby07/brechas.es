@@ -18,7 +18,6 @@ const { anio, riesgo, reiteradas, q, antiguas } = filtros
 const activos = !!(anio || riesgo || reiteradas)
 ---
 
-<script src="../registro.ts"></script>
 <form id="buscador" action={ruta(vista)} data-vivo={vivo}>
   {antiguas && <input type="hidden" name="orden" value="antiguas" />}
   <div class="toolbar">

@@ -9,14 +9,35 @@ const filtros = [...panel.querySelectorAll<HTMLSelectElement>('select')]
 const year = campo<HTMLSelectElement>('year')
 const risk = campo<HTMLSelectElement>('risk')
 const reiteradas = campo<HTMLInputElement>('repite')
-// En la portada, buscar o filtrar lleva a la lista completa.
-const vivo = buscador.hasAttribute('data-vivo')
+
 // La URL propia de cada combinación de filtros. Pedirla directamente ahorra una redirección.
 const destino = () => {
   const [, vista] = new URL(buscador.action).pathname.split('/')
   const campos = new FormData(buscador) as unknown as Record<string, string>
   return ruta(vista as Vista, leer('', new URLSearchParams(campos))!)
 }
+
+// Caché LRU en memoria (60 s, máx. 20 respuestas parciales): alternar filtros o volver atrás cuesta 0 ms.
+const cacheParcial = new Map<string, { html: string; expira: number }>()
+const leerCache = (url: string) => {
+  const entrada = cacheParcial.get(url)
+  if (!entrada) return undefined
+  if (Date.now() > entrada.expira) {
+    cacheParcial.delete(url)
+    return undefined
+  }
+  cacheParcial.delete(url)
+  cacheParcial.set(url, entrada)
+  return entrada.html
+}
+const guardarCache = (url: string, html: string) => {
+  if (cacheParcial.size >= 20) {
+    const primera = cacheParcial.keys().next().value
+    if (primera) cacheParcial.delete(primera)
+  }
+  cacheParcial.set(url, { html, expira: Date.now() + 60_000 })
+}
+
 let peticion: AbortController | undefined
 let espera: ReturnType<typeof setTimeout>
 let actual = location.pathname + location.search
@@ -24,16 +45,20 @@ let actual = location.pathname + location.search
 async function actualizar(escribiendo = false, historial = false) {
   clearTimeout(espera)
   const url = historial ? location.pathname + location.search : destino()
-  if (!vivo) return location.assign(url)
   if (!historial && url === actual) return
   peticion?.abort()
   const { signal } = (peticion = new AbortController())
   try {
-    // X-Parcial devuelve solo título, pestañas y resultados sin Layout, CSS inline ni JSON-LD.
-    const respuesta = await fetch(url, { signal, headers: { 'X-Parcial': '1' } })
-    if (!respuesta.ok) throw new Error()
-    const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html')
-    if (signal.aborted) return
+    let texto = leerCache(url)
+    if (texto === undefined) {
+      // X-Parcial devuelve solo título, pestañas y resultados sin Layout, CSS ni JSON-LD.
+      const respuesta = await fetch(url, { signal, headers: { 'X-Parcial': '1' } })
+      if (!respuesta.ok) throw new Error()
+      texto = await respuesta.text()
+      if (signal.aborted) return
+      guardarCache(url, texto)
+    }
+    const pagina = new DOMParser().parseFromString(texto, 'text/html')
     const cambiar = () => {
       for (const id of ['titulo', 'vistas', 'resultados'])
         document.getElementById(id)!.replaceWith(pagina.getElementById(id)!)
@@ -63,7 +88,7 @@ async function actualizar(escribiendo = false, historial = false) {
 }
 const borrar = () => {
   buscar.value = ''
-  if (vivo) actualizar(true)
+  actualizar(true)
   buscar.focus()
 }
 
@@ -72,7 +97,6 @@ buscador.addEventListener('submit', (event) => {
   actualizar()
 })
 buscar.addEventListener('input', () => {
-  if (!vivo) return
   clearTimeout(espera)
   espera = setTimeout(actualizar, 200, true)
 })
@@ -81,7 +105,7 @@ campo('borrar').addEventListener('click', borrar)
 campo<HTMLButtonElement>('limpiar').addEventListener('click', () => {
   for (const f of filtros) f.value = ''
   reiteradas.checked = false
-  if (vivo) actualizar()
+  actualizar()
 })
 filtrar.addEventListener('click', () => {
   panel.dataset.animar = ''
@@ -112,3 +136,23 @@ document.addEventListener('keydown', (event) => {
     buscar.focus()
   }
 })
+
+// Botón «volver arriba» del listado, fusionado aquí para ahorrar una petición JS extra.
+const boton = document.getElementById('arriba')
+const ancla = document.getElementById('ancla-arriba')
+if (boton && ancla) {
+  new IntersectionObserver(
+    ([entrada]) => {
+      boton.classList.toggle('visible', !entrada.isIntersecting && entrada.boundingClientRect.top < 0)
+    },
+    { rootMargin: '200% 0px 0px 0px' },
+  ).observe(ancla)
+  boton.addEventListener('click', () => {
+    const titulo = document.getElementById('titulo')!
+    const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    titulo.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' })
+    // El foco pasa al título: el botón se oculta y el teclado sigue desde el inicio.
+    titulo.tabIndex = -1
+    titulo.focus({ preventScroll: true })
+  })
+}

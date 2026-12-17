@@ -2,6 +2,7 @@
 import Layout from '../components/Layout.astro'
 import '../styles/registro.css'
 import '../styles/portada.css'
+import '../styles/etiquetas-iconos.css'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
 import Filas from '../components/Filas.astro'
@@ -54,4 +55,5 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.
     </p>
   </section>
   <Contexto />
+  <script src="../buscador-portada.ts"></script>
 </Layout>

@@ -1,6 +1,7 @@
 ---
 import '../styles/registro.css'
 import '../styles/listado.css'
+import '../styles/etiquetas-iconos.css'
 import Buscador from './Buscador.astro'
 import Etiquetas from './Etiquetas.astro'
 import Filas from './Filas.astro'
@@ -114,23 +115,4 @@ const total =
     </button>
   </section>
 </Layout>
-
-<script>
-  // Tras mucho scroll aparece un botón que devuelve al principio del listado sin escuchar el evento scroll.
-  const boton = document.getElementById('arriba')!
-  const ancla = document.getElementById('ancla-arriba')!
-  new IntersectionObserver(
-    ([entrada]) => {
-      boton.classList.toggle('visible', !entrada.isIntersecting && entrada.boundingClientRect.top < 0)
-    },
-    { rootMargin: '200% 0px 0px 0px' },
-  ).observe(ancla)
-  boton.addEventListener('click', () => {
-    const titulo = document.getElementById('titulo')!
-    const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches
-    titulo.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' })
-    // El foco pasa al título: el botón se oculta y el teclado sigue desde el inicio.
-    titulo.tabIndex = -1
-    titulo.focus({ preventScroll: true })
-  })
-</script>
+<script src="../registro.ts"></script>

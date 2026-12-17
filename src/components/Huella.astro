@@ -7,8 +7,9 @@ import { trazosHuella } from '../data/iconos'
 interface Props {
   width?: number
   height?: number
+  id?: string
 }
-const { width = 62, height = 66 } = Astro.props
+const { width = 62, height = 66, id } = Astro.props
 ---
 
 <svg
@@ -23,9 +24,9 @@ const { width = 62, height = 66 } = Astro.props
   stroke-linejoin="round"
   stroke-width="3.6"
 >
-  <g transform="rotate(22 36 38)">
+  <g {id} transform="rotate(22 36 38)">
     {trazosHuella.map(({ d, amarillo }) => (
-      <path pathLength="1" stroke={amarillo ? '#f5ae00' : undefined} {d} />
+      <path pathLength="1" class={amarillo ? 'amarillo' : undefined} {d} />
     ))}
   </g>
 </svg>
