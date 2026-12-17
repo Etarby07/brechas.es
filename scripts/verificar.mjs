@@ -147,7 +147,12 @@ if (host) {
   }
   const precarga = await pedir('/precarga.json')
   assert.equal(precarga.headers.get('content-type'), 'application/speculationrules+json')
-  await precarga.body.cancel()
+  const [{ where }] = (await precarga.json()).prerender
+  const excluida = (path) =>
+    where.and[1].not.href_matches.some((regla) => new URLPattern(regla, site).test(site + path))
+  for (const path of ['/', '/brechas/', `/brecha/${slug(brechas[0])}/`])
+    assert(!excluida(path), 'Las reglas de precarga excluyen ' + path)
+  assert(excluida('/avisar/'))
   const sitemap = await pedir('/sitemap.xml')
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
