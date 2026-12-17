@@ -78,6 +78,8 @@ export const nombreMes = (
   opciones: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' },
 ) => new Date(mes + '-01T12:00:00Z').toLocaleDateString('es-ES', { timeZone: 'UTC', ...opciones })
 
+/** Condiciones generales de reutilización de la información del sector público estatal, las que aplica la AEPD. */
+export const condiciones = 'https://datos.gob.es/es/aviso-legal'
 export const descargas = { csv: '/datos/brechas-aepd.csv', json: '/datos/brechas-aepd.json' }
 
 const columnas = ['periodo', 'indicador', 'categoria', 'valor', 'informe', 'fuente'] as const

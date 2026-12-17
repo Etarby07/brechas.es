@@ -20,7 +20,7 @@ interface Props {
   modified?: string
   company?: string
   imagePath?: string
-  dataset?: { periodo: string; fuentes: string[]; archivos: [string, string][] }
+  dataset?: { periodo: string; fuentes: string[]; licencia: string; archivos: [string, string][] }
 }
 
 const { title, description, noindex, article, items, revision, dataset } = Astro.props
@@ -109,6 +109,7 @@ const page = {
       description,
       inLanguage: 'es-ES',
       isAccessibleForFree: true,
+      license: dataset.licencia,
       creator: { '@type': 'Organization', name: 'Agencia Española de Protección de Datos' },
       spatialCoverage: 'España',
       temporalCoverage: dataset.periodo,

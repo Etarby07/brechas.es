@@ -9,6 +9,7 @@ import Icon from '../components/Icon.astro'
 import Mapa from '../components/Mapa.astro'
 import {
   ciber,
+  condiciones,
   descargas,
   formulario,
   informes,
@@ -51,6 +52,7 @@ export const prerender = false
   dataset={{
     periodo: notificaciones.mensual[0].periodo + '/' + ultimo.mes,
     fuentes: informes.map(({ url }) => url),
+    licencia: condiciones,
     archivos: [
       ['text/csv', descargas.csv],
       ['application/json', descargas.json],
@@ -271,7 +273,8 @@ export const prerender = false
       <h2 id="informes">Informes originales</h2>
       <p class="entradilla">
         La descarga incluye la serie mensual completa y el detalle de estos {informes.length} informes de
-        la AEPD.
+        la AEPD. Si la reutilizas, cita a la AEPD como origen de los datos y la fecha del informe, según las{' '}
+        <Externo href={condiciones}>condiciones del sector público estatal</Externo>.
       </p>
       <ul class="informes">
         {informes.map((informe) => (

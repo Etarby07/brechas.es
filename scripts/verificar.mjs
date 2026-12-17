@@ -173,6 +173,7 @@ if (host) {
       assert.equal(etiquetas, Number(etiquetadas.has(empresa)) + abiertos, path)
     } else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
     else if (path === '/brechas/') assert.equal(etiquetas, brechas.filter(conEtiquetas).length, path)
+    if (path === '/estadisticas/') assert(page.mainEntity.license, path)
     if (path === '/manifiesto/') assert.equal(contar(html.split('<footer')[0], /<li\b/g), 8)
   }
 
