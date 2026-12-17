@@ -6,7 +6,7 @@ import { config } from './config.mjs'
 const consultas = [
   'SELECT b.*, e.nombre FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY fecha DESC, empresa',
   'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas ORDER BY id',
-  'SELECT empresa, fecha, url FROM fuentes ORDER BY empresa, fecha, orden',
+  'SELECT empresa, fecha, titulo, url FROM fuentes ORDER BY empresa, fecha, orden',
 ]
 
 function leerMigraciones() {

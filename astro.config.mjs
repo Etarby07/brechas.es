@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
+import { codigoTransiciones } from './src/data/transiciones.ts'
+
+const hashTransiciones = 'sha256-' + createHash('sha256').update(codigoTransiciones).digest('base64')
 
 // Extrae en compilación el resumen (~1,5 KB) que usa la portada para no empaquetar los 77 KB de informes.json en el Worker.
 function aepdPortadaPlugin() {
@@ -99,10 +103,13 @@ export default defineConfig({
       },
     },
   ],
-  build: { inlineStylesheets: 'always' },
+  build: { inlineStylesheets: 'never' },
   vite: {
     plugins: [aepdPortadaPlugin()],
     build: { assetsInlineLimit: 0 },
-    define: { 'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)) },
+    define: {
+      'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)),
+      'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hashTransiciones),
+    },
   },
 })

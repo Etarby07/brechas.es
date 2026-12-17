@@ -128,10 +128,36 @@ function anotar(version: string, hora: number) {
   guardar('version', comprobacion)
 }
 
+async function recuperarKV<T>(nombre: string): Promise<T | undefined> {
+  if (import.meta.env.DEV) return undefined
+  try {
+    const valor = await env.AVISOS.get<T>('datos-' + nombre, { type: 'json', cacheTtl: 86400 })
+    return valor ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+async function versionDesdeKV(): Promise<string | undefined> {
+  if (import.meta.env.DEV) return undefined
+  try {
+    const valor = await env.AVISOS.get('datos-version', { cacheTtl: 300 })
+    return valor ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
 function comprobar() {
   if (!comprobando) {
     comprobando = (async () => {
       const hora = Date.now()
+      // Si scripts/datos.mjs --remoto publicó la versión en KV, se lee en el borde sin tocar D1.
+      const desdeKv = await versionDesdeKV()
+      if (desdeKv) {
+        anotar(desdeKv, hora)
+        return
+      }
       const fila = await dbLectura().prepare(ultimaMigracion).first<{ version: string }>()
       anotar(fila!.version, hora)
     })().finally(() => {
@@ -382,14 +408,39 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
   return { version: copia.v, porSlug }
 }
 
+async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
+  const enCache = await recuperar<CopiaIndice>('i:' + actual)
+  if (enCache) return enCache
+  const enKv = await recuperarKV<CopiaIndice>('i:' + actual)
+  if (enKv) {
+    guardar('i:' + actual, enKv)
+    return enKv
+  }
+  return (await cargarDesdeDB()).indice
+}
+
+async function obtenerCopiaDetalle(actual: string): Promise<CopiaDetalle> {
+  const enCache = await recuperar<CopiaDetalle>('d:' + actual)
+  if (enCache) return enCache
+  const enKv = await recuperarKV<CopiaDetalle>('d:' + actual)
+  if (enKv) {
+    guardar('d:' + actual, enKv)
+    return enKv
+  }
+  return (await cargarDesdeDB()).detalle
+}
+
 export async function leerIndice(): Promise<Indice> {
   if (!import.meta.env.DEV && !comprobacion) {
-    // En un centro de datos sin «version» en caché, carga todo en una sola ida a D1.
+    // En un centro de datos sin «version» en caché, consulta KV o carga todo en una sola ida a D1.
     if (!cargandoIndice) {
       cargandoIndice = (async () => {
         comprobacion ??= await recuperar<Comprobacion>('version')
-        // Si la versión guardada ha caducado, version() la comprueba leyendo una fila.
-        const copia = comprobacion && (await recuperar<CopiaIndice>('i:' + (await version())))
+        if (!comprobacion) {
+          const desdeKv = await versionDesdeKV()
+          if (desdeKv) anotar(desdeKv, Date.now())
+        }
+        const copia = comprobacion && (await obtenerCopiaIndice(await version()))
         indiceMemoria = construirIndice(copia ?? (await cargarDesdeDB()).indice)
         return indiceMemoria
       })().finally(() => {
@@ -402,8 +453,7 @@ export async function leerIndice(): Promise<Indice> {
   if (indiceMemoria?.version === actual) return indiceMemoria
   if (!cargandoIndice) {
     cargandoIndice = (async () => {
-      const copia = (await recuperar<CopiaIndice>('i:' + actual)) ?? (await cargarDesdeDB()).indice
-      indiceMemoria = construirIndice(copia)
+      indiceMemoria = construirIndice(await obtenerCopiaIndice(actual))
       return indiceMemoria
     })().finally(() => {
       cargandoIndice = undefined
@@ -417,8 +467,7 @@ export async function leerDetalles(): Promise<Detalles> {
   if (detallesMemoria?.version === actual) return detallesMemoria
   if (!cargandoDetalles) {
     cargandoDetalles = (async () => {
-      const copia = (await recuperar<CopiaDetalle>('d:' + actual)) ?? (await cargarDesdeDB()).detalle
-      detallesMemoria = construirDetalles(copia)
+      detallesMemoria = construirDetalles(await obtenerCopiaDetalle(actual))
       return detallesMemoria
     })().finally(() => {
       cargandoDetalles = undefined
