@@ -19,15 +19,15 @@ async function politica(html: string) {
   return `default-src 'self'; style-src ${estilos}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
 }
 
-// Cloudflare aplica el nonce al script de protección contra bots. Se añade después
-// de la caché para que dos visitantes nunca reciban la misma autorización.
-function entregar(respuesta: Response) {
+// Bot Fight Mode añade a cada página un script de 25 KB que solo se ejecuta si la política lleva
+// un nonce. Se permite donde se reciben mensajes; en el resto, el navegador no llega a pedirlo.
+// Se añade después de la caché para que dos visitantes nunca reciban la misma autorización.
+function entregar(respuesta: Response, { pathname }: URL) {
   const csp = respuesta.headers.get('Content-Security-Policy')
-  if (csp && respuesta.headers.get('Content-Type')?.startsWith('text/html')) {
+  if (csp && pathname === '/avisar/') {
     const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
     respuesta.headers.set('Content-Security-Policy', csp + `; script-src 'self' 'nonce-${nonce}'`)
-    if (respuesta.headers.get('Cache-Control')?.startsWith('public'))
-      respuesta.headers.set('Cache-Control', 'private, max-age=60')
+    respuesta.headers.set('Cache-Control', 'private, max-age=60')
   }
   return respuesta
 }
@@ -51,7 +51,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   // El HTML de la versión anterior puede apuntar a recursos que ya no existen.
   clave.searchParams.set('_build', import.meta.env.BRECHAS_BUILD)
   const guardada = !busqueda && request.method === 'GET' ? await cache.match(clave) : undefined
-  if (guardada) return entregar(new Response(guardada.body, guardada))
+  if (guardada) return entregar(new Response(guardada.body, guardada), url)
 
   const original = await next()
   const html = original.headers.get('Content-Type')?.startsWith('text/html')
@@ -65,5 +65,5 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300')
     waitUntil(cache.put(clave, respuesta.clone()))
   }
-  return entregar(respuesta)
+  return entregar(respuesta, url)
 })

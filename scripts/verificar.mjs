@@ -99,7 +99,9 @@ if (host) {
   ]
   // Compara la política de las páginas sin los hashes ni el nonce propios de cada respuesta.
   const proteccion = (res) =>
-    seguridad.map((nombre) => res.headers.get(nombre)?.replace(/ '(?:sha256|nonce)-[^']+'/g, ''))
+    seguridad.map((nombre) =>
+      res.headers.get(nombre)?.replace(/; script-src 'self' 'nonce-[^']+'| 'sha256-[^']+'/g, ''),
+    )
   const criterios = await pedir('/criterios/')
   const referencia = proteccion(criterios)
   await criterios.body.cancel()
@@ -111,13 +113,17 @@ if (host) {
   assert((await robots.text()).includes('Sitemap: ' + site + '/sitemap.xml'))
   // El nonce de Cloudflare ha de cambiar incluso cuando el HTML está en caché.
   const nonce = async () => {
-    const res = await pedir('/')
+    const res = await pedir('/avisar/')
     const valor = res.headers.get(seguridad[0]).match(/'nonce-([^']+)'/)?.[1]
     await res.body.cancel()
     assert(valor)
     return valor
   }
   assert.notEqual(await nonce(), await nonce())
+  // Solo el formulario permite el script antibots.
+  const portada = await pedir('/')
+  assert(!portada.headers.get(seguridad[0]).includes('nonce-'))
+  await portada.body.cancel()
   const sitemap = await pedir('/sitemap.xml')
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
