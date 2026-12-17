@@ -5,6 +5,7 @@ import Icon from './Icon.astro'
 import Huella from './Huella.astro'
 import { autor } from '../data/autor'
 import { fecha } from '../data/registro'
+import { conMarca } from '../data/textos'
 import serif from '../fonts/RegistroSerif.woff2?url'
 import italic from '../fonts/RegistroItalic.woff2?url'
 import sans from '../fonts/RegistroSans.woff2?url'
@@ -189,7 +190,7 @@ const pie: [string, [string, string][]][] = [
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
     {home && <link rel="preload" href={italic} as="font" type="font/woff2" crossorigin />}
-    <title>{title} · brechas.es</title>
+    <title>{conMarca(title)}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
     <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" />

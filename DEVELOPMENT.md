@@ -24,6 +24,8 @@ Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alt
 
 Para comprobar el sitemap, las URL canónicas, las descripciones y los datos estructurados, usa `pnpm test` con la URL del sitio como argumento.
 
+Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 65 y 165 caracteres. `pnpm test` falla si alguno se pasa o se repite.
+
 Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con [licencia OFL](src/fonts/OFL.txt). Están incluidos en el repositorio y solo contienen los caracteres del español y los idiomas cercanos. La cursiva solo incluye las letras de los textos de ayuda de los campos: si cambias esos textos, comprueba que se ven bien.
 
 ## Añadir un incidente

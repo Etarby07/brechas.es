@@ -4,6 +4,14 @@ import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
 import { ruta } from '../src/data/filtros.ts'
 import { original, riesgos, slug } from '../src/data/registro.ts'
+import {
+  conMarca,
+  descripcionBrecha,
+  descripcionEmpresa,
+  limites,
+  tituloBrecha,
+  tituloEmpresa,
+} from '../src/data/textos.ts'
 
 const { brechas, empresas, historial, fuentes } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
@@ -22,6 +30,29 @@ const etiquetadas = new Set(
 const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
 for (const { url } of fuentes) new URL(url)
+
+// Sin recortes en Google ni textos repetidos entre páginas.
+const titles = new Set()
+const descriptions = new Set()
+function verificarTextos(title, description, path) {
+  assert(title && !titles.has(title), 'Título ausente o duplicado en ' + path)
+  assert(description && !descriptions.has(description), 'Descripción ausente o duplicada en ' + path)
+  assert(title.length <= limites.titulo, `Título de ${title.length} caracteres en ${path}`)
+  assert(
+    description.length <= limites.descripcion,
+    `Descripción de ${description.length} caracteres en ${path}`,
+  )
+  titles.add(title)
+  descriptions.add(description)
+}
+for (const b of brechas)
+  verificarTextos(conMarca(tituloBrecha(b)), descripcionBrecha(b), `/brecha/${slug(b)}/`)
+for (const { id, nombre } of empresas)
+  verificarTextos(
+    conMarca(tituloEmpresa(nombre)),
+    descripcionEmpresa(nombre, historial.get(id)),
+    `/empresa/${id}/`,
+  )
 console.log(brechas.length + ' brechas de ' + empresas.length + ' empresas')
 // Avisa sin fallar: una revisión atrasada no debe impedir publicar.
 const hoy = new Date().toISOString().slice(0, 10)
@@ -74,8 +105,8 @@ if (host) {
   await criterios.body.cancel()
   assert(referencia.every(Boolean), 'Faltan cabeceras de seguridad')
 
-  const titles = new Set()
-  const descriptions = new Set()
+  titles.clear()
+  descriptions.clear()
   const robots = await pedir('/robots.txt')
   assert((await robots.text()).includes('Sitemap: ' + site + '/sitemap.xml'))
   // El nonce de Cloudflare ha de cambiar incluso cuando el HTML está en caché.
@@ -132,12 +163,9 @@ if (host) {
     assert.equal(bytes.readUInt32BE(16), 1200, imagen)
     assert.equal(bytes.readUInt32BE(20), 630, imagen)
     assert(!html.includes('noindex'), path)
-    const title = html.match(/<title>(.+?)<\/title>/)?.[1]
-    const description = html.match(/name="description" content="([^"]+)"/)?.[1]
-    assert(title && !titles.has(title), 'Título ausente o duplicado en ' + path)
-    assert(description && !descriptions.has(description), 'Descripción ausente o duplicada en ' + path)
-    titles.add(title)
-    descriptions.add(description)
+    // Una entidad de HTML, como &amp;, cuenta como un solo carácter.
+    const leer = (patron) => html.match(patron)?.[1].replace(/&#?\w+;/g, '&')
+    verificarTextos(leer(/<title>(.+?)<\/title>/), leer(/name="description" content="([^"]+)"/), path)
     const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]
     assert(json, path)
     const graph = JSON.parse(json)['@graph']

@@ -8,6 +8,7 @@ import Logo from '../../components/Logo.astro'
 import { ruta } from '../../data/filtros'
 import { ficha } from '../../data/consultas'
 import { fecha } from '../../data/registro'
+import { descripcionBrecha, tituloBrecha } from '../../data/textos'
 
 export const prerender = false
 
@@ -19,13 +20,9 @@ const url = '/empresa/' + b.empresa + '/'
 ---
 
 <Layout
-  title={`Brecha de ${nombre} (${b.fecha.slice(0, 4)}) · ${b.resumen}`}
+  title={tituloBrecha(b)}
   modified={b.revision}
-  description={
-    b.hechos.length <= 165
-      ? b.hechos
-      : `${b.titulo}. Consulta los datos afectados, la respuesta de ${nombre} y las recomendaciones para protegerte.`
-  }
+  description={descripcionBrecha(b)}
   article={{ headline: b.titulo, company: nombre, url, sources: b.fuentes.map(([, href]) => href) }}
 >
   <article>
