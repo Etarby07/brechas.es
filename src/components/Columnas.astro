@@ -1,5 +1,5 @@
 ---
-import { nombreMes, totalAnual, type SerieBase } from '../data/aepd-formato'
+import { totalAnual, type SerieBase } from '../data/aepd-formato'
 
 interface Props {
   serie: SerieBase
@@ -32,6 +32,7 @@ const alFinal = pico > mensual.length * 0.8
 
 <div
   class="columnas"
+  data-u={unidad}
   tabindex="0"
   role="group"
   aria-label={etiqueta + '. Usa las flechas para recorrer los meses.'}
@@ -54,14 +55,13 @@ const alFinal = pico > mensual.length * 0.8
         const h = altura(valor)
         return (
           <rect
-            class:list={['columna', { actual: periodo.startsWith(actual) }]}
-            data-mes={nombreMes(periodo)}
-            data-valor={formato(valor) + ' ' + unidad}
+            class={periodo.startsWith(actual) ? 'actual' : undefined}
+            data-m={periodo}
+            data-v={formato(valor)}
             x={ancho(i + 0.14)}
             y={r1(alto - h)}
             width={anchoBarra}
             height={r1(h + 4)}
-            rx="2"
           />
         )
       })}

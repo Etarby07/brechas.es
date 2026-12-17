@@ -164,6 +164,16 @@ function aepdPortadaPlugin() {
   }
 }
 
+// Evita el helper __vitePreload (~1,8 KB) en import() dinámicos del cliente (solo cargan JS puro).
+function sinModulePreloadPlugin() {
+  return {
+    name: 'sin-module-preload',
+    configEnvironment(name) {
+      if (name === 'client') return { build: { modulePreload: false } }
+    },
+  }
+}
+
 export default defineConfig({
   site: 'https://brechas.es',
   // No usamos astro:assets en runtime: evita empaquetar el endpoint /_image y ~43 KB muertos en el Worker.
@@ -189,7 +199,7 @@ export default defineConfig({
   ],
   build: { inlineStylesheets: 'never' },
   vite: {
-    plugins: [aepdPortadaPlugin(), registroEstaticoPlugin()],
+    plugins: [aepdPortadaPlugin(), registroEstaticoPlugin(), sinModulePreloadPlugin()],
     build: { assetsInlineLimit: 0, modulePreload: false },
     define: {
       'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)),

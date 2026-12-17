@@ -1,5 +1,3 @@
-import { iniciarGraficas } from './graficas'
-
 // Script ligero de la portada: atajos, panel de filtros, envío a la URL canónica y carga diferida de la gráfica.
 // No importa filtros.ts para evitar un micro-chunk compartido (859 B) que forzaba 2 RTT en serie en / y /brechas/.
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
@@ -58,16 +56,18 @@ document.addEventListener('keydown', (event) => {
   }
 })
 
-// Inicializa la interactividad de la gráfica solo cuando el visitante se acerca a «El contexto, en cifras».
+// Carga la interactividad de la gráfica solo cuando el visitante se acerca a «El contexto, en cifras».
 const grafica = document.querySelector('.columnas')
 if (grafica) {
   const observador = new IntersectionObserver(
     (entradas) => {
       if (!entradas.some((e) => e.isIntersecting)) return
       observador.disconnect()
-      iniciarGraficas()
+      void import('./graficas').then((m) => m.iniciarGraficas())
     },
     { rootMargin: '250px 0px' },
   )
   observador.observe(grafica)
 }
+
+export {}

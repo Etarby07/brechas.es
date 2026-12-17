@@ -263,7 +263,7 @@ const pie: [string, [string, string][]][] = [
         </span>
       ) : (
         <a href="/" class="brand">
-          <Huella width={30} height={32} />
+          <Huella id="huella-g" width={30} height={32} />
           brechas.es
         </a>
       )}
@@ -310,7 +310,20 @@ const pie: [string, [string, string][]][] = [
       <div class="frame">
         <div class="lema">
           <a href="/" class="brand">
-            <Huella id="huella-g" width={30} height={32} />
+            <svg
+              class="huella"
+              width="30"
+              height="32"
+              viewBox="0 0 72 76"
+              aria-hidden="true"
+              fill="none"
+              stroke="#c9201f"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3.6"
+            >
+              <use href="#huella-g" />
+            </svg>
             brechas.es
           </a>
           <p>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</p>

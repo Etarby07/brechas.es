@@ -1,6 +1,22 @@
+const formatoMes = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+const meses = new Map<string, string>()
+const nombreMes = (periodo: string) => {
+  let texto = meses.get(periodo)
+  if (!texto) {
+    texto = formatoMes.format(new Date(periodo + '-01T12:00:00Z'))
+    meses.set(periodo, texto)
+  }
+  return texto
+}
+
 export function iniciarGraficas() {
   for (const grafica of document.querySelectorAll<HTMLElement>('.columnas')) {
-    const columnas = [...grafica.querySelectorAll<SVGRectElement>('.columna')]
+    const columnas = [...grafica.querySelectorAll<SVGRectElement>('rect')]
+    const unidad = grafica.dataset.u!
     const lectura = grafica.querySelector('output')!
     const valor = document.createElement('strong')
     const mes = document.createElement('span')
@@ -25,8 +41,8 @@ export function iniciarGraficas() {
       if (!anchoGrafica) medir()
       const columna = columnas[activa]
       columna.classList.add('activa')
-      valor.textContent = columna.dataset.valor!
-      mes.textContent = columna.dataset.mes!
+      valor.textContent = `${columna.dataset.v!} ${unidad}`
+      mes.textContent = nombreMes(columna.dataset.m!)
       const anchoLectura = lectura.offsetWidth
       const centro = ((activa + 0.5) / columnas.length) * anchoGrafica
       const x = Math.max(0, Math.min(anchoGrafica - anchoLectura, centro - anchoLectura / 2))

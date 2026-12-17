@@ -31,7 +31,7 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.
   sprite
 >
   <section class="intro">
-    <Huella />
+    <Huella id="huella-g" />
     <h1>
       brechas.es{' '}
       <span>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</span>
@@ -43,7 +43,7 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.
   <Graves brechas={graves} />
   <section aria-label="Últimas brechas" id="registro">
     <Buscador vista="brechas" {anios} {brechas} {empresas} />
-    <Filas brechas={ultimas} />
+    <Filas brechas={ultimas} eager={0} />
     <a class="todas" href="/brechas/">
       Ver las {brechas} brechas <Icon name="arrow" size={17} />
     </a>

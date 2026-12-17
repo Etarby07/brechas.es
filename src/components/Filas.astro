@@ -7,11 +7,14 @@ import { fecha, slug, type Resumen } from '../data/registro'
 
 interface Props {
   brechas: Resumen[]
+  /** Número de logos con carga prioritaria (0 cuando el listado queda debajo del primer pantallazo). */
+  eager?: number
 }
+const { brechas, eager = 6 } = Astro.props
 ---
 
 <div id="brechas">
-  <Leyenda empresas={Astro.props.brechas} sprite />
+  <Leyenda empresas={brechas} sprite />
   <div class="head grid">
     <slot>
       <span>Fecha</span>
@@ -20,11 +23,11 @@ interface Props {
     <span class="data">Datos afectados</span>
     <a href="/criterios/#riesgo">Riesgo</a>
   </div>
-  {Astro.props.brechas.map((b, i) => (
+  {brechas.map((b, i) => (
     <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
       <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
       <strong>
-        <Logo id={b.empresa} size={28} loading={i < 6 ? 'eager' : 'lazy'} fetchpriority="low" />
+        <Logo id={b.empresa} size={28} loading={i < eager ? 'eager' : 'lazy'} fetchpriority="low" />
         <span class="nombre">
           {b.nombre}{' '}
           <Etiquetas empresa={b} porConfirmar={!!b.revisar} iconos sprite />

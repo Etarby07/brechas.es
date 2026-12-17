@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
+import '../styles/avisar.css'
 import Icon from '../components/Icon.astro'
 const minimo = 20
 const maximo = 3000
@@ -28,12 +29,24 @@ export const prerender = false
         <label for="texto">
           Tu aviso
           <span class="sello" aria-hidden="true">
-            <svg viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.2">
+            <svg class="ondas" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.2">
               {[3, 10, 17, 24].map((y) => (
                 <path d={'M1 ' + y + ' q8 -5 16 0 t16 0 t16 0 t14 0'} />
               ))}
             </svg>
-            <img src="/huella.svg?v=2" width="46" height="52" alt="" />
+            <svg
+              class="sello-huella"
+              width="46"
+              height="52"
+              viewBox="0 0 72 76"
+              fill="none"
+              stroke="#c9201f"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3.6"
+            >
+              <use href="#huella-g" />
+            </svg>
           </span>
         </label>
         <textarea
@@ -142,290 +155,3 @@ export const prerender = false
   </article>
   <script src="../aviso.ts"></script>
 </Layout>
-<style>
-  form {
-    margin: 30px 0 20px;
-  }
-  .carta {
-    padding: 18px 26px 22px;
-    background: #fffefa;
-    border: 1px solid #dedbd4;
-    border-radius: 12px;
-    box-shadow:
-      0 2px 3px #211d1305,
-      0 8px 26px #211d1306;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
-  }
-  .carta:has(textarea:focus) {
-    border-color: #787570;
-    box-shadow: 0 0 0 3px #19191b0a;
-  }
-  label,
-  .acciones,
-  #ayuda,
-  button,
-  .sello {
-    display: flex;
-    align-items: center;
-  }
-  label,
-  .acciones {
-    justify-content: space-between;
-  }
-  label {
-    font: 500 25px/1.2 var(--serif);
-    letter-spacing: -0.04em;
-    cursor: text;
-  }
-  .sello {
-    transform: rotate(6deg);
-    color: #d9382d;
-    pointer-events: none;
-  }
-  .sello svg {
-    width: 55px;
-    margin-right: -8px;
-    opacity: 0.6;
-    transform: rotate(-10deg) translateY(3px);
-    z-index: 1;
-  }
-  .sello img {
-    background: #fff0eb;
-    border: 1px dashed #d9382d;
-    outline: 1px solid #ea8177;
-    outline-offset: -5px;
-    padding: 9px 7px;
-    object-fit: contain;
-  }
-  textarea {
-    --renglon: 32px;
-    display: block;
-    margin: 12px 0 20px;
-    width: 100%;
-    min-height: calc(var(--renglon) * 4);
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    outline: none;
-    resize: vertical;
-    color: var(--ink);
-    caret-color: var(--red);
-    font: 400 18px/var(--renglon) var(--serif);
-    background: repeating-linear-gradient(
-        transparent 0 calc(var(--renglon) - 1px),
-        #e6e3dd calc(var(--renglon) - 1px) var(--renglon)
-      )
-      local;
-  }
-  textarea::placeholder {
-    color: #716c65;
-    opacity: 1;
-  }
-  .acciones {
-    gap: 16px;
-  }
-  #ayuda {
-    font-size: 13px;
-    color: var(--muted);
-    gap: 11px;
-  }
-  .cuenta {
-    font-variant-numeric: tabular-nums;
-  }
-  #usados {
-    color: var(--ink);
-    font-weight: 550;
-  }
-  .cuenta + span {
-    border-left: 1px solid #d6d3cd;
-    padding-left: 11px;
-    line-height: 1.15;
-  }
-  button[type='submit'] {
-    justify-content: center;
-    gap: 14px;
-    padding: 0 20px 0 23px;
-    min-height: 47px;
-    background: var(--ink);
-    color: white;
-    font-weight: 520;
-    font-size: 14px;
-    border-radius: 50px;
-    transition: background 0.18s;
-  }
-  button svg {
-    transition: transform 0.18s;
-  }
-  button[type='submit']:hover:not(:disabled),
-  button[type='submit']:focus-visible {
-    background: var(--red);
-    color: white;
-  }
-  button:hover:not(:disabled) svg {
-    transform: translate(2px, -2px);
-  }
-  button:disabled {
-    background: #686766;
-    color: white;
-    cursor: default;
-  }
-  button[aria-busy] {
-    cursor: wait;
-  }
-  button:not([aria-busy]) .enviando,
-  button[aria-busy] span:first-child,
-  button[aria-busy] svg {
-    display: none;
-  }
-  .recibo {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    min-height: 333px;
-    padding: 32px 22px;
-    text-align: center;
-    scroll-margin-block: 20px;
-  }
-  .recibo:focus {
-    outline: none;
-  }
-  .matasellos {
-    width: 184px;
-    color: #20734d;
-  }
-  .recibo h2 {
-    margin: 14px 0 10px;
-    font-size: clamp(34px, 6vw, 42px);
-  }
-  .recibo p {
-    max-width: 370px;
-    color: #55534f;
-    font: 400 18px/1.45 var(--serif);
-    text-wrap: balance;
-  }
-  .siguiente {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    column-gap: 24px;
-    margin-top: 24px;
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .siguiente a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 19px;
-    border-radius: 50px;
-    color: white;
-    background: var(--ink);
-    text-decoration: none;
-  }
-  .siguiente a:hover {
-    background: var(--red);
-  }
-  /* Al pulsar, el botón cede un poco: confirma el clic antes de que empiece el cifrado. */
-  @media (prefers-reduced-motion: no-preference) {
-    button,
-    button[type='submit'],
-    .siguiente a {
-      transition:
-        background 0.18s,
-        scale 0.16s var(--ease-out);
-    }
-    button:not(:disabled):active,
-    .siguiente a:active {
-      scale: 0.97;
-    }
-  }
-  #otro {
-    min-height: 44px;
-    background: none;
-    text-decoration: underline;
-    text-decoration-color: #b7b3aa;
-    text-underline-offset: 4px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .matasellos {
-      animation: sellar 0.32s ease-out;
-    }
-    .marca {
-      stroke-dasharray: 1;
-      animation: marcar 0.28s 0.18s ease-out backwards;
-    }
-    @keyframes sellar {
-      from {
-        opacity: 0;
-        transform: scale(1.18) rotate(-5deg);
-      }
-      70% {
-        transform: scale(0.96);
-      }
-    }
-    @keyframes marcar {
-      from {
-        stroke-dashoffset: 1;
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
-    }
-  }
-  #estado:not(:empty),
-  #sin-script {
-    display: block;
-    margin-top: 12px;
-    font-size: 14px;
-    font-weight: 500;
-  }
-  @media (max-width: 600px) {
-    .carta {
-      padding: 16px 18px 18px;
-    }
-    .recibo {
-      min-height: 363px;
-      padding-block: 28px;
-    }
-    .siguiente {
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 20px;
-    }
-    label {
-      font-size: 23px;
-    }
-    .sello {
-      transform: rotate(6deg) scale(0.86);
-      transform-origin: right;
-    }
-    textarea {
-      margin: 8px 0 14px;
-      font-size: 17px;
-    }
-    .acciones {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    #ayuda {
-      justify-content: space-between;
-      font-size: 12px;
-    }
-    .cuenta + span {
-      border: none;
-      padding: 0;
-    }
-  }
-  @media (forced-colors: active) {
-    textarea:focus {
-      outline: 2px solid Highlight;
-    }
-    button {
-      border: 1px solid ButtonText;
-    }
-  }
-</style>
