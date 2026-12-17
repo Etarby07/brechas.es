@@ -37,6 +37,9 @@ export interface Empresa extends Distintivos {
   ultima: string
 }
 
+/** Casos que destaca la portada: los de mayor riesgo entre los más recientes. */
+export const graves = { riesgos: ['Muy alto', 'Alto'], dias: 30, cantidad: 4 } as const
+
 export const slug = (b: Pick<Resumen, 'empresa' | 'fecha'>) => b.empresa + '-' + b.fecha
 export const original = (id: string) => '/logos/' + id + '.png'
 export const miniatura = (id: string, formato: 'avif' | 'webp') => '/logos/' + id + '.' + formato

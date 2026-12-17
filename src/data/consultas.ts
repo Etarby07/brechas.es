@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import type { Filtros } from './filtros'
-import type { Brecha, Empresa, Resumen, Distintivos } from './registro'
+import { graves, type Brecha, type Empresa, type Resumen, type Distintivos } from './registro'
 
 const distintivos = 'e.ibex35, e.gran_empresa, e.publica, e.participacion_publica'
 const columnas = `b.empresa, e.nombre, ${distintivos}, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos, b.revisar`
@@ -19,6 +19,19 @@ export async function ultimas(cantidad: number) {
     `SELECT ${columnas} FROM ${tablas} ORDER BY b.fecha DESC, b.empresa LIMIT ?`,
   )
     .bind(cantidad)
+    .all<Resumen>()
+  return results
+}
+
+/** Las de mayor riesgo del último mes. Con el mismo riesgo, primero la más reciente. */
+export async function masGraves() {
+  const { riesgos, dias, cantidad } = graves
+  const { results } = await env.DB.prepare(
+    `SELECT ${columnas} FROM ${tablas}
+     WHERE b.riesgo IN (?1, ?2) AND b.fecha >= date('now', ?3)
+     ORDER BY b.riesgo = ?1 DESC, b.fecha DESC, b.empresa LIMIT ?4`,
+  )
+    .bind(...riesgos, `-${dias} days`, cantidad)
     .all<Resumen>()
   return results
 }

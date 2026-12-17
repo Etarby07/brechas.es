@@ -4,6 +4,7 @@ import '../styles/registro.css'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
 import Filas from '../components/Filas.astro'
+import Graves from '../components/Graves.astro'
 import Icon from '../components/Icon.astro'
 import Huella from '../components/Huella.astro'
 import * as datos from '../data/consultas'
@@ -11,9 +12,10 @@ import { slug } from '../data/registro'
 
 export const prerender = false
 
-const [{ brechas, empresas, revision }, ultimas, anios] = await Promise.all([
+const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.all([
   datos.totales(),
   datos.ultimas(10),
+  datos.masGraves(),
   datos.anios(),
 ])
 ---
@@ -34,6 +36,7 @@ const [{ brechas, empresas, revision }, ultimas, anios] = await Promise.all([
       Leer el manifiesto <Icon name="arrow" size={17} />
     </a>
   </section>
+  <Graves brechas={graves} />
   <section aria-label="Últimas brechas" id="registro">
     <Buscador vista="brechas" {anios} {brechas} {empresas} />
     <Filas brechas={ultimas} />

@@ -17,7 +17,7 @@
 }
 .intro {
   text-align: center;
-  padding: 22px 0 66px;
+  padding: 22px 0 52px;
 }
 .intro .huella {
   --respira: 0.028;
@@ -582,7 +582,7 @@ input[type='checkbox'] {
 }
 @media (max-width: 760px) {
   .intro {
-    padding: 34px 0 48px;
+    padding: 34px 0 40px;
   }
   .intro .huella {
     width: 50px;

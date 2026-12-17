@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
 import { ruta } from '../src/data/filtros.ts'
-import { original, riesgos, slug } from '../src/data/registro.ts'
+import { graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
   descripcionBrecha,
@@ -60,6 +60,12 @@ for (const caso of brechas.filter((b) => b.revisar).sort((a, b) => a.revisar.loc
   console.log(
     (caso.revisar <= hoy ? '⚠ Toca revisar ' : 'Por confirmar: ') + slug(caso) + ' · ' + caso.revisar,
   )
+
+// Las que destaca la portada: por riesgo y, dentro de cada nivel, las más recientes primero.
+const desde = new Date(Date.now() - graves.dias * 864e5).toISOString().slice(0, 10)
+const destacadas = graves.riesgos
+  .flatMap((riesgo) => brechas.filter((b) => b.riesgo === riesgo && b.fecha >= desde))
+  .slice(0, graves.cantidad)
 
 const host = process.argv[2]
 if (host) {
@@ -193,7 +199,14 @@ if (host) {
     }
     if (listas.has(path)) {
       const enlaces = path.startsWith('/empresas/') ? /href="\/empresa\//g : /href="\/brecha\//g
-      assert.equal(contar(html, enlaces), listas.get(path), path)
+      const [cabecera, lista] = path === '/' ? html.split('id="registro"') : ['', html]
+      assert.equal(contar(lista, enlaces), listas.get(path), path)
+      if (path === '/')
+        assert.deepEqual(
+          [...cabecera.matchAll(/href="\/brecha\/([^/]+)\/"/g)].map(([, caso]) => caso),
+          destacadas.map(slug),
+          'Brechas destacadas en la portada',
+        )
       assert.equal(page.mainEntity.itemListElement.length, listas.get(path), path)
     }
     const etiquetas = contar(html, /class="etiquetas"/g)

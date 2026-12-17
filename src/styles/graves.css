@@ -1,0 +1,152 @@
+.graves {
+  padding-bottom: 60px;
+}
+.graves h2 {
+  margin-bottom: 26px;
+  font:
+    520 16px/1.3 RegistroSans,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+/* Los casos comparten filas para que nombres, datos y fechas queden a la misma altura. */
+.tira {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 36px;
+}
+.grave {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 14px;
+  text-decoration: none;
+}
+.grave:hover {
+  color: var(--ink);
+}
+.grave strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 580;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.grave strong > span {
+  min-width: 0;
+}
+.grave img {
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 5px;
+}
+.grave .etiquetas {
+  vertical-align: -4px;
+}
+.expuesto {
+  font: 400 27px/1.2 var(--serif);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* Los datos salen tachados, como en un documento censurado, y el tachado se levanta: ya no son
+   privados. La tinta va detrás del texto y lo oculta porque tiene su mismo color. El segundo
+   fondo es el subrayado que aparece al pasar el cursor. Los dos siguen el orden de lectura,
+   línea a línea, porque el fondo de un texto en línea se reparte entre ellas. */
+.expuesto > span {
+  background:
+    linear-gradient(var(--ink) 0 0) 100% 58% / 0 76% no-repeat,
+    linear-gradient(var(--red) 0 0) 0 92% / 0 2px no-repeat;
+  animation: destapar 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.5s backwards;
+  transition: background-size 0.3s var(--ease-out);
+}
+.grave:nth-child(2) .expuesto > span {
+  animation-delay: 0.64s;
+}
+.grave:nth-child(3) .expuesto > span {
+  animation-delay: 0.78s;
+}
+.grave:nth-child(4) .expuesto > span {
+  animation-delay: 0.92s;
+}
+@keyframes destapar {
+  from {
+    background-size:
+      100% 76%,
+      0 2px;
+  }
+}
+@media (hover: hover) {
+  .grave:hover .expuesto > span {
+    background-size:
+      0 76%,
+      100% 2px;
+  }
+}
+.grave:active .expuesto {
+  color: var(--red);
+}
+.grave .pie {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.grave .risk,
+.grave time {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.grave .risk {
+  gap: 7px;
+}
+.grave time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Sin sitio para todas, la tira se desplaza de borde a borde de la pantalla. */
+@media (max-width: 940px) {
+  .tira {
+    --margen: 28px;
+    grid-auto-columns: 220px;
+    margin-inline: calc(var(--margen) * -1);
+    /* El relleno vertical deja sitio al anillo del foco, que si no se recorta. */
+    margin-block: -8px;
+    padding: 8px var(--margen);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--margen);
+    scrollbar-width: none;
+  }
+  .grave {
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 760px) {
+  .graves {
+    padding-bottom: 40px;
+  }
+  .graves h2 {
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  .tira {
+    --margen: 20px;
+    grid-auto-columns: min(220px, 62vw);
+    column-gap: 30px;
+  }
+  .grave {
+    row-gap: 11px;
+  }
+  .expuesto {
+    font-size: 25px;
+  }
+}
+@media (max-width: 380px) {
+  .tira {
+    --margen: 14px;
+  }
+}
