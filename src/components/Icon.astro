@@ -1,5 +1,5 @@
 ---
-import { icons, type IconName } from '../data/iconos'
+import { iconosCss, icons, type IconName, type SvgIconName } from '../data/iconos'
 
 interface Props {
   name: IconName
@@ -8,9 +8,12 @@ interface Props {
   sprite?: boolean
 }
 const { name, size = 18, sprite } = Astro.props
+const esCss = iconosCss.has(name)
 ---
 
-{sprite ? (
+{esCss ? (
+  <span class:list={['ic', 'ic-' + name, size !== 18 && 'ic-' + size]} aria-hidden="true" />
+) : sprite ? (
   <svg aria-hidden="true" width={size} height={size}>
     <use href={'#i-' + name} />
   </svg>
@@ -26,6 +29,6 @@ const { name, size = 18, sprite } = Astro.props
     stroke-linecap="round"
     stroke-linejoin="round"
   >
-    <path d={icons[name]} />
+    <path d={icons[name as SvgIconName]} />
   </svg>
 )}

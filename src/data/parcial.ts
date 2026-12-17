@@ -97,8 +97,7 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
 const riesgoHtml = (nivel: Resumen['riesgo']) =>
   `<span class="risk level${riesgos.indexOf(nivel)}">${nivel}</span>`
 
-const iconoDown =
-  '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-6-6 6 6 6-6"></path></svg>'
+const iconoDown = '<span class="ic ic-down ic-14" aria-hidden="true"></span>'
 
 /** Respuesta HTML ligera para filtros y búsqueda en vivo (sin Layout, CSS inline ni JSON-LD). */
 export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, site: URL) {

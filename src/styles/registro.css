@@ -213,7 +213,7 @@
 .selects label {
   position: relative;
 }
-.selects svg {
+.selects :is(svg, .ic) {
   position: absolute;
   pointer-events: none;
   color: #55565b;
@@ -221,7 +221,7 @@
 .selects svg:first-child {
   left: 13px;
 }
-.selects svg:last-child {
+.selects .ic:last-child {
   right: 12px;
   transition: transform 0.15s;
 }
@@ -255,7 +255,7 @@
   border-color: var(--ink);
   background: white;
 }
-.selects select:open + svg {
+.selects select:open + .ic {
   transform: rotate(180deg);
 }
 @supports (appearance: base-select) {
@@ -356,7 +356,7 @@ input[type='checkbox'] {
   gap: 5px;
   text-decoration: none;
 }
-.asc svg {
+.asc .ic {
   transform: rotate(180deg);
 }
 .row {
@@ -551,7 +551,7 @@ input[type='checkbox'] {
     left: 9px;
     width: 16px;
   }
-  .selects svg:last-child {
+  .selects .ic:last-child {
     right: 8px;
   }
   #filtros {
@@ -586,9 +586,10 @@ input[type='checkbox'] {
     left: 7px;
     width: 14px;
   }
-  .selects svg:last-child {
+  .selects .ic:last-child {
     right: 5px;
     width: 14px;
+    height: 14px;
   }
 }
 @media (max-width: 355px) {

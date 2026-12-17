@@ -48,9 +48,100 @@
 [hidden] {
   display: none !important;
 }
-/* Mantiene el icono de enlace externo en la línea de la última palabra. */
+/* Mantiene el icono de enlace externo en la línea de la última palabra (CSS puro sin SVG). */
 .externo {
   white-space: nowrap;
+}
+.externo::after {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  clip-path: polygon(
+    25% 22%,
+    78% 22%,
+    78% 75%,
+    70% 75%,
+    70% 35.5%,
+    28.5% 77%,
+    23% 71.5%,
+    64.5% 30%,
+    25% 30%
+  );
+}
+/* Iconos geométricos en CSS puro (flechas, gráfico, chevron y cierre). */
+.ic {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.ic-14 {
+  width: 14px;
+  height: 14px;
+}
+.ic-16 {
+  width: 16px;
+  height: 16px;
+}
+.ic-17 {
+  width: 17px;
+  height: 17px;
+}
+.ic-arrow,
+.ic-back,
+.ic-down,
+.ic-up {
+  background: currentColor;
+  clip-path: polygon(
+    19% 46.5%,
+    67.5% 46.5%,
+    49% 28%,
+    54% 23%,
+    81% 50%,
+    54% 77%,
+    49% 72%,
+    67.5% 53.5%,
+    19% 53.5%
+  );
+}
+.ic-back {
+  rotate: 180deg;
+}
+.ic-down {
+  rotate: 90deg;
+}
+.ic-up {
+  rotate: -90deg;
+}
+.ic-chart {
+  background:
+    linear-gradient(currentColor, currentColor) left 17% bottom 16% / 10% 34% no-repeat,
+    linear-gradient(currentColor, currentColor) left 50% bottom 16% / 10% 68% no-repeat,
+    linear-gradient(currentColor, currentColor) left 83% bottom 16% / 10% 48% no-repeat;
+}
+.ic-chevron {
+  background: currentColor;
+  clip-path: polygon(22% 34%, 28% 28%, 50% 50%, 72% 28%, 78% 34%, 50% 62%);
+}
+.ic-close {
+  background: currentColor;
+  clip-path: polygon(
+    27% 22%,
+    50% 45%,
+    73% 22%,
+    78% 27%,
+    55% 50%,
+    78% 73%,
+    73% 78%,
+    50% 55%,
+    27% 78%,
+    22% 73%,
+    45% 50%,
+    22% 27%
+  );
 }
 body {
   margin: 0;
@@ -177,9 +268,11 @@ textarea {
   font-size: 14px;
   gap: 9px;
 }
-/* Icono del riesgo: barras de intensidad en CSS puro (sin nodos SVG en las listas). */
-.risk::before {
+/* Icono del riesgo: barras de intensidad en CSS puro (sin nodos SVG en las listas ni en criterios). */
+.risk::before,
+.niveles li::before {
   content: '';
+  display: inline-block;
   width: 14px;
   height: 14px;
   flex-shrink: 0;
@@ -189,6 +282,10 @@ textarea {
     linear-gradient(var(--b2, var(--c)), var(--b2, var(--c))) 4px 100% / 2.5px 7px no-repeat,
     linear-gradient(var(--b3, var(--c)), var(--b3, var(--c))) 7.5px 100% / 2.5px 9.5px no-repeat,
     linear-gradient(var(--b4, var(--c)), var(--b4, var(--c))) 11px 100% / 2.5px 12px no-repeat;
+}
+.niveles li::before {
+  vertical-align: -1px;
+  margin-right: 7px;
 }
 .level0 {
   --c: #df342b;
@@ -442,7 +539,7 @@ footer a:hover {
   }
 }
 @media (max-width: 340px) {
-  header nav svg {
+  header nav :is(svg, .ic) {
     display: none;
   }
 }

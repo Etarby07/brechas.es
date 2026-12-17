@@ -10,10 +10,10 @@
   border-bottom: 1px solid;
   padding-bottom: 2px;
 }
-.manifest svg {
+.manifest .ic {
   transition: transform 0.15s;
 }
-.manifest:hover svg {
+.manifest:hover .ic {
   transform: translateX(3px);
 }
 .intro {
