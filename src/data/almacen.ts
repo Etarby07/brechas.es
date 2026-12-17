@@ -85,8 +85,8 @@ interface Comprobacion {
   hora: number
 }
 
-const intervaloSuave = 5 * 60_000
-const intervaloDuro = 15 * 60_000
+const intervaloSuave = 15 * 60_000
+const intervaloDuro = 60 * 60_000
 const formato = '1'
 const alfabetico = new Intl.Collator('es').compare
 const ultimaMigracion =
@@ -122,6 +122,7 @@ let detallesMemoria: Detalles | undefined
 let cargandoIndice: Promise<Indice> | undefined
 let cargandoDetalles: Promise<Detalles> | undefined
 let cargandoDB: Promise<{ indice: CopiaIndice; detalle: CopiaDetalle }> | undefined
+let kvSinDatosHasta = 0
 
 function anotar(version: string, hora: number) {
   comprobacion = { version, hora }
@@ -129,7 +130,7 @@ function anotar(version: string, hora: number) {
 }
 
 async function recuperarKV<T>(nombre: string): Promise<T | undefined> {
-  if (import.meta.env.DEV) return undefined
+  if (import.meta.env.DEV || Date.now() < kvSinDatosHasta) return undefined
   try {
     const valor = await env.AVISOS.get<T>('datos-' + nombre, { type: 'json', cacheTtl: 86400 })
     return valor ?? undefined
@@ -139,9 +140,10 @@ async function recuperarKV<T>(nombre: string): Promise<T | undefined> {
 }
 
 async function versionDesdeKV(): Promise<string | undefined> {
-  if (import.meta.env.DEV) return undefined
+  if (import.meta.env.DEV || Date.now() < kvSinDatosHasta) return undefined
   try {
-    const valor = await env.AVISOS.get('datos-version', { cacheTtl: 300 })
+    const valor = await env.AVISOS.get('datos-version', { cacheTtl: 900 })
+    if (!valor) kvSinDatosHasta = Date.now() + intervaloDuro
     return valor ?? undefined
   } catch {
     return undefined

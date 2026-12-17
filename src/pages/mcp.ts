@@ -11,6 +11,12 @@ const anteriores = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const servidor = { name: 'brechas-es', title: 'brechas.es', version: '1.0.0' }
 const capacidades = { tools: {} }
 const campo = (nombre: string) => 'io.modelcontextprotocol/' + nombre
+const completoActual = { resultType: 'complete', _meta: { [campo('serverInfo')]: servidor } }
+const cacheableActual = { ...completoActual, ttlMs: 3_600_000, cacheScope: 'public' }
+const descubrirActual = { ...cacheableActual, supportedVersions: [actual], capabilities: capacidades }
+const listaActual = { ...cacheableActual, tools: [herramienta] }
+const listaAnterior = { tools: [herramienta] }
+const maxBytesCuerpo = 65_536
 
 // El registro es público y no hay credenciales: también puede consultarse desde otras webs.
 const headers = {
@@ -90,12 +96,9 @@ async function responderActual(method: string, params: any, request: Request, si
   coincide('Mcp-Method', method)
   if (method === 'tools/call') coincide('Mcp-Name', params.name ?? null)
 
-  const completo = { resultType: 'complete', _meta: { [campo('serverInfo')]: servidor } }
-  const cacheable = { ...completo, ttlMs: 3_600_000, cacheScope: 'public' }
-  if (method === 'server/discover')
-    return { ...cacheable, supportedVersions: [actual], capabilities: capacidades }
-  if (method === 'tools/list') return { ...cacheable, tools: [herramienta] }
-  if (method === 'tools/call') return { ...completo, ...(await llamar(params, request, site)) }
+  if (method === 'server/discover') return descubrirActual
+  if (method === 'tools/list') return listaActual
+  if (method === 'tools/call') return { ...completoActual, ...(await llamar(params, request, site)) }
   throw new Fallo(-32601, 'Method not found', 404)
 }
 
@@ -116,7 +119,7 @@ async function responderAnterior(method: string, params: any, request: Request, 
       400,
     )
   if (method === 'ping') return {}
-  if (method === 'tools/list') return { tools: [herramienta] }
+  if (method === 'tools/list') return listaAnterior
   if (method === 'tools/call') return llamar(params, request, site)
   throw new Fallo(-32601, 'Method not found')
 }
@@ -143,18 +146,49 @@ async function atender(mensaje: any, request: Request, site: URL) {
   }
 }
 
+/** Lee el cuerpo JSON con límite real de bytes aunque llegue como Transfer-Encoding: chunked. */
+async function leerJsonLimitado(request: Request, limite: number) {
+  const lector = request.body?.getReader()
+  if (!lector) throw new SyntaxError('Empty body')
+  const trozos: Uint8Array[] = []
+  let total = 0
+  try {
+    for (;;) {
+      const { done, value } = await lector.read()
+      if (done) break
+      total += value.byteLength
+      if (total > limite) {
+        await lector.cancel()
+        throw new Fallo(413, 'Request too large', 413)
+      }
+      trozos.push(value)
+    }
+  } finally {
+    lector.releaseLock()
+  }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const t of trozos) {
+    bytes.set(t, offset)
+    offset += t.byteLength
+  }
+  return JSON.parse(decodificador.decode(bytes))
+}
+
 export const ALL: APIRoute = async ({ request, site }) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: preflight })
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST, OPTIONS' } })
   const rechazar = (status: number, code: number, message: string) =>
     Response.json({ jsonrpc: '2.0', id: null, error: { code, message } }, { status, headers })
-  if (Number(request.headers.get('content-length')) > 65_536)
+  if (Number(request.headers.get('content-length')) > maxBytesCuerpo)
     return rechazar(413, -32600, 'Request too large')
   let mensaje
   try {
-    mensaje = await request.json()
-  } catch {
+    mensaje = await leerJsonLimitado(request, maxBytesCuerpo)
+  } catch (motivo) {
+    if (motivo instanceof Fallo && motivo.status === 413)
+      return rechazar(413, -32600, 'Request too large')
     return rechazar(400, -32700, 'Invalid JSON')
   }
 

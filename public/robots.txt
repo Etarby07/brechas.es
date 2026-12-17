@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /mcp
+Disallow: /*?q=
+Disallow: /*?orden=
 
 Sitemap: https://brechas.es/sitemap.xml

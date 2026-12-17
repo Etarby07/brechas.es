@@ -120,6 +120,20 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     url.pathname === '/mcp/'
   )
     return next()
+  // Rechaza sondas de escáneres (.php, .env, .git, wp-*) antes de consultar versión, caché o Astro.
+  if (
+    /\.(?:php|env|git|sql|bak|asp|aspx|jsp|cgi|ini|log|yml|yaml|map|old|orig|save|swp)$/i.test(
+      url.pathname,
+    ) ||
+    /^\/(?:\.env|\.git|wp-(?:admin|login|content|includes)|xmlrpc|cgi-bin|phpmyadmin)/i.test(
+      url.pathname,
+    )
+  ) {
+    return new Response(null, {
+      status: 404,
+      headers: { ...cabeceras, 'Cache-Control': 'public, max-age=86400' },
+    })
+  }
   if (/^\/(avisar|(brecha|empresa)\/[a-z0-9-]+)$/.test(url.pathname)) {
     return new Response(null, {
       status: 301,
@@ -146,8 +160,9 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   const cacheable = esLectura && !busqueda && !redirigeFiltro
 
   const cache = (caches as unknown as { default: Cache }).default
-  // /avisar/ no depende de D1; solo se pide la versión de datos cuando la ruta la necesita.
-  const datos = cacheable && !esAviso ? await version().catch(() => undefined) : undefined
+  // Solo portada y listados dependen de D1; /avisar/, redirecciones y 404 nunca consultan version().
+  const necesitaDatos = esPortada || lista
+  const datos = cacheable && necesitaDatos ? await version().catch(() => undefined) : undefined
   const versionClave = esAviso
     ? import.meta.env.BRECHAS_BUILD
     : datos
@@ -220,10 +235,8 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       }
       respuesta.headers.set('Cache-Control', publica)
     } else if (respuesta.status === 404) {
-      if (!esHead) {
-        respuesta.headers.set('Cache-Control', 'public, s-maxage=300')
-        waitUntil(cache.put(clave, respuesta.clone()))
-      }
+      // Un único 404 compartido en RAM evita contaminar Cache API con miles de URLs de bots.
+      if (!esHead) waitUntil(guardarRam('_404', respuesta.clone(), 3_600_000))
       respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300')
     }
   }
