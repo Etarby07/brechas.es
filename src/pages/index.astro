@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro'
 import '../styles/registro.css'
+import '../styles/portada.css'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
 import Filas from '../components/Filas.astro'
@@ -25,6 +26,8 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.
   description={`Consulta ${brechas} brechas de seguridad documentadas en ${empresas} empresas en España. Busca por empresa, año o riesgo y revisa los datos afectados y las fuentes.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
+  transiciones
+  sprite
 >
   <section class="intro">
     <Huella />

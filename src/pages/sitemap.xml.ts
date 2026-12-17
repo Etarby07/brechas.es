@@ -1,34 +1,35 @@
 import type { APIRoute } from 'astro'
 import { indice } from '../data/consultas'
 import { ruta } from '../data/filtros'
-import { slug } from '../data/registro'
 
 export const prerender = false
 
 export const GET: APIRoute = async ({ site }) => {
-  const brechas = await indice()
-  const reciente = (filas: typeof brechas) =>
-    filas.reduce((fecha, b) => (b.revision > fecha ? b.revision : fecha), '')
-  const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
-  const porAnio = Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))
+  const { brechas, porEmpresa, porAnio, totales } = await indice()
+  const reciente = (filas: typeof brechas) => {
+    let max = ''
+    for (const b of filas) if (b.revision > max) max = b.revision
+    return max
+  }
   const porRiesgo = Map.groupBy(brechas, (b) => b.riesgo)
+  const fechasAnio = [...porAnio].map(([anio, filas]) => [anio, reciente(filas)] as const)
+  const fechasRiesgo = [...porRiesgo].map(([riesgo, filas]) => [riesgo, reciente(filas)] as const)
+  const ultima = totales.revision
   const paths: [string, string?][] = [
-    ['/', reciente(brechas)],
+    ['/', ultima],
     ...['/avisar/', '/criterios/', '/estadisticas/', '/manifiesto/'].map((path): [string] => [path]),
     ...(['brechas', 'empresas'] as const).flatMap((vista): [string, string][] => [
-      [ruta(vista), reciente(brechas)],
-      ...[...porAnio].map(([anio, filas]): [string, string] => [ruta(vista, { anio }), reciente(filas)]),
-      ...[...porRiesgo].map(([riesgo, filas]): [string, string] => [
-        ruta(vista, { riesgo }),
-        reciente(filas),
-      ]),
+      [ruta(vista), ultima],
+      ...fechasAnio.map(([anio, fecha]): [string, string] => [ruta(vista, { anio }), fecha]),
+      ...fechasRiesgo.map(([riesgo, fecha]): [string, string] => [ruta(vista, { riesgo }), fecha]),
     ]),
     ...[...porEmpresa].map(([id, filas]): [string, string] => [`/empresa/${id}/`, reciente(filas)]),
-    ...brechas.map((b): [string, string] => [`/brecha/${slug(b)}/`, b.revision]),
+    ...brechas.map((b): [string, string] => [`/brecha/${b.slug}/`, b.revision]),
   ]
+  const origin = site!.origin
   const urls = paths.map(
     ([path, fecha]) =>
-      `<url><loc>${new URL(path, site).href}</loc>${fecha ? `<lastmod>${fecha}</lastmod>` : ''}</url>`,
+      `<url><loc>${origin}${path}</loc>${fecha ? `<lastmod>${fecha}</lastmod>` : ''}</url>`,
   )
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>

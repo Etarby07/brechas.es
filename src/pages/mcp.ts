@@ -56,13 +56,15 @@ async function llamar(params: any, request: Request, site: URL) {
   }
 }
 
+const decodificador = new TextDecoder()
+
 /** Valor de una cabecera. Los que no caben en ASCII llegan como =?base64?…?= */
 function cabecera(request: Request, nombre: string) {
   const valor = request.headers.get(nombre)
   const base64 = valor?.match(/^=\?base64\?(.*)\?=$/)?.[1]
   if (base64 === undefined) return valor
   try {
-    return new TextDecoder().decode(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)))
+    return decodificador.decode(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)))
   } catch {
     return null
   }
@@ -161,11 +163,8 @@ export const ALL: APIRoute = async ({ request, site }) => {
     const version = request.headers.get('mcp-protocol-version')
     if ((version && version > '2025-03-26') || !mensaje.length || mensaje.length > 10)
       return rechazar(400, -32600, 'Send a single message per request')
-    const respuestas = []
-    for (const uno of mensaje) {
-      const respuesta = await atender(uno, request, site!)
-      if (respuesta) respuestas.push(respuesta.cuerpo)
-    }
+    const resultados = await Promise.all(mensaje.map((uno) => atender(uno, request, site!)))
+    const respuestas = resultados.flatMap((respuesta) => (respuesta ? [respuesta.cuerpo] : []))
     return respuestas.length
       ? Response.json(respuestas, { headers })
       : new Response(null, { status: 202, headers })

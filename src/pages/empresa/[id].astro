@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
@@ -17,22 +18,24 @@ if (!empresa) return new Response(null, { status: 404 })
 const { nombre, sector, casos, casosSector } = empresa
 const [{ fecha: ultima, riesgo }] = casos
 const anio = ultima.slice(0, 4)
-const entidades = new Set(casosSector.map((c) => c.empresa))
-// El caso más cercano en el tiempo de cada una de las demás entidades.
-const cercanos = casosSector
-  .filter((c, i) => c.empresa !== id && casosSector.findIndex((o) => o.empresa === c.empresa) === i)
-  .slice(0, 5)
+const entidades = new Set<string>()
+const cercanos: typeof casosSector = []
+for (const c of casosSector) {
+  entidades.add(c.empresa)
+  if (c.empresa !== id && cercanos.length < 5 && !cercanos.some((o) => o.empresa === c.empresa))
+    cercanos.push(c)
+}
+const resumen = resumirHistorial(nombre, casos)
+let modificada = ''
+for (const c of casos) if (c.revision > modificada) modificada = c.revision
 ---
 
 <Layout
   title={tituloEmpresa(nombre)}
   items={casos.map((c) => '/brecha/' + slug(c) + '/')}
   company={nombre}
-  modified={casos
-    .map((c) => c.revision)
-    .sort()
-    .at(-1)}
-  description={descripcionEmpresa(nombre, casos)}
+  modified={modificada}
+  description={descripcionEmpresa(nombre, casos, resumen)}
 >
   <article>
     <a class="back" href="/empresas/">
@@ -45,7 +48,7 @@ const cercanos = casosSector
       <Etiquetas {empresa} enlaces />
     </div>
     <h1>Historial de {nombre}</h1>
-    <p>{resumirHistorial(nombre, casos)}</p>
+    <p>{resumen}</p>
     {casos.map((c) => (
       <a class="case" href={'/brecha/' + slug(c) + '/'}>
         <div class="meta">

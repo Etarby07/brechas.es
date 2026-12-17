@@ -1,5 +1,6 @@
 ---
 import '../styles/registro.css'
+import '../styles/listado.css'
 import Buscador from './Buscador.astro'
 import Etiquetas from './Etiquetas.astro'
 import Filas from './Filas.astro'
@@ -47,12 +48,15 @@ const total =
     porEmpresa ? empresas.map((e) => `/empresa/${e.id}/`) : brechas.map((b) => `/brecha/${slug(b)}/`)
   }
   noindex={!!filtros.q || !brechas.length}
+  transiciones
+  sprite
 >
   <section aria-labelledby="titulo" class="listado">
     <a class="back" href="/">
       <Icon name="back" />
       Portada
     </a>
+    <span id="ancla-arriba" aria-hidden="true"></span>
     <h1 id="titulo">{titulo}</h1>
     <Buscador {vista} {anios} {filtros} brechas={brechas.length} empresas={ids.size} vivo />
     <div id="resultados">
@@ -63,7 +67,7 @@ const total =
         </div>
       ) : porEmpresa ? (
         <div id="empresas">
-          <Leyenda {empresas} />
+          <Leyenda {empresas} sprite />
           <div class="head grid">
             <span>Empresa</span>
             <span>Brechas</span>
@@ -75,12 +79,12 @@ const total =
                 <Logo id={e.id} size={28} loading={i < 6 ? 'eager' : 'lazy'} fetchpriority="low" />
                 <span class="nombre">
                   {e.nombre}{' '}
-                  <Etiquetas empresa={e} iconos />
+                  <Etiquetas empresa={e} iconos sprite />
                 </span>
               </strong>
               <span>{e.brechas}</span>
               <time datetime={e.ultima}>{fecha(e.ultima, true)}</time>
-              <Icon name="arrow" size={19} />
+              <Icon name="arrow" size={19} sprite />
             </a>
           ))}
         </div>
@@ -113,25 +117,15 @@ const total =
 </Layout>
 
 <script>
-  // Tras mucho scroll aparece un botón que devuelve al principio del listado (título y buscador).
+  // Tras mucho scroll aparece un botón que devuelve al principio del listado sin escuchar el evento scroll.
   const boton = document.getElementById('arriba')!
-  let pendiente = false
-  const revisar = () => {
-    pendiente = false
-    const titulo = document.getElementById('titulo')!
-    // Visible a partir de dos pantallas por debajo del título.
-    const lejos = -titulo.getBoundingClientRect().top > innerHeight * 2
-    boton.classList.toggle('visible', lejos)
-  }
-  addEventListener(
-    'scroll',
-    () => {
-      if (!pendiente) requestAnimationFrame(revisar)
-      pendiente = true
+  const ancla = document.getElementById('ancla-arriba')!
+  new IntersectionObserver(
+    ([entrada]) => {
+      boton.classList.toggle('visible', !entrada.isIntersecting && entrada.boundingClientRect.top < 0)
     },
-    { passive: true },
-  )
-  revisar()
+    { rootMargin: '200% 0px 0px 0px' },
+  ).observe(ancla)
   boton.addEventListener('click', () => {
     const titulo = document.getElementById('titulo')!
     const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches

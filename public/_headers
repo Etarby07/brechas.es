@@ -4,6 +4,12 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+/criterios/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/estadisticas/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/manifiesto/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /logos/*
@@ -20,6 +26,8 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 /site.webmanifest
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/robots.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /precarga.json
   Content-Type: application/speculationrules+json
   Cache-Control: public, max-age=86400
@@ -29,3 +37,4 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /datos/*
   X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

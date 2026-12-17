@@ -42,10 +42,15 @@ export function leer(camino: string | undefined, query: URLSearchParams): Filtro
   return filtros
 }
 
-export const esCanonica = (url: URL, vista: Vista, filtros: Filtros) =>
-  url.pathname === new URL(ruta(vista, filtros), url).pathname &&
-  !['anio', 'riesgo', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
-  url.searchParams.get('q') !== ''
+export const esCanonica = (url: URL, vista: Vista, filtros: Filtros) => {
+  const destino = ruta(vista, filtros)
+  const corte = destino.indexOf('?')
+  return (
+    url.pathname === (corte < 0 ? destino : destino.slice(0, corte)) &&
+    !['anio', 'riesgo', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
+    url.searchParams.get('q') !== ''
+  )
+}
 
 export function describir({ anio, riesgo, reiteradas }: Filtros, vista: Vista) {
   return [

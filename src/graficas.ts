@@ -5,6 +5,15 @@ for (const grafica of document.querySelectorAll<HTMLElement>('.columnas')) {
   const mes = document.createElement('span')
   lectura.append(valor, mes)
   let activa = -1
+  let anchoGrafica = 0
+  let izquierdaGrafica = 0
+
+  const medir = () => {
+    const rect = grafica.getBoundingClientRect()
+    izquierdaGrafica = rect.left
+    anchoGrafica = rect.width
+  }
+  new ResizeObserver(medir).observe(grafica)
 
   const mostrar = (siguiente: number) => {
     if (siguiente === activa) return
@@ -12,21 +21,31 @@ for (const grafica of document.querySelectorAll<HTMLElement>('.columnas')) {
     activa = siguiente
     lectura.hidden = activa < 0
     if (activa < 0) return
+    if (!anchoGrafica) medir()
     const columna = columnas[activa]
     columna.classList.add('activa')
     valor.textContent = columna.dataset.valor!
     mes.textContent = columna.dataset.mes!
-    const centro = ((activa + 0.5) / columnas.length) * grafica.clientWidth
-    const limite = grafica.clientWidth - lectura.offsetWidth
-    lectura.style.left = Math.max(0, Math.min(limite, centro - lectura.offsetWidth / 2)) + 'px'
+    const anchoLectura = lectura.offsetWidth
+    const centro = ((activa + 0.5) / columnas.length) * anchoGrafica
+    const x = Math.max(0, Math.min(anchoGrafica - anchoLectura, centro - anchoLectura / 2))
+    lectura.style.transform = `translateX(${Math.round(x)}px)`
   }
   const acotar = (i: number) => Math.max(0, Math.min(columnas.length - 1, i))
   const seguir = (event: PointerEvent) => {
-    const { left, width } = grafica.getBoundingClientRect()
-    mostrar(acotar(Math.floor(((event.clientX - left) / width) * columnas.length)))
+    if (!anchoGrafica) medir()
+    mostrar(acotar(Math.floor(((event.clientX - izquierdaGrafica) / anchoGrafica) * columnas.length)))
   }
-  grafica.addEventListener('pointermove', seguir)
-  grafica.addEventListener('pointerdown', seguir)
+  grafica.addEventListener('pointerenter', medir, { passive: true })
+  grafica.addEventListener('pointermove', seguir, { passive: true })
+  grafica.addEventListener(
+    'pointerdown',
+    (event) => {
+      medir()
+      seguir(event)
+    },
+    { passive: true },
+  )
   grafica.addEventListener('pointerleave', (event) => {
     if (event.pointerType !== 'touch') mostrar(-1)
   })

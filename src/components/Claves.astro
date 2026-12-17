@@ -27,7 +27,7 @@ const variacion = recibidas / anterior.valor - 1
         <b>
           {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? 'menos' : 'más'}
         </b>{' '}
-        que en {nombreMes(anterior.periodo, { month: 'long' })}
+        que en {nombreMes(anterior.periodo, 'mes')}
       </small>
     </dt>
     <dd>{numero(recibidas)}</dd>

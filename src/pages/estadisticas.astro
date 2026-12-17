@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro'
 import '../styles/cifras.css'
+import '../styles/estadisticas.css'
 import Barras from '../components/Barras.astro'
 import Claves from '../components/Claves.astro'
 import Columnas from '../components/Columnas.astro'
@@ -79,7 +80,7 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
       <figure class="grafica">
         <h3>Notificaciones recibidas</h3>
         <p class="aclaracion">
-          Bajo cada año, su total. {year} llega hasta {nombreMes(ultimo.mes, { month: 'long' })}.
+          Bajo cada año, su total. {year} llega hasta {nombreMes(ultimo.mes, 'mes')}.
         </p>
         <Columnas
           serie={notificaciones}
@@ -120,7 +121,7 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
                   <td>{numero(personasMes.get(periodo)!)}</td>
                   <td>
                     <Externo href={informe.url}>
-                      {nombreMes(informe.mes, { month: 'short', year: 'numeric' })}
+                      {nombreMes(informe.mes, 'corto')}
                       <span class="sr">, informe en PDF</span>
                     </Externo>
                   </td>

@@ -18,11 +18,9 @@ export const ALL: APIRoute = async ({ request, url }) => {
     if (!success) return response(429)
     const data = await request.arrayBuffer()
     if (data.byteLength !== size) return response(400)
-    await AVISOS.put(
-      'aviso-' + crypto.randomUUID(),
-      btoa(String.fromCharCode(...new Uint8Array(data))),
-      { expirationTtl: 30 * 86400 },
-    )
+    await AVISOS.put('aviso-' + crypto.randomUUID(), new Uint8Array(data).toBase64(), {
+      expirationTtl: 30 * 86400,
+    })
     return response(201)
   } catch {
     return response(503)

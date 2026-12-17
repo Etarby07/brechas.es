@@ -73,66 +73,27 @@ export const millones = (valor: number) => decimal(valor / 1e6)
 export const porcentaje = (valor: number, total: number) =>
   (valor && valor / total < 0.01 ? '<' : '') +
   proporcion.format(valor ? Math.max(valor / total, 0.01) : 0)
-export const nombreMes = (
-  mes: string,
-  opciones: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' },
-) => new Date(mes + '-01T12:00:00Z').toLocaleDateString('es-ES', { timeZone: 'UTC', ...opciones })
+
+// Formateadores cacheados: <Columnas /> los invoca 58 veces en cada render de la portada.
+const mesLargoAnio = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+const mesCortoAnio = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'UTC',
+  month: 'short',
+  year: 'numeric',
+})
+const soloMes = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', month: 'long' })
+
+export function nombreMes(mes: string, formatoMes: 'largo' | 'corto' | 'mes' = 'largo') {
+  const fecha = new Date(mes + '-01T12:00:00Z')
+  return (formatoMes === 'corto' ? mesCortoAnio : formatoMes === 'mes' ? soloMes : mesLargoAnio).format(
+    fecha,
+  )
+}
 
 /** Condiciones generales de reutilización de la información del sector público estatal, las que aplica la AEPD. */
 export const condiciones = 'https://datos.gob.es/es/aviso-legal'
 export const descargas = { csv: '/datos/brechas-aepd.csv', json: '/datos/brechas-aepd.json' }
-
-const columnas = ['periodo', 'indicador', 'categoria', 'valor', 'informe', 'fuente'] as const
-const filas = [
-  ...Object.entries({ notificaciones, personas }).flatMap(([nombre, serie]) =>
-    (['mensual', 'anual'] as const).flatMap((frecuencia) =>
-      serie[frecuencia].map(({ periodo, valor, informe }) => ({
-        periodo,
-        indicador: `${nombre}_${frecuencia}`,
-        categoria: 'Total',
-        valor,
-        informe: informe.mes,
-        fuente: informe.url,
-      })),
-    ),
-  ),
-  ...informes.flatMap((informe) =>
-    [
-      ...tablas.map((tabla) => [tabla, informe[tabla]] as const),
-      ['transfronterizas', { Total: informe.transfronterizas }] as const,
-    ].flatMap(([indicador, tabla]) =>
-      Object.entries(tabla).map(([categoria, valor]) => ({
-        periodo: informe.mes,
-        indicador,
-        categoria,
-        valor,
-        informe: informe.mes,
-        fuente: informe.url,
-      })),
-    ),
-  ),
-]
-const celda = (valor: string | number) =>
-  /[",\n]/.test(String(valor)) ? `"${String(valor).replaceAll('"', '""')}"` : valor
-
-// La marca inicial permite que Excel reconozca los acentos.
-export const csv =
-  '﻿' +
-  [columnas, ...filas.map((fila) => columnas.map((columna) => celda(fila[columna])))]
-    .map((fila) => fila.join(',') + '\r\n')
-    .join('')
-
-const exportar = ({ mensual, anual }: Serie) => {
-  const limpiar = ({ periodo, valor, informe }: Dato) => ({ periodo, valor, informe: informe.mes })
-  return { mensual: mensual.map(limpiar), anual: anual.map(limpiar) }
-}
-export const json = JSON.stringify(
-  {
-    fuente: 'Agencia Española de Protección de Datos (AEPD)',
-    ultimoInforme: ultimo.mes,
-    evolucion: { notificaciones: exportar(notificaciones), personas: exportar(personas) },
-    informes: informes.map(({ evolucion: _, ...informe }) => informe),
-  },
-  null,
-  2,
-)

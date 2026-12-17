@@ -48,10 +48,7 @@
   display: block;
 }
 .cifras text {
-  font:
-    12px RegistroSans,
-    Arial,
-    sans-serif;
+  font: 12px var(--sans);
   letter-spacing: -0.01em;
   fill: var(--muted);
 }
@@ -96,6 +93,7 @@
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: none;
+  will-change: transform;
 }
 .columnas output > * {
   display: block;
@@ -259,6 +257,8 @@
   margin-top: 88px;
   padding-top: 44px;
   border-top: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 980px;
 }
 .contexto > .grafica,
 .contexto > .pareja {
@@ -279,195 +279,16 @@
   font-weight: 500;
   text-decoration: none;
 }
-
-/* Página de estadísticas */
-.estadisticas {
-  margin-top: 40px;
-}
-.estadisticas h1 {
-  font-size: clamp(38px, 6vw, 62px);
-}
-.estadisticas > section {
-  margin-top: 72px;
-}
-.descargas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 26px;
-}
-.descargas a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #dfdfde;
-  border-radius: 9px;
-  background: #fafaf9;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-}
-.descargas a:hover {
-  border-color: #aba9a6;
-}
-/* Aquí la separación la pone el gap del enlace: el espacio duro del icono no debe ocupar sitio. */
-.descargas .externo {
-  display: flex;
-  font-size: 0;
-}
-.estadisticas section > .grafica,
-.estadisticas section > .pareja {
-  margin-top: 48px;
-}
-.territorio {
-  align-items: center;
-}
-.mapa {
-  width: 100%;
-  height: auto;
-}
-.mapa circle {
-  fill: var(--dato);
-}
-.cifras .mapa text {
-  font-size: 12.5px;
-  text-anchor: middle;
-}
-.cifras .mapa .valor {
-  font-size: 14px;
-  font-weight: 600;
-  fill: var(--ink);
-}
-.cifras .mapa .dentro {
-  fill: white;
-}
-.paises {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 64px;
-}
-.paises .barras {
-  grid-template-columns: 138px 1fr 28px 38px;
-}
-.estadisticas details {
-  margin-top: 36px;
-  border-block: 1px solid var(--line);
-}
-.estadisticas summary {
-  padding: 16px 0;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.estadisticas summary:hover {
-  color: var(--red);
-}
-/* La tabla se despliega en lugar de aparecer de golpe. Donde el navegador no sabe animar hasta
-   una altura automática (Safari), se abre al instante como siempre. */
-@supports (interpolate-size: allow-keywords) {
-  .estadisticas details {
-    interpolate-size: allow-keywords;
-  }
-  .estadisticas details::details-content {
-    block-size: 0;
-    overflow: clip;
-    /* Deja sitio al borde de foco de la tabla. */
-    overflow-clip-margin: 6px;
-    opacity: 0;
-  }
-  .estadisticas details[open]::details-content {
-    block-size: auto;
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .estadisticas details::details-content {
-      transition:
-        block-size 0.25s cubic-bezier(0.77, 0, 0.175, 1),
-        opacity 0.2s ease-out,
-        content-visibility 0.25s allow-discrete;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .estadisticas details::details-content {
-      transition:
-        opacity 0.2s ease-out,
-        content-visibility 0.2s allow-discrete;
-    }
-  }
-}
-.tabla {
-  max-height: 460px;
-  overflow: auto;
-  margin-bottom: 20px;
-}
-.tabla table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.tabla :is(th, td) {
-  padding: 9px 12px 9px 0;
-  border-bottom: 1px solid var(--line);
-  text-align: right;
-  font-weight: 400;
-}
-.tabla :is(th, td):first-child {
-  text-align: left;
-}
-.tabla thead th {
-  position: sticky;
-  top: 0;
-  background: white;
-  font-size: 13px;
-  color: var(--muted);
-}
-.lectura {
-  max-width: 660px;
-  margin: 18px 0 0;
-  padding-left: 20px;
-  font: 400 18px/1.55 var(--serif);
-  letter-spacing: -0.012em;
-}
-.lectura li {
-  margin-bottom: 10px;
-}
-.informes {
-  columns: 4 170px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  line-height: 2.1;
-}
 @media (max-width: 760px) {
   .contexto {
     margin-top: 60px;
     padding-top: 34px;
   }
-  .estadisticas {
-    margin-top: 24px;
-  }
-  .estadisticas > section {
-    margin-top: 56px;
-  }
-  .paises {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cifras .mapa text {
-    font-size: 14px;
-  }
-  .cifras .mapa .valor {
-    font-size: 16px;
-  }
 }
 
 /* Sin ancho para todo, la barra baja a su propia línea. */
 @container (max-width: 480px) {
-  .barras,
-  .paises .barras {
+  .barras {
     grid-template-columns: 1fr auto auto;
     column-gap: 10px;
     font-size: 13px;

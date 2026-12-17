@@ -9,11 +9,12 @@ export async function estilos({ dir }) {
     for (const [, etiqueta, codigo] of html.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g))
       hashes[etiqueta].add(`'sha256-${createHash('sha256').update(codigo).digest('base64')}'`)
   }
+  if (!hashes.style.size) throw new Error('No se encontró ningún style en el HTML generado')
   const path = new URL('_headers', dir)
   let headers = await readFile(path, 'utf8')
   for (const [etiqueta, lista] of Object.entries(hashes)) {
+    if (!lista.size) continue
     const directiva = etiqueta + "-src 'self'"
-    if (!lista.size) throw new Error(`No se encontró ningún ${etiqueta} en el HTML generado`)
     if (!headers.includes(directiva)) throw new Error(`Falta ${etiqueta}-src en _headers`)
     headers = headers.replace(directiva, [directiva, ...[...lista].sort()].join(' '))
   }

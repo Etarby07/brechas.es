@@ -11,17 +11,21 @@ const elegir = (maximo: number, ...opciones: string[]) =>
 /** Añade el nombre de la web solo si cabe: Google ya lo muestra encima del título. */
 export const conMarca = (titulo: string) => elegir(limites.titulo, titulo + marca, titulo)
 
+const mesAnio = /* @__PURE__ */ new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+
 export function tituloBrecha({ nombre, fecha, resumen }: Pick<Resumen, 'nombre' | 'fecha' | 'resumen'>) {
   const anio = fecha.slice(0, 4)
-  const mes = new Date(fecha).toLocaleDateString('es-ES', {
-    timeZone: 'UTC',
-    month: 'long',
-    year: 'numeric',
-  })
+  const conAnio = `Brecha de ${nombre} (${anio}) · ${resumen}`
+  if (conAnio.length <= limites.titulo) return conAnio
+  const sinAnio = `Brecha de ${nombre} · ${resumen}`
+  if (sinAnio.length <= limites.titulo) return sinAnio
+  const mes = mesAnio.format(new Date(fecha))
   return elegir(
     limites.titulo,
-    `Brecha de ${nombre} (${anio}) · ${resumen}`,
-    `Brecha de ${nombre} · ${resumen}`,
     `Brecha de datos de ${nombre} (${mes})`,
     `Brecha de ${nombre} (${mes})`,
     `Brecha de ${nombre} (${anio})`,
@@ -29,11 +33,17 @@ export function tituloBrecha({ nombre, fecha, resumen }: Pick<Resumen, 'nombre' 
   )
 }
 
+const regexFrases = new Map<number, RegExp>()
 /** Las frases enteras que caben en la descripción, si pasan del mínimo de caracteres. */
 function frases(texto: string, minimo: number) {
+  let patron = regexFrases.get(minimo)
+  if (!patron) {
+    patron = new RegExp(`^.{${minimo},}[.?!»](?= [\\p{Lu}\\d¿¡«])`, 'u')
+    regexFrases.set(minimo, patron)
+  }
   // Dos caracteres más para comprobar que tras el punto empieza otra frase.
   const inicio = texto.slice(0, limites.descripcion + 2)
-  return inicio.match(new RegExp(`^.{${minimo},}[.?!»](?= [\\p{Lu}\\d¿¡«])`, 'u'))?.[0]
+  return inicio.match(patron)?.[0]
 }
 
 /** Los hechos completos o, si no caben, sus primeras frases, con el titular delante si hay sitio. */
@@ -54,16 +64,17 @@ export const tituloEmpresa = (nombre: string) =>
     `${nombre}: brechas`,
   )
 
-const lista = new Intl.ListFormat('es')
+const lista = /* @__PURE__ */ new Intl.ListFormat('es')
 
 /** «2 de riesgo alto y 5 de riesgo medio». */
-export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[]) =>
-  lista.format(
-    riesgos
-      .map((riesgo) => ({ riesgo, total: casos.filter((c) => c.riesgo === riesgo).length }))
-      .filter(({ total }) => total)
-      .map(({ riesgo, total }) => `${total} de riesgo ${riesgo.toLowerCase()}`),
-  )
+export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[]) => {
+  const conteo = [0, 0, 0, 0]
+  for (const c of casos) conteo[riesgos.indexOf(c.riesgo)]++
+  const partes: string[] = []
+  for (let i = 0; i < riesgos.length; i++)
+    if (conteo[i]) partes.push(`${conteo[i]} de riesgo ${riesgos[i].toLowerCase()}`)
+  return lista.format(partes)
+}
 
 /** Resumen del historial de una empresa. Los casos van del más reciente al más antiguo. */
 export function resumirHistorial(nombre: string, casos: Pick<Resumen, 'fecha' | 'riesgo'>[]) {
@@ -77,8 +88,11 @@ export function resumirHistorial(nombre: string, casos: Pick<Resumen, 'fecha' | 
   return `${nombre} registra ${casos.length} brechas documentadas entre el ${fecha(casos.at(-1)!.fecha)} y el ${fecha(ultimo.fecha)}: ${niveles}.`
 }
 
-export function descripcionEmpresa(nombre: string, casos: Pick<Resumen, 'fecha' | 'riesgo'>[]) {
-  const historial = resumirHistorial(nombre, casos)
+export function descripcionEmpresa(
+  nombre: string,
+  casos: Pick<Resumen, 'fecha' | 'riesgo'>[],
+  historial = resumirHistorial(nombre, casos),
+) {
   return elegir(
     limites.descripcion,
     historial + ' Consulta los datos afectados, las medidas y las fuentes.',

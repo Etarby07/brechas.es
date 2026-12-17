@@ -9,9 +9,13 @@
 ;(() => {
   const ruta = (url) => (url ? new URL(url).pathname : '')
   let pulsado
-  addEventListener('click', (event) => {
-    pulsado = event.target.closest?.('a')
-  })
+  addEventListener(
+    'click',
+    (event) => {
+      pulsado = event.target.closest?.('a')
+    },
+    { passive: true },
+  )
   const logoDe = (pathname) => {
     if (!pathname) return null
     const enlaces = [...document.querySelectorAll(`:is(a.grave, a.row)[href="${CSS.escape(pathname)}"]`)]

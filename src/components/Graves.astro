@@ -18,17 +18,17 @@ const { brechas } = Astro.props
       {brechas.map((b) => (
         <a class="grave" href={'/brecha/' + slug(b) + '/'}>
           <strong>
-            <Logo id={b.empresa} size={24} />
+            <Logo id={b.empresa} size={24} fetchpriority="low" />
             <span>
               {b.nombre}{' '}
-              <Etiquetas porConfirmar={!!b.revisar} iconos />
+              <Etiquetas porConfirmar={!!b.revisar} iconos sprite />
             </span>
           </strong>
           <span class="expuesto">
             <span>{b.resumen}</span>
           </span>
           <span class="pie">
-            <Riesgo nivel={b.riesgo} />
+            <Riesgo nivel={b.riesgo} sprite />
             <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
           </span>
         </a>

@@ -5,10 +5,10 @@ import Icon from './Icon.astro'
 import Huella from './Huella.astro'
 import Transiciones from './Transiciones.astro'
 import { autor } from '../data/autor'
+import { iconosLista, icons, trazosHuella } from '../data/iconos'
 import { fecha } from '../data/registro'
 import { conMarca } from '../data/textos'
 import serif from '../fonts/RegistroSerif.woff2?url'
-import italic from '../fonts/RegistroItalic.woff2?url'
 import sans from '../fonts/RegistroSans.woff2?url'
 
 interface Props {
@@ -22,12 +22,17 @@ interface Props {
   company?: string
   imagePath?: string
   dataset?: { periodo: string; fuentes: string[]; licencia: string; archivos: [string, string][] }
+  /** Incluye el script de transición del logo en listas y portada. */
+  transiciones?: boolean
+  /** Define el sprite SVG compartido para los iconos repetidos en listas. */
+  sprite?: boolean
 }
 
-const { title, description, noindex, article, items, revision, dataset } = Astro.props
+const { title, description, noindex, article, items, revision, dataset, transiciones, sprite } = Astro.props
 const { company, modified = revision, imagePath } = Astro.props
+const origin = Astro.site!.origin
 const home = Astro.url.pathname === '/'
-const absolute = (path: string) => new URL(path, Astro.site).href
+const absolute = (path: string) => origin + path
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
 const canonical = absolute(path)
 const image = absolute(home ? '/registro.png' : '/og' + (imagePath ?? path).slice(0, -1) + '.png')
@@ -134,27 +139,29 @@ const breadcrumbs = {
   '@id': canonical + '#breadcrumb',
   itemListElement: trail.map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
 }
-const schema = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    site,
-    page,
-    publisher,
-    ...(!home ? [breadcrumbs] : []),
-    ...(article
-      ? [
-          {
-            '@type': 'WebPage',
-            '@id': canonical,
-            url: canonical,
-            name: title,
-            breadcrumb: { '@id': canonical + '#breadcrumb' },
-            mainEntity: { '@id': canonical + '#article' },
-          },
-        ]
-      : []),
-  ],
-}
+const schema = noindex
+  ? undefined
+  : {
+      '@context': 'https://schema.org',
+      '@graph': [
+        site,
+        page,
+        publisher,
+        ...(!home ? [breadcrumbs] : []),
+        ...(article
+          ? [
+              {
+                '@type': 'WebPage',
+                '@id': canonical,
+                url: canonical,
+                name: title,
+                breadcrumb: { '@id': canonical + '#breadcrumb' },
+                mainEntity: { '@id': canonical + '#article' },
+              },
+            ]
+          : []),
+      ],
+    }
 const pie: [string, [string, string][]][] = [
   [
     'Registro',
@@ -185,11 +192,10 @@ const pie: [string, [string, string][]][] = [
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <Transiciones />
+    {transiciones && <Transiciones />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
-    {home && <link rel="preload" href={italic} as="font" type="font/woff2" crossorigin />}
     <title>{conMarca(title)}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
@@ -224,15 +230,42 @@ const pie: [string, [string, string][]][] = [
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
         <meta name="twitter:image:alt" content={imageAlt} />
-        <script
-          type="application/ld+json"
-          is:inline
-          set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
-        />
       </>
     )}
   </head>
   <body>
+    {sprite && (
+      <svg class="sr" aria-hidden="true">
+        {iconosLista.map((name) => (
+          <symbol
+            id={'i-' + name}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d={icons[name]} />
+          </symbol>
+        ))}
+        {[1, 2, 3, 4].map((llenas) => (
+          <symbol id={'n-' + llenas} viewBox="0 0 14 14">
+            {[0, 1, 2, 3].map((barra) => (
+              <rect
+                fill="currentColor"
+                fill-opacity={barra < llenas ? undefined : '0.25'}
+                x={0.5 + barra * 3.4}
+                y={9 - barra * 2.5}
+                width="2.6"
+                height={4.5 + barra * 2.5}
+                rx="0.9"
+              />
+            ))}
+          </symbol>
+        ))}
+      </svg>
+    )}
     <a class="skip" href="#contenido">
       Saltar al contenido
     </a>
@@ -277,6 +310,20 @@ const pie: [string, [string, string][]][] = [
       <slot />
     </main>
     <footer>
+      <svg
+        class="marca-agua"
+        viewBox="0 0 72 76"
+        aria-hidden="true"
+        fill="none"
+        stroke="#eeedeb"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="3.6"
+      >
+        <g transform="rotate(22 36 38)">
+          {trazosHuella.map(({ d }) => <path {d} />)}
+        </g>
+      </svg>
       <div class="frame">
         <div class="lema">
           <a href="/" class="brand">
@@ -312,5 +359,12 @@ const pie: [string, [string, string][]][] = [
         </p>
       </div>
     </footer>
+    {schema && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
+      />
+    )}
   </body>
 </html>

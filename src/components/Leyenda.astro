@@ -1,29 +1,40 @@
 ---
 import Icon from './Icon.astro'
+import type { IconName } from '../data/iconos'
 import type { Distintivos } from '../data/registro'
 
 interface Props {
   empresas: (Distintivos & { revisar?: string | null })[]
+  sprite?: boolean
 }
-const { empresas } = Astro.props
-// Solo los iconos que aparecen en la lista, en el orden de las etiquetas.
-const iconos = [
-  empresas.some((e) => e.revisar) && { clase: 'pendiente' as const, texto: 'Alcance por confirmar' },
-  empresas.some((e) => e.ibex35) && { clase: 'ibex' as const, texto: 'IBEX 35' },
-  empresas.some((e) => e.publica) && { clase: 'publica' as const, texto: 'Sector público' },
-  empresas.some((e) => e.gran_empresa) && { clase: 'factura' as const, texto: 'Factura +1.000 M€' },
-  empresas.some((e) => e.participacion_publica) && {
-    clase: 'participada' as const,
-    texto: 'Participación pública',
-  },
-].filter((i) => !!i)
+const { empresas, sprite } = Astro.props
+// Un solo barrido con salida anticipada en cuanto aparecen los cinco distintivos.
+let pendiente = false
+let ibex = false
+let publica = false
+let factura = false
+let participada = false
+for (const e of empresas) {
+  if (!pendiente && e.revisar) pendiente = true
+  if (!ibex && e.ibex35) ibex = true
+  if (!publica && e.publica) publica = true
+  if (!factura && e.gran_empresa) factura = true
+  if (!participada && e.participacion_publica) participada = true
+  if (pendiente && ibex && publica && factura && participada) break
+}
+const iconos: { clase: IconName; texto: string }[] = []
+if (pendiente) iconos.push({ clase: 'pendiente', texto: 'Alcance por confirmar' })
+if (ibex) iconos.push({ clase: 'ibex', texto: 'IBEX 35' })
+if (publica) iconos.push({ clase: 'publica', texto: 'Sector público' })
+if (factura) iconos.push({ clase: 'factura', texto: 'Factura +1.000 M€' })
+if (participada) iconos.push({ clase: 'participada', texto: 'Participación pública' })
 ---
 
 {iconos.length > 0 && (
   <ul class="leyenda-lista" aria-hidden="true">
     {iconos.map(({ clase, texto }) => (
       <li>
-        <Icon name={clase} size={15} />
+        <Icon name={clase} size={15} {sprite} />
         {texto}
       </li>
     ))}

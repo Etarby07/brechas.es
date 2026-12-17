@@ -2,16 +2,44 @@ import clave from './clave.json'
 
 const formato = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
 const cifradoDisponible = !!globalThis.crypto?.subtle
+const codificador = new TextEncoder()
+let clavePublica: Promise<CryptoKey> | undefined
+const obtenerClave = () =>
+  (clavePublica ??= crypto.subtle.importKey('jwk', clave, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, [
+    'wrapKey',
+  ]))
 
-// Consultar el formulario actual también cubre una restauración o sustitución del DOM.
+const nodosPorForm = new WeakMap<
+  HTMLFormElement,
+  {
+    button: HTMLButtonElement
+    estado: HTMLElement
+    ayuda: HTMLElement
+    usados: HTMLElement
+    sinScript: HTMLElement
+  }
+>()
+
+function nodosDe(form: HTMLFormElement) {
+  let nodos = nodosPorForm.get(form)
+  if (!nodos) {
+    nodos = {
+      button: form.querySelector<HTMLButtonElement>('button[type="submit"]')!,
+      estado: form.querySelector<HTMLElement>('#estado')!,
+      ayuda: form.querySelector<HTMLElement>('#minimo')!,
+      usados: form.querySelector<HTMLElement>('#usados')!,
+      sinScript: form.querySelector<HTMLElement>('#sin-script')!,
+    }
+    nodosPorForm.set(form, nodos)
+  }
+  return nodos
+}
+
 function actualizar(texto: HTMLTextAreaElement) {
-  const form = texto.form!
-  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
-  const estado = form.querySelector<HTMLElement>('#estado')!
+  const { button, estado, ayuda, usados, sinScript } = nodosDe(texto.form!)
   const mensaje = texto.value.trim()
   const faltan = texto.minLength - mensaje.length
-  const ayuda = form.querySelector<HTMLElement>('#minimo')!
-  form.querySelector('#usados')!.textContent = formato.format(texto.value.length)
+  usados.textContent = formato.format(texto.value.length)
   if (!texto.value) ayuda.textContent = `Mínimo ${texto.minLength} caracteres`
   else if (faltan > 0)
     ayuda.textContent = faltan === 1 ? 'Falta 1 carácter' : `Faltan ${faltan} caracteres`
@@ -22,7 +50,7 @@ function actualizar(texto: HTMLTextAreaElement) {
   if (!cifradoDisponible)
     estado.textContent =
       'Para cifrar el aviso, abre la web por HTTPS en un navegador compatible con Web Crypto.'
-  form.querySelector<HTMLElement>('#sin-script')!.hidden = true
+  sinScript.hidden = true
   return { button, estado, mensaje }
 }
 
@@ -66,21 +94,15 @@ document.addEventListener('submit', async (event) => {
   button.setAttribute('aria-busy', 'true')
   estado.textContent = ''
   try {
-    const pub = await crypto.subtle.importKey(
-      'jwk',
-      clave,
-      { name: 'RSA-OAEP', hash: 'SHA-256' },
-      false,
-      ['wrapKey'],
-    )
-    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt'])
-    const wrapped = await crypto.subtle.wrapKey('raw', key, pub, 'RSA-OAEP')
+    const [pub, key] = await Promise.all([
+      obtenerClave(),
+      crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']),
+    ])
     const iv = crypto.getRandomValues(new Uint8Array(12))
-    const data = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      key,
-      new TextEncoder().encode(mensaje),
-    )
+    const [wrapped, data] = await Promise.all([
+      crypto.subtle.wrapKey('raw', key, pub, 'RSA-OAEP'),
+      crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, codificador.encode(mensaje)),
+    ])
     const res = await fetch('/api/aviso', {
       method: 'POST',
       credentials: 'omit',
@@ -108,7 +130,6 @@ document.addEventListener('submit', async (event) => {
 
 iniciar()
 window.addEventListener('pageshow', iniciar)
-document.addEventListener('astro:page-load', iniciar)
 
 fetch('/api/correo')
   .then((res) => res.json())

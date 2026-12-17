@@ -1,12 +1,15 @@
 ---
 import Listado from '../../components/Listado.astro'
 import { esCanonica, leer, ruta } from '../../data/filtros'
+import { renderParcial } from '../../data/parcial'
 
 export const prerender = false
 
 const filtros = leer(Astro.params.filtros, Astro.url.searchParams)
 if (!filtros) return new Response(null, { status: 404 })
 if (!esCanonica(Astro.url, 'empresas', filtros)) return Astro.redirect(ruta('empresas', filtros), 301)
+if (Astro.request.headers.get('X-Parcial') === '1')
+  return renderParcial('empresas', filtros, Astro.url, Astro.site!)
 ---
 
 <Listado vista="empresas" {filtros} />

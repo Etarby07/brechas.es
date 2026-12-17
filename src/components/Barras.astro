@@ -26,7 +26,9 @@ const {
         {nombre}
       </span>
       <svg aria-hidden="true" width="100%" height="10">
-        {valor > 0 && <rect width={Math.max((valor / maximo) * 100, 1.2) + '%'} height="10" rx="2" />}
+        {valor > 0 && (
+          <rect width={Number(Math.max((valor / maximo) * 100, 1.2).toFixed(2)) + '%'} height="10" rx="2" />
+        )}
       </svg>
       <b>{numero(valor)}</b>
       <small>{porcentaje(valor, total)}</small>

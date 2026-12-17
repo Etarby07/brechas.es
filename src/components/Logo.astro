@@ -14,5 +14,12 @@ const { PROD } = import.meta.env
 
 <picture>
   {PROD && <source srcset={miniatura(id, 'avif')} type="image/avif" />}
-  <img src={PROD ? miniatura(id, 'webp') : original(id)} width={size} height={size} {...resto} alt="" />
+  <img
+    src={PROD ? miniatura(id, 'webp') : original(id)}
+    width={size}
+    height={size}
+    decoding="async"
+    {...resto}
+    alt=""
+  />
 </picture>

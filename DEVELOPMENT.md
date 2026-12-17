@@ -20,7 +20,11 @@ El dominio principal es `https://brechas.es`. Cloudflare fuerza HTTPS y una regl
 
 La portada, las listas, las fichas, el formulario, el RSS y el sitemap se generan en el Worker. El resto de páginas son estáticas. La política de seguridad lleva los hashes del CSS y del script incluidos en el HTML: la compilación los añade a `_headers` y `src/middleware.ts` los calcula en las páginas del Worker.
 
-`src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare. Las páginas, las búsquedas y el MCP filtran esa copia con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada minuto se comprueba leyendo una fila. El HTML se guarda un día por versión y por despliegue. Un cambio hecho en D1 sin una migración no se ve hasta el día siguiente o hasta volver a desplegar.
+`src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare, en dos copias: el índice para las listas y los textos largos para las fichas y el MCP. Las páginas y las búsquedas filtran esas copias con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada minuto se comprueba leyendo una fila. Las copias duran una semana y un despliegue no las renueva, así que un cambio hecho en D1 sin una migración puede tardar ese tiempo en verse. Si cambias la estructura de las copias, sube `formato`.
+
+El HTML se guarda por versión de los datos y por despliegue: la portada, un día, y el resto, una semana.
+
+Al buscar o filtrar, `src/registro.ts` pide la misma URL con la cabecera `X-Parcial` y `src/data/parcial.ts` devuelve solo la lista. Ese archivo repite el marcado de `Listado.astro`, `Filas.astro` y `Etiquetas.astro`: si cambias uno, cambia el otro.
 
 Si el RSS o el sitemap no han cambiado, el Worker responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
 

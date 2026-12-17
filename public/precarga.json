@@ -2,7 +2,23 @@
   "prerender": [
     {
       "where": {
-        "and": [{ "href_matches": "/*" }, { "not": { "href_matches": ["/avisar/", "/datos/*"] } }]
+        "and": [
+          { "href_matches": "/*" },
+          {
+            "not": {
+              "href_matches": [
+                "/avisar/",
+                "/datos/*",
+                "/api/*",
+                "/mcp",
+                "/mcp/",
+                "/rss.xml",
+                "/sitemap.xml",
+                "/*\\?*"
+              ]
+            }
+          }
+        ]
       },
       "eagerness": "conservative"
     }

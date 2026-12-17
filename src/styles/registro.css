@@ -4,90 +4,14 @@
 .row strong,
 #filtrar,
 #orden,
-.manifest,
 .campos,
 #filtros label {
   display: flex;
   align-items: center;
 }
-.manifest,
 .toolbar a,
 .row {
   text-decoration: none;
-}
-.intro {
-  text-align: center;
-  padding: 22px 0 52px;
-}
-.intro .huella {
-  --respira: 0.028;
-  display: block;
-  margin: auto;
-}
-/* La huella se dibuja una vez al llegar a la portada: primero el rojo exterior, luego el amarillo. */
-.intro .huella path:nth-child(2) {
-  animation-delay: 0.07s;
-}
-.intro .huella path:nth-child(3) {
-  animation-delay: 0.14s;
-}
-.intro .huella path:nth-child(4) {
-  animation-delay: 0.24s;
-}
-.intro .huella path:nth-child(5) {
-  animation-delay: 0.31s;
-}
-.intro .huella path:nth-child(6) {
-  animation-delay: 0.38s;
-}
-.intro .huella path:nth-child(7) {
-  animation-delay: 0.45s;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .intro .huella path {
-    stroke-dasharray: 1;
-    animation-name: trazar;
-    animation-duration: 0.7s;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    animation-fill-mode: backwards;
-  }
-}
-@keyframes trazar {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-.intro h1 {
-  font-size: clamp(72px, 8vw, 100px);
-  font-weight: 450;
-  line-height: 1.1;
-  letter-spacing: -0.056em;
-  margin: 4px 0 0;
-  color: #101012;
-}
-.intro h1 span {
-  display: block;
-  max-width: 420px;
-  margin: 14px auto 0;
-  color: var(--ink);
-  font: 400 21px/1.4 var(--serif);
-  letter-spacing: -0.024em;
-  text-wrap: balance;
-}
-.manifest {
-  margin: 22px auto 0;
-  width: fit-content;
-  font-size: 14px;
-  font-weight: 500;
-  gap: 7px;
-  border-bottom: 1px solid;
-  padding-bottom: 2px;
-}
-.manifest svg {
-  transition: transform 0.15s;
-}
-.manifest:hover svg {
-  transform: translateX(3px);
 }
 .toolbar {
   justify-content: space-between;
@@ -183,9 +107,7 @@
   flex-shrink: 0;
 }
 .search kbd {
-  font:
-    13px RegistroSans,
-    sans-serif;
+  font: 13px var(--sans);
   border: 1px solid #e0dfdd;
   color: #717171;
   background: #f8f8f7;
@@ -365,9 +287,7 @@
     min-height: 37px;
     padding: 6px 10px;
     border-radius: 7px;
-    font:
-      400 14px RegistroSans,
-      sans-serif;
+    font: 400 14px var(--sans);
     cursor: pointer;
   }
   .selects option:checked {
@@ -500,72 +420,6 @@ input[type='checkbox'] {
   color: #87878a;
   justify-self: end;
 }
-.todas {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 56px;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-}
-.listado {
-  padding-top: 40px;
-}
-.listado .back {
-  margin-bottom: 28px;
-}
-.listado h1 {
-  font-size: clamp(34px, 4.4vw, 48px);
-  margin-bottom: 26px;
-}
-/* Volver al inicio del listado: oculto hasta que se ha bajado mucho. */
-#arriba {
-  position: fixed;
-  z-index: 10;
-  right: calc(24px + env(safe-area-inset-right));
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: white;
-  box-shadow:
-    0 6px 20px #19191b14,
-    0 1px 4px #19191b0d;
-  opacity: 0;
-  translate: 0 8px;
-  scale: 0.96;
-  visibility: hidden;
-  transition:
-    opacity 0.2s var(--ease-out),
-    translate 0.2s var(--ease-out),
-    scale 0.2s var(--ease-out),
-    visibility 0s 0.2s;
-}
-#arriba.visible {
-  opacity: 1;
-  translate: 0;
-  scale: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-#arriba.visible:active {
-  scale: 0.96;
-  transition-duration: 0.12s;
-}
-#empty {
-  text-align: center;
-  padding: 60px 0;
-}
-#empty p {
-  font: 24px var(--serif);
-  margin-bottom: 12px;
-}
 @media (max-width: 940px) {
   .grid {
     grid-template-columns: 12% 31% 1fr 11% 20px;
@@ -581,25 +435,6 @@ input[type='checkbox'] {
   }
 }
 @media (max-width: 760px) {
-  .intro {
-    padding: 34px 0 40px;
-  }
-  .intro .huella {
-    width: 50px;
-    height: 53px;
-  }
-  .intro h1 {
-    font-size: clamp(55px, 16vw, 76px);
-    margin: 7px 0 0;
-  }
-  .intro h1 span {
-    font-size: 19px;
-    max-width: 340px;
-    margin: 12px auto 0;
-  }
-  .manifest {
-    margin-top: 18px;
-  }
   .toolbar {
     flex-direction: column-reverse;
     align-items: stretch;

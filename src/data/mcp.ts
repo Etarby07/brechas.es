@@ -1,10 +1,16 @@
-import { filtrar, normalizar } from './consultas'
-import { slug, type Riesgo } from './registro'
+import { leerDetalles, leerIndice, type Entrada } from './almacen'
+import { normalizar } from './consultas'
+import type { Riesgo } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
 type Nivel = keyof typeof niveles
 const nombres = Object.keys(niveles) as Nivel[]
-const nivel = (riesgo: Riesgo) => nombres.find((nombre) => niveles[nombre] === riesgo)!
+const nivelInverso: Record<Riesgo, Nivel> = {
+  Bajo: 'low',
+  Medio: 'medium',
+  Alto: 'high',
+  'Muy alto': 'very_high',
+}
 
 const texto = { type: 'string' }
 const dia = { type: 'string', format: 'date' }
@@ -138,31 +144,63 @@ function leer(argumentos: Record<string, unknown>) {
   return filtros
 }
 
+// Caché perezosa por ficha de los textos normalizados usados en búsquedas MCP.
+const nombresNorm = new WeakMap<Entrada, string>()
+const datosNorm = new WeakMap<Entrada, string>()
+const nombreDe = (b: Entrada) => {
+  let valor = nombresNorm.get(b)
+  if (valor === undefined) nombresNorm.set(b, (valor = normalizar(b.nombre)))
+  return valor
+}
+const datosDe = (b: Entrada) => {
+  let valor = datosNorm.get(b)
+  if (valor === undefined) datosNorm.set(b, (valor = normalizar(b.resumen + '\n' + b.datos)))
+  return valor
+}
+
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
   const { empresa, datos, desde, hasta, riesgo, limite, salto } = leer(argumentos)
-  const casos = (await filtrar({ riesgo })).filter(
-    (b) =>
-      (!desde || b.fecha >= desde) &&
-      (!hasta || b.fecha <= hasta) &&
-      normalizar(b.nombre).includes(empresa) &&
-      (normalizar(b.resumen).includes(datos) || normalizar(b.datos).includes(datos)),
-  )
+  const { brechas } = await leerIndice()
   const fin = salto + limite
+  const pagina: Entrada[] = []
+  let coincidencias = 0
+  let hayMas = false
+
+  // brechas está ordenado por fecha DESC: corta en cuanto baja de «desde» o ya sabe si hay página siguiente.
+  for (const b of brechas) {
+    if (desde && b.fecha < desde) break
+    if (hasta && b.fecha > hasta) continue
+    if (riesgo && b.riesgo !== riesgo) continue
+    if (empresa && !nombreDe(b).includes(empresa)) continue
+    if (datos && !datosDe(b).includes(datos)) continue
+    if (coincidencias >= salto && coincidencias < fin) pagina.push(b)
+    else if (coincidencias === fin) {
+      hayMas = true
+      break
+    }
+    coincidencias++
+  }
+
+  const detalles = pagina.length ? (await leerDetalles()).porSlug : undefined
+  const origin = site.origin
   return {
-    notices: casos.slice(salto, fin).map((b) => ({
-      url: new URL(`/brecha/${slug(b)}/`, site).href,
-      company: b.nombre,
-      notifiedOn: b.fecha,
-      risk: nivel(b.riesgo),
-      dataSummary: b.resumen,
-      title: b.titulo,
-      scopePending: b.revisar !== null,
-      whatHappened: b.hechos,
-      affectedData: b.datos,
-      response: b.respuesta,
-      advice: b.consejo,
-      sources: b.fuentes.map(([title, url]) => ({ title, url })),
-    })),
-    nextOffset: fin < casos.length ? fin : null,
+    notices: pagina.map((b) => {
+      const detalle = detalles!.get(b.slug)!
+      return {
+        url: `${origin}/brecha/${b.slug}/`,
+        company: b.nombre,
+        notifiedOn: b.fecha,
+        risk: nivelInverso[b.riesgo],
+        dataSummary: b.resumen,
+        title: b.titulo,
+        scopePending: b.revisar !== null,
+        whatHappened: detalle.hechos,
+        affectedData: b.datos,
+        response: detalle.respuesta,
+        advice: detalle.consejo,
+        sources: detalle.fuentes.map(([title, url]) => ({ title, url })),
+      }
+    }),
+    nextOffset: hayMas ? fin : null,
   }
 }

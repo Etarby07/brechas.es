@@ -1,4 +1,4 @@
-import { leer, ruta, type Vista } from './data/filtros'
+import { clave, leer, ruta, type Vista } from './data/filtros'
 
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!
@@ -6,6 +6,8 @@ const buscar = campo<HTMLInputElement>('buscar')
 const filtrar = campo('filtrar')
 const panel = campo('filtros')
 const filtros = [...panel.querySelectorAll<HTMLSelectElement>('select')]
+const year = campo<HTMLSelectElement>('year')
+const risk = campo<HTMLSelectElement>('risk')
 const reiteradas = campo<HTMLInputElement>('repite')
 // En la portada, buscar o filtrar lleva a la lista completa.
 const vivo = buscador.hasAttribute('data-vivo')
@@ -19,14 +21,16 @@ let peticion: AbortController | undefined
 let espera: ReturnType<typeof setTimeout>
 let actual = location.pathname + location.search
 
-async function actualizar(escribiendo = false) {
+async function actualizar(escribiendo = false, historial = false) {
   clearTimeout(espera)
-  const url = destino()
+  const url = historial ? location.pathname + location.search : destino()
   if (!vivo) return location.assign(url)
+  if (!historial && url === actual) return
   peticion?.abort()
   const { signal } = (peticion = new AbortController())
   try {
-    const respuesta = await fetch(url, { signal })
+    // X-Parcial devuelve solo título, pestañas y resultados sin Layout, CSS inline ni JSON-LD.
+    const respuesta = await fetch(url, { signal, headers: { 'X-Parcial': '1' } })
     if (!respuesta.ok) throw new Error()
     const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html')
     if (signal.aborted) return
@@ -42,15 +46,16 @@ async function actualizar(escribiendo = false) {
     else cambiar()
     document.getElementById('total')!.textContent = pagina.getElementById('total')!.textContent
     document.title = pagina.title
-    // Mantén las etiquetas de la URL visible al filtrar sin recargar la página.
-    const seo =
-      'meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[name^="twitter:"],link[rel="canonical"],script[type="application/ld+json"]'
-    document.head.querySelectorAll(seo).forEach((el) => el.remove())
-    document.head.append(...pagina.head.querySelectorAll(seo))
+    // Al filtrar (no al teclear) actualiza las etiquetas esenciales de la URL visible.
+    if (!escribiendo) {
+      const seo = 'meta[name="description"],meta[name="robots"],link[rel="canonical"]'
+      document.head.querySelectorAll(seo).forEach((el) => el.remove())
+      document.head.append(...pagina.head.querySelectorAll(seo))
+    }
     filtrar.classList.toggle('active', filtros.some((f) => f.value) || reiteradas.checked)
     if (actual !== url) {
       actual = url
-      history[escribiendo ? 'replaceState' : 'pushState'](null, '', actual)
+      if (!historial) history[escribiendo ? 'replaceState' : 'pushState'](null, '', actual)
     }
   } catch {
     if (!signal.aborted) location.assign(url)
@@ -84,7 +89,15 @@ filtrar.addEventListener('click', () => {
   filtrar.setAttribute('aria-expanded', String(!panel.hidden))
 })
 window.addEventListener('popstate', () => {
-  if (actual !== location.pathname + location.search) location.reload()
+  if (actual === location.pathname + location.search) return
+  const partes = location.pathname.split('/').filter(Boolean)
+  const estado = leer(partes.slice(1).join('/'), new URLSearchParams(location.search))
+  if (!estado) return location.reload()
+  buscar.value = estado.q ?? ''
+  year.value = estado.anio ?? ''
+  risk.value = estado.riesgo ? clave(estado.riesgo) : ''
+  reiteradas.checked = !!estado.reiteradas
+  actualizar(false, true)
 })
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing)
