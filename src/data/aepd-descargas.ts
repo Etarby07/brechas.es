@@ -45,13 +45,9 @@ const exportar = ({ mensual, anual }: Serie) => {
   const limpiar = ({ periodo, valor, informe }: Dato) => ({ periodo, valor, informe: informe.mes })
   return { mensual: mensual.map(limpiar), anual: anual.map(limpiar) }
 }
-export const json = JSON.stringify(
-  {
-    fuente: 'Agencia Española de Protección de Datos (AEPD)',
-    ultimoInforme: ultimo.mes,
-    evolucion: { notificaciones: exportar(notificaciones), personas: exportar(personas) },
-    informes: informes.map(({ evolucion: _, ...informe }) => informe),
-  },
-  null,
-  2,
-)
+export const json = JSON.stringify({
+  fuente: 'Agencia Española de Protección de Datos (AEPD)',
+  ultimoInforme: ultimo.mes,
+  evolucion: { notificaciones: exportar(notificaciones), personas: exportar(personas) },
+  informes: informes.map(({ evolucion: _, ...informe }) => informe),
+})

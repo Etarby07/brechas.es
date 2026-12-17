@@ -26,13 +26,6 @@
   descent-override: 22.6%;
   line-gap-override: 0%;
 }
-@font-face {
-  font-family: RegistroSerif;
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/RegistroItalic.woff2') format('woff2');
-}
 :root {
   --ink: #19191b;
   --muted: #656569;

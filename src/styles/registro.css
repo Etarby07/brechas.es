@@ -112,7 +112,6 @@
   background: none;
 }
 .search input::placeholder {
-  font-style: italic;
   color: #656569;
 }
 .search input::-webkit-search-cancel-button {

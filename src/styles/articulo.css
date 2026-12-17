@@ -107,3 +107,130 @@ form {
     font-size: 26px;
   }
 }
+/* Etiquetas en píldora y leyenda de fichas, historiales y criterios. */
+.etiquetas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.etiqueta,
+.meta a.etiqueta {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font: 600 11px/1.4 var(--sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.etiqueta.ibex,
+.meta a.etiqueta.ibex {
+  background: var(--ink);
+  color: white;
+}
+.etiqueta.pendiente,
+.meta a.etiqueta.pendiente {
+  border-style: dashed;
+}
+.etiqueta.publica,
+.meta a.etiqueta.publica {
+  background: #ecebe8;
+  border-color: #ecebe8;
+}
+.etiqueta.participada,
+.meta a.etiqueta.participada {
+  border-color: #c9c6c0;
+}
+.meta a.etiqueta {
+  font-size: 12px;
+  padding: 3px 8px;
+}
+.meta a.etiqueta:hover,
+.meta a.etiqueta.publica:hover,
+.meta a.etiqueta.participada:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.meta a.etiqueta.ibex:hover {
+  background: var(--red);
+  color: white;
+}
+.leyenda {
+  list-style: none;
+  padding: 0;
+}
+.leyenda li {
+  position: relative;
+  padding-left: 32px;
+}
+.leyenda svg {
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+}
+/* Carta del manifiesto ciudadano. */
+.letter {
+  font-size: 21px;
+}
+.letterhead {
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 40px;
+  margin-bottom: 44px;
+}
+.letterhead h1 {
+  margin: 16px 0 0;
+  font-size: clamp(40px, 6vw, 65px);
+}
+.letter h2 {
+  font-size: 38px;
+}
+.letter ol {
+  margin: 28px 0 45px;
+  padding-left: 1.35em;
+}
+.letter li {
+  margin-bottom: 25px;
+}
+.letter h3,
+.letter li::marker {
+  font-size: 24px;
+  font-weight: 580;
+  margin-bottom: 6px;
+  letter-spacing: -0.03em;
+}
+.letter li::marker {
+  color: var(--red);
+}
+.closing {
+  font-size: 1.3em;
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.firma {
+  margin-top: 42px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font: 400 15px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+}
+.firma + .history {
+  margin-top: 28px;
+}
+@media (max-width: 760px) {
+  .letter {
+    font-size: 19px;
+  }
+  .letterhead {
+    padding-bottom: 28px;
+    margin-bottom: 30px;
+  }
+}
