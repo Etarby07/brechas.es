@@ -247,7 +247,7 @@ export async function tarjetas({ dir }) {
   await enParalelo(empresas, concurrencia, async ({ id }) => {
     const destino = (path) => new URL(path.slice(1), dir)
     const archivoAvif = destino(miniatura(id))
-    const clave = sha1(['avif-64-q50-s4:', await firmaLogo(id)])
+    const clave = sha1(['avif-64-q45-s4:', await firmaLogo(id)])
     const enCache = join(carpetaCache, 'logo-' + clave + '.avif')
     try {
       await copyFile(enCache, archivoAvif)
@@ -261,7 +261,7 @@ export async function tarjetas({ dir }) {
       const pincel = icono.getContext('2d')
       pincel.imageSmoothingQuality = 'high'
       pincel.drawImage(marca, (lado - w) / 2, (lado - h) / 2, w, h)
-      const avif = await icono.encode('avif', { quality: 50, speed: 4, threads: 1 })
+      const avif = await icono.encode('avif', { quality: 45, speed: 4, threads: 1 })
       await Promise.all([writeFile(archivoAvif, avif), writeFile(enCache, avif)])
     }
     await rm(destino(original(id)))
