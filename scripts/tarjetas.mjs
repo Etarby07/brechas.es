@@ -1,10 +1,18 @@
+import { createHash } from 'node:crypto'
 import { availableParallelism } from 'node:os'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
 import { leerRegistro } from './registro.mjs'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
 import { ruta } from '../src/data/filtros.ts'
+
+const sha1 = (partes) => {
+  const h = createHash('sha1')
+  for (const p of partes) h.update(p)
+  return h.digest('hex').slice(0, 20)
+}
 
 async function enParalelo(elementos, limite, tarea) {
   let indice = 0
@@ -16,22 +24,47 @@ async function enParalelo(elementos, limite, tarea) {
 
 export async function tarjetas({ dir }) {
   const { brechas, empresas, historial } = leerRegistro()
+  const carpetaCache = '.astro/cache-tarjetas'
+  await mkdir(carpetaCache, { recursive: true })
+
+  const huellaBuf = await readFile('public/huella.svg')
+  const fuentesBuf = []
   for (const family of ['RegistroSerif', 'RegistroSans']) {
-    if (!GlobalFonts.register(await readFile('src/fonts/' + family + '.woff2'), family))
-      throw new Error('No se pudo cargar ' + family)
+    const buf = await readFile('src/fonts/' + family + '.woff2')
+    fuentesBuf.push(buf)
+    if (!GlobalFonts.register(buf, family)) throw new Error('No se pudo cargar ' + family)
   }
-  const huella = await loadImage('public/huella.svg')
+  const firmaBase = sha1(['og-v1-png8:', huellaBuf, ...fuentesBuf])
+  const huella = await loadImage(huellaBuf)
   const tinta = '#19191b'
   const gris = '#575759'
   const rojo = '#c32a21'
   const concurrencia = Math.max(2, availableParallelism())
 
-  // Cada PNG se decodifica una sola vez y se reutiliza en iconos, fichas y tarjetas de empresa.
+  // Cada PNG se lee una sola vez (hash para caché incremental + imagen decodificada solo si hace falta).
+  const bytesLogo = new Map()
+  const hashLogo = new Map()
   const imagenes = new Map()
+  const leerLogo = (id) => {
+    let promesa = bytesLogo.get(id)
+    if (!promesa) {
+      promesa = readFile('public' + original(id))
+      bytesLogo.set(id, promesa)
+    }
+    return promesa
+  }
+  const firmaLogo = async (id) => {
+    let firma = hashLogo.get(id)
+    if (!firma) {
+      firma = sha1([await leerLogo(id)])
+      hashLogo.set(id, firma)
+    }
+    return firma
+  }
   const marcaDe = (id) => {
     let promesa = imagenes.get(id)
     if (!promesa) {
-      promesa = loadImage('public' + original(id))
+      promesa = leerLogo(id).then((buf) => loadImage(buf))
       imagenes.set(id, promesa)
     }
     return promesa
@@ -86,6 +119,30 @@ export async function tarjetas({ dir }) {
     }
 
     return async function guardar({ path, categoria, titulo, pie, detalle, empresa }) {
+      const file = new URL('og' + path.slice(0, -1) + '.png', dir)
+      await crearDirectorio(file)
+      const nombreEmpresa = empresa ? historial.get(empresa)[0].nombre : ''
+      const clave = sha1([
+        firmaBase,
+        categoria,
+        '\0',
+        titulo,
+        '\0',
+        pie,
+        '\0',
+        detalle,
+        '\0',
+        nombreEmpresa,
+        '\0',
+        empresa ? await firmaLogo(empresa) : '',
+      ])
+      const enCache = join(carpetaCache, 'og-' + clave + '.png')
+      try {
+        await copyFile(enCache, file)
+        return
+      } catch {
+        // No estaba en caché: se renderiza y se guarda para los siguientes builds.
+      }
       ctx.fillStyle = '#fcfbf8'
       ctx.fillRect(0, 0, 1200, 630)
       ctx.drawImage(huella, 68, 54, 51, 54)
@@ -101,24 +158,21 @@ export async function tarjetas({ dir }) {
         const w = marca.width * scale
         const h = marca.height * scale
         ctx.drawImage(marca, 70, 211 + (96 - h) / 2, w, h)
-        const nombre = historial.get(empresa)[0].nombre
         let size = 58
         while (size > 34) {
           ctx.font = size + 'px RegistroSerif'
-          if (ctx.measureText(nombre).width <= 936) break
+          if (ctx.measureText(nombreEmpresa).width <= 936) break
           size -= 2
         }
-        texto(nombre, 194, 259 + size * 0.35, size + 'px RegistroSerif', tinta, 936)
+        texto(nombreEmpresa, 194, 259 + size * 0.35, size + 'px RegistroSerif', tinta, 936)
         titular(titulo, 411, 1060, 57)
       } else titular(titulo, 348, 1060, 86)
       texto(pie, 70, 572, '29px RegistroSans', gris, 650)
       ctx.textAlign = 'right'
       texto(detalle, 1130, 572, '29px RegistroSans', tinta, 385)
       ctx.textAlign = 'left'
-      const file = new URL('og' + path.slice(0, -1) + '.png', dir)
-      await crearDirectorio(file)
       const png8 = encodePng8(ctx.getImageData(0, 0, 1200, 630).data, 1200, 630)
-      await writeFile(file, png8)
+      await Promise.all([writeFile(file, png8), writeFile(enCache, png8)])
     }
   }
 
@@ -180,7 +234,7 @@ export async function tarjetas({ dir }) {
     ),
   ]
 
-  // Genera las tarjetas OG con un pool acotado de lienzos en paralelo.
+  // Genera las tarjetas OG con un pool acotado de lienzos en paralelo (o copia desde caché incremental).
   let indiceTarjeta = 0
   await Promise.all(
     Array.from({ length: Math.min(concurrencia, tareas.length) }, async () => {
@@ -191,20 +245,25 @@ export async function tarjetas({ dir }) {
 
   // Los logos se muestran a 24–40 px. 64 px cubre >2x retina en listas/fichas y ahorra ~26 % en AVIF.
   await enParalelo(empresas, concurrencia, async ({ id }) => {
-    const marca = await marcaDe(id)
-    const mayor = Math.max(marca.width, marca.height)
-    const lado = Math.min(64, mayor)
-    const w = (marca.width * lado) / mayor
-    const h = (marca.height * lado) / mayor
-    const icono = createCanvas(lado, lado)
-    const pincel = icono.getContext('2d')
-    pincel.imageSmoothingQuality = 'high'
-    pincel.drawImage(marca, (lado - w) / 2, (lado - h) / 2, w, h)
     const destino = (path) => new URL(path.slice(1), dir)
-    await writeFile(
-      destino(miniatura(id)),
-      await icono.encode('avif', { quality: 50, speed: 0, threads: 1 }),
-    )
+    const archivoAvif = destino(miniatura(id))
+    const clave = sha1(['avif-64-q50:', await firmaLogo(id)])
+    const enCache = join(carpetaCache, 'logo-' + clave + '.avif')
+    try {
+      await copyFile(enCache, archivoAvif)
+    } catch {
+      const marca = await marcaDe(id)
+      const mayor = Math.max(marca.width, marca.height)
+      const lado = Math.min(64, mayor)
+      const w = (marca.width * lado) / mayor
+      const h = (marca.height * lado) / mayor
+      const icono = createCanvas(lado, lado)
+      const pincel = icono.getContext('2d')
+      pincel.imageSmoothingQuality = 'high'
+      pincel.drawImage(marca, (lado - w) / 2, (lado - h) / 2, w, h)
+      const avif = await icono.encode('avif', { quality: 50, speed: 0, threads: 1 })
+      await Promise.all([writeFile(archivoAvif, avif), writeFile(enCache, avif)])
+    }
     await rm(destino(original(id)))
   })
 }
