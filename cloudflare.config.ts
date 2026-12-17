@@ -9,12 +9,13 @@ export default defineConfig({
     workersDev: config.workersDevTemporal === true,
     previewUrls: false,
     observability: { enabled: false },
-    assets: { runWorkerFirst: ['/api/*'] },
+    assets: { runWorkerFirst: ['/api/*', '/mcp', '/mcp/'] },
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({ id: config.baseDatos }),
       AVISOS: bindings.kv({ id: config.namespace }),
       LIMITE: bindings.rateLimit({ namespace: '914327', simple: { limit: 5, period: 60 } }),
+      LIMITE_MCP: bindings.rateLimit({ namespace: '914328', simple: { limit: 30, period: 60 } }),
     },
   },
 })
