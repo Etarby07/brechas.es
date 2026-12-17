@@ -1,22 +1,20 @@
 ---
-import {
-  formulario,
-  millones,
-  nombreMes,
-  notificaciones,
-  numero,
-  personas,
-  porcentaje,
-  totalAnual,
-  ultimo,
-} from '../data/aepd'
+import { portadaAepd } from 'virtual:aepd-portada'
+import { millones, numero, porcentaje } from '../data/aepd-formato'
 
-const mes = nombreMes(ultimo.mes)
-const year = ultimo.mes.slice(0, 4)
-const previo = String(Number(year) - 1)
-const recibidas = ultimo.entrada.Recibidas
-const anterior = notificaciones.mensual.at(-2)!
-const variacion = recibidas / anterior.valor - 1
+const {
+  mes,
+  year,
+  previo,
+  recibidas,
+  anteriorMesSolo,
+  variacion,
+  totalPrevio,
+  totalActual,
+  formulario,
+  malintencionado,
+  personasUltimo,
+} = portadaAepd
 ---
 
 <dl class="claves">
@@ -27,7 +25,7 @@ const variacion = recibidas / anterior.valor - 1
         <b>
           {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? 'menos' : 'más'}
         </b>{' '}
-        que en {nombreMes(anterior.periodo, 'mes')}
+        que en {anteriorMesSolo}
       </small>
     </dt>
     <dd>{numero(recibidas)}</dd>
@@ -36,25 +34,25 @@ const variacion = recibidas / anterior.valor - 1
     <dt>
       notificaciones en lo que va de {year}
       <small>
-        <b>{numero(totalAnual(notificaciones, previo))}</b> en todo {previo}
+        <b>{numero(totalPrevio)}</b> en todo {previo}
       </small>
     </dt>
-    <dd>{numero(totalAnual(notificaciones, year))}</dd>
+    <dd>{numero(totalActual)}</dd>
   </div>
   <div>
     <dt>
       tienen un origen malintencionado
       <small>
-        <b>{numero(ultimo.intencion.Malintencionado)}</b> de {numero(formulario)} notificaciones
+        <b>{numero(malintencionado)}</b> de {numero(formulario)} notificaciones
       </small>
     </dt>
-    <dd>{porcentaje(ultimo.intencion.Malintencionado, formulario)}</dd>
+    <dd>{porcentaje(malintencionado, formulario)}</dd>
   </div>
   <div>
     <dt>
       millones de personas informadas de una brecha
       <small>cifra aproximada de {mes}</small>
     </dt>
-    <dd>{millones(personas.mensual.at(-1)!.valor)}</dd>
+    <dd>{millones(personasUltimo)}</dd>
   </div>
 </dl>

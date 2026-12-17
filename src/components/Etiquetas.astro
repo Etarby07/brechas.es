@@ -19,11 +19,13 @@ const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
 const etiquetas = [
   porConfirmar && {
     clase: 'pendiente' as const,
+    fija: 'pendiente',
     texto: 'Alcance por confirmar',
     detalle: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
   },
   ibex35 && {
     clase: 'ibex' as const,
+    fija: ibex35 === nombre ? 'ibex-propia' : undefined,
     texto: (ibex35 === nombre ? '' : ibex35 + ' · ') + 'IBEX 35',
     detalle:
       ibex35 === nombre
@@ -32,6 +34,7 @@ const etiquetas = [
   },
   publica && {
     clase: 'publica' as const,
+    fija: publica === 'empresa' ? 'publica-empresa' : 'publica-organismo',
     texto: publica === 'empresa' ? 'Empresa pública' : 'Organismo público',
     detalle:
       publica === 'empresa'
@@ -40,11 +43,13 @@ const etiquetas = [
   },
   gran_empresa && {
     clase: 'factura' as const,
+    fija: 'factura',
     texto: 'Factura +1.000 M€',
     detalle: 'Factura más de 1.000 millones de euros al año',
   },
   participacion_publica && {
     clase: 'participada' as const,
+    fija: undefined,
     texto: 'Participación pública: ' + participacion_publica,
     detalle: 'Participación pública: ' + participacion_publica,
   },
@@ -54,11 +59,15 @@ const Etiqueta = enlaces ? 'a' : 'span'
 
 {etiquetas.length > 0 && (
   <span class="etiquetas">
-    {etiquetas.map(({ clase, texto, detalle }) =>
+    {etiquetas.map(({ clase, fija, texto, detalle }) =>
       iconos ? (
-        <span class="icono">
+        <span
+          class:list={['icono', fija]}
+          role="img"
+          aria-label={fija ? texto : detalle}
+          data-d={fija ? undefined : detalle}
+        >
           <Icon name={clase} size={17} {sprite} />
-          <span>{detalle}</span>
         </span>
       ) : (
         <Etiqueta

@@ -5,24 +5,10 @@ import Claves from './Claves.astro'
 import Columnas from './Columnas.astro'
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
-import {
-  ciber,
-  decimal,
-  descargas,
-  formulario,
-  nombreMes,
-  notificaciones,
-  numero,
-  ordenar,
-  totalAnual,
-  ultimo,
-} from '../data/aepd'
+import { portadaAepd } from 'virtual:aepd-portada'
+import { decimal, descargas, numero } from '../data/aepd-formato'
 
-const mes = nombreMes(ultimo.mes)
-const year = ultimo.mes.slice(0, 4)
-const previo = String(Number(year) - 1)
-const veces = totalAnual(notificaciones, year) / totalAnual(notificaciones, previo)
-const medios = ordenar(ultimo.medios).slice(0, 5)
+const { mes, mesSolo, year, previo, veces, url, formulario, medios, severidad, notificaciones } = portadaAepd
 ---
 
 <section class="cifras contexto" aria-labelledby="contexto">
@@ -30,8 +16,7 @@ const medios = ordenar(ultimo.medios).slice(0, 5)
   <p class="entradilla">
     {veces > 1 ? (
       <>
-        De enero a {nombreMes(ultimo.mes, 'mes')} de {year}, la Agencia Española de
-        Protección de Datos (AEPD) recibió{' '}
+        De enero a {mesSolo} de {year}, la Agencia Española de Protección de Datos (AEPD) recibió{' '}
         <strong>
           {decimal(veces)} veces las notificaciones de todo {previo}
         </strong>
@@ -47,7 +32,7 @@ const medios = ordenar(ultimo.medios).slice(0, 5)
   <figure class="grafica">
     <h3>Notificaciones de brechas al mes</h3>
     <p class="aclaracion">
-      Bajo cada año, su total. {year} llega hasta {nombreMes(ultimo.mes, 'mes')}.
+      Bajo cada año, su total. {year} llega hasta {mesSolo}.
     </p>
     <Columnas
       serie={notificaciones}
@@ -64,16 +49,13 @@ const medios = ordenar(ultimo.medios).slice(0, 5)
     <figure class="grafica">
       <h3>Cómo se producen</h3>
       <p class="aclaracion">Las cinco vías más citadas en {mes}.</p>
-      <Barras
-        datos={medios.map(([nombre, valor]) => [nombre.replace(ciber, ''), valor])}
-        total={formulario}
-      />
+      <Barras datos={medios} total={formulario} />
     </figure>
     <figure class="grafica">
       <h3>Gravedad para las personas</h3>
       <p class="aclaracion">Según la organización que notifica.</p>
       <Barras
-        datos={Object.entries(ultimo.severidad)}
+        datos={severidad}
         total={formulario}
         clase={(_, i) => (i < 3 ? 'nivel' + i : i === 3 ? 'neutro' : 'desconocido')}
       />
@@ -83,7 +65,7 @@ const medios = ordenar(ultimo.medios).slice(0, 5)
     Ver todas las estadísticas <Icon name="arrow" size={17} />
   </a>
   <p class="fuente">
-    <Externo href={ultimo.url}>Fuente: informe de la AEPD de {mes} (PDF)</Externo>
+    <Externo href={url}>Fuente: informe de la AEPD de {mes} (PDF)</Externo>
     <a href={descargas.csv} download>
       Descargar CSV
     </a>

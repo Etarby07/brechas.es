@@ -1,15 +1,10 @@
 ---
-import Nivel from './Nivel.astro'
 import { riesgos, type Riesgo } from '../data/registro'
 
 interface Props {
   nivel: Riesgo
-  sprite?: boolean
 }
-const { nivel, sprite } = Astro.props
+const { nivel } = Astro.props
 ---
 
-<span class={'risk level' + riesgos.indexOf(nivel)}>
-  <Nivel {nivel} {sprite} />
-  {nivel}
-</span>
+<span class={'risk level' + riesgos.indexOf(nivel)}>{nivel}</span>

@@ -1,6 +1,5 @@
 ---
 import Etiquetas from './Etiquetas.astro'
-import Icon from './Icon.astro'
 import Leyenda from './Leyenda.astro'
 import Logo from './Logo.astro'
 import Riesgo from './Riesgo.astro'
@@ -32,8 +31,7 @@ interface Props {
         </span>
       </strong>
       <span class="data">{b.resumen}</span>
-      <Riesgo nivel={b.riesgo} sprite />
-      <Icon name="arrow" size={19} sprite />
+      <Riesgo nivel={b.riesgo} />
     </a>
   ))}
 </div>

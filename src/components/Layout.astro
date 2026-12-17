@@ -249,21 +249,6 @@ const pie: [string, [string, string][]][] = [
             <path d={icons[name]} />
           </symbol>
         ))}
-        {[1, 2, 3, 4].map((llenas) => (
-          <symbol id={'n-' + llenas} viewBox="0 0 14 14">
-            {[0, 1, 2, 3].map((barra) => (
-              <rect
-                fill="currentColor"
-                fill-opacity={barra < llenas ? undefined : '0.25'}
-                x={0.5 + barra * 3.4}
-                y={9 - barra * 2.5}
-                width="2.6"
-                height={4.5 + barra * 2.5}
-                rx="0.9"
-              />
-            ))}
-          </symbol>
-        ))}
       </svg>
     )}
     <a class="skip" href="#contenido">

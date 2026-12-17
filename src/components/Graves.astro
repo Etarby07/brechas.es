@@ -28,7 +28,7 @@ const { brechas } = Astro.props
             <span>{b.resumen}</span>
           </span>
           <span class="pie">
-            <Riesgo nivel={b.riesgo} sprite />
+            <Riesgo nivel={b.riesgo} />
             <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
           </span>
         </a>

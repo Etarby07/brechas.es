@@ -390,8 +390,8 @@ input[type='checkbox'] {
   .row:hover:active {
     background: #f4f4f3;
   }
-  .row:hover > svg {
-    color: var(--red);
+  .row:hover::after {
+    background: var(--red);
   }
 }
 .row time {
@@ -405,7 +405,6 @@ input[type='checkbox'] {
   gap: 13px;
   line-height: 1.3;
   letter-spacing: -0.025em;
-  text-wrap: balance;
 }
 .row img {
   flex-shrink: 0;
@@ -416,9 +415,23 @@ input[type='checkbox'] {
   color: #49494c;
   line-height: 1.4;
 }
-.row > svg {
-  color: #87878a;
+.row::after {
+  content: '';
+  width: 19px;
+  height: 19px;
   justify-self: end;
+  background: #87878a;
+  clip-path: polygon(
+    19% 46.5%,
+    67.5% 46.5%,
+    49% 28%,
+    54% 23%,
+    81% 50%,
+    54% 77%,
+    49% 72%,
+    67.5% 53.5%,
+    19% 53.5%
+  );
 }
 @media (max-width: 940px) {
   .grid {
@@ -477,7 +490,7 @@ input[type='checkbox'] {
     grid-area: 2/1/3/3;
     padding: 0 0 0 36px;
   }
-  #brechas .row > svg {
+  #brechas .row::after {
     grid-area: 1/3/4;
   }
   #brechas .row {

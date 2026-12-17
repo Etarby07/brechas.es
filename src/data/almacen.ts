@@ -27,17 +27,17 @@ export interface Indice {
   version: string
   /** De la más reciente a la más antigua (mismo día por empresa). */
   brechas: Entrada[]
-  /** De la más antigua a la más reciente (mismo día por empresa). */
-  brechasAntiguas: Entrada[]
   entidades: Map<string, Entidad>
   porSlug: Map<string, Entrada>
   porEmpresa: Map<string, Entrada[]>
-  porSector: Map<string, Entrada[]>
-  porAnio: Map<string, Entrada[]>
-  reiteradas: Set<string>
-  empresasOrdenadas: Empresa[]
-  anios: string[]
   totales: { brechas: number; empresas: number; revision: string }
+  // Vistas derivadas perezosas: solo se construyen si el isolate sirve una ruta que las necesita.
+  brechasAntiguas: () => Entrada[]
+  porSector: () => Map<string, Entrada[]>
+  porAnio: () => Map<string, Entrada[]>
+  reiteradas: () => Set<string>
+  empresasOrdenadas: () => Empresa[]
+  anios: () => string[]
   porRevision: () => Entrada[]
 }
 
@@ -85,11 +85,21 @@ interface Comprobacion {
   hora: number
 }
 
-const minuto = 60_000
+const intervaloSuave = 5 * 60_000
+const intervaloDuro = 15 * 60_000
 const formato = '1'
 const alfabetico = new Intl.Collator('es').compare
 const ultimaMigracion =
   "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
+const sqlBrechas =
+  'SELECT empresa, fecha, riesgo, resumen, titulo, hechos, datos, respuesta, consejo, revision, revisar FROM brechas'
+const sqlEmpresas =
+  'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas'
+const sqlFuentes = 'SELECT empresa, fecha, orden, titulo, url FROM fuentes'
+
+// La versión puede leerse de la réplica más cercana. Solo tiene efecto si se activan las réplicas de lectura en D1.
+const dbLectura = () =>
+  typeof env.DB.withSession === 'function' ? env.DB.withSession('first-unconstrained') : env.DB
 
 // Cada centro de datos de Cloudflare comparte estas copias entre sus procesos.
 // La clave usa la versión del formato y no BRECHAS_BUILD para conservar la caché entre despliegues de la web.
@@ -106,6 +116,7 @@ function guardar(nombre: string, datos: object) {
 
 let comprobacion: Comprobacion | undefined
 let comprobando: Promise<void> | undefined
+let refrescando: Promise<void> | undefined
 let indiceMemoria: Indice | undefined
 let detallesMemoria: Detalles | undefined
 let cargandoIndice: Promise<Indice> | undefined
@@ -121,7 +132,7 @@ function comprobar() {
   if (!comprobando) {
     comprobando = (async () => {
       const hora = Date.now()
-      const fila = await env.DB.prepare(ultimaMigracion).first<{ version: string }>()
+      const fila = await dbLectura().prepare(ultimaMigracion).first<{ version: string }>()
       anotar(fila!.version, hora)
     })().finally(() => {
       comprobando = undefined
@@ -130,29 +141,31 @@ function comprobar() {
   return comprobando
 }
 
-/** Versión de los datos. Un cambio tarda un minuto en verse y, si no hay visitas, cinco como máximo. */
+/** Versión de los datos. Un cambio tarda cinco minutos en verse y, si no hay visitas, quince como máximo. */
 export async function version() {
   const edad = () => Date.now() - (comprobacion?.hora ?? 0)
   // En desarrollo, los cambios se ven al momento.
   if (import.meta.env.DEV) await comprobar()
-  else if (edad() > minuto) {
-    if (comprobando) {
-      if (edad() > 5 * minuto)
-        await comprobando.catch((error) => {
-          if (!comprobacion) throw error
-          comprobacion = { ...comprobacion, hora: Date.now() }
-        })
-      return comprobacion!.version
-    }
-    const guardada = await recuperar<Comprobacion>('version')
-    if (guardada && guardada.hora > (comprobacion?.hora ?? 0)) comprobacion = guardada
-    if (edad() > 5 * minuto)
-      // Si la base de datos no responde, sirve la última copia conocida y lo reintenta en un minuto.
-      await comprobar().catch((error) => {
-        if (!comprobacion) throw error
-        comprobacion = { ...comprobacion, hora: Date.now() }
+  else if (edad() > intervaloSuave) {
+    if (!refrescando) {
+      refrescando = (async () => {
+        const guardada = await recuperar<Comprobacion>('version')
+        if (guardada && guardada.hora > (comprobacion?.hora ?? 0)) comprobacion = guardada
+        if (edad() > intervaloDuro) {
+          // Si la base de datos no responde, sirve la última copia conocida y lo reintenta en cinco minutos.
+          await comprobar().catch((error) => {
+            if (!comprobacion) throw error
+            comprobacion = { ...comprobacion, hora: Date.now() }
+          })
+        } else if (edad() > intervaloSuave) {
+          waitUntil(comprobar().catch(() => {}))
+        }
+      })().finally(() => {
+        refrescando = undefined
       })
-    else if (edad() > minuto) waitUntil(comprobar().catch(() => {}))
+    }
+    if (!comprobacion || edad() > intervaloDuro) await refrescando
+    else waitUntil(refrescando.catch(() => {}))
   }
   return comprobacion!.version
 }
@@ -170,12 +183,14 @@ function cargarDesdeDB() {
   if (!cargandoDB) {
     cargandoDB = (async () => {
       const hora = Date.now()
+      const { DB: db } = env
+      // Siempre de la base principal: una réplica atrasada guardaría datos viejos con la versión nueva.
       // Sin ORDER BY en SQL: evita recorrer índices secundarios + lecturas aleatorias en D1 (~45 % menos rows_read).
-      const [migracion, brechasRes, entidadesRes, fuentesRes] = await env.DB.batch([
-        env.DB.prepare(ultimaMigracion),
-        env.DB.prepare('SELECT * FROM brechas'),
-        env.DB.prepare('SELECT * FROM empresas'),
-        env.DB.prepare('SELECT empresa, fecha, orden, titulo, url FROM fuentes'),
+      const [migracion, brechasRes, entidadesRes, fuentesRes] = await db.batch([
+        db.prepare(ultimaMigracion),
+        db.prepare(sqlBrechas),
+        db.prepare(sqlEmpresas),
+        db.prepare(sqlFuentes),
       ])
       const v = (migracion.results[0] as { version: string }).version
       const brechasRaw = brechasRes.results as FilaBrechaDB[]
@@ -242,8 +257,6 @@ function construirIndice(copia: CopiaIndice): Indice {
   const brechas: Entrada[] = new Array(copia.b.length)
   const porSlug = new Map<string, Entrada>()
   const porEmpresa = new Map<string, Entrada[]>()
-  const porSector = new Map<string, Entrada[]>()
-  const porAnio = new Map<string, Entrada[]>()
   let ultimaRevision = ''
 
   for (let i = 0; i < copia.b.length; i++) {
@@ -274,59 +287,85 @@ function construirIndice(copia: CopiaIndice): Indice {
     let listaEmpresa = porEmpresa.get(empresa)
     if (!listaEmpresa) porEmpresa.set(empresa, (listaEmpresa = []))
     listaEmpresa.push(entrada)
-
-    let listaSector = porSector.get(entidad.sector)
-    if (!listaSector) porSector.set(entidad.sector, (listaSector = []))
-    listaSector.push(entrada)
-
-    const anio = fecha.slice(0, 4)
-    let listaAnio = porAnio.get(anio)
-    if (!listaAnio) porAnio.set(anio, (listaAnio = []))
-    listaAnio.push(entrada)
   }
 
-  const reiteradas = new Set<string>()
-  const empresasOrdenadas: Empresa[] = []
-  for (const [id, casos] of porEmpresa) {
-    if (casos.length > 1) reiteradas.add(id)
-    const { nombre, ibex35, gran_empresa, publica, participacion_publica } = entidades.get(id)!
-    empresasOrdenadas.push({
-      id,
-      nombre,
-      ibex35,
-      gran_empresa,
-      publica,
-      participacion_publica,
-      brechas: casos.length,
-      ultima: casos[0].fecha,
-    })
+  let cacheAntiguas: Entrada[] | undefined
+  let cacheSector: Map<string, Entrada[]> | undefined
+  let cacheAnio: Map<string, Entrada[]> | undefined
+  let cacheReiteradas: Set<string> | undefined
+  let cacheEmpresas: Empresa[] | undefined
+  let cacheAnios: string[] | undefined
+  let cacheRevision: Entrada[] | undefined
+
+  const porAnio = () => {
+    if (!cacheAnio) {
+      cacheAnio = new Map()
+      for (const b of brechas) {
+        const anio = b.fecha.slice(0, 4)
+        let lista = cacheAnio.get(anio)
+        if (!lista) cacheAnio.set(anio, (lista = []))
+        lista.push(b)
+      }
+    }
+    return cacheAnio
   }
-  empresasOrdenadas.sort((a, b) => alfabetico(a.nombre, b.nombre))
-
-  const brechasAntiguas = brechas.toSorted((a, b) =>
-    a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0,
-  )
-
-  let ordenadasRevision: Entrada[] | undefined
-  const porRevision = () =>
-    (ordenadasRevision ??= brechas.toSorted((a, b) =>
-      a.revision < b.revision ? 1 : a.revision > b.revision ? -1 : 0,
-    ))
 
   return {
     version: copia.v,
     brechas,
-    brechasAntiguas,
     entidades,
     porSlug,
     porEmpresa,
-    porSector,
-    porAnio,
-    reiteradas,
-    empresasOrdenadas,
-    anios: [...porAnio.keys()],
     totales: { brechas: brechas.length, empresas: porEmpresa.size, revision: ultimaRevision },
-    porRevision,
+    brechasAntiguas: () =>
+      (cacheAntiguas ??= brechas.toSorted((a, b) =>
+        a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0,
+      )),
+    porSector: () => {
+      if (!cacheSector) {
+        cacheSector = new Map()
+        for (const b of brechas) {
+          const sector = entidades.get(b.empresa)!.sector
+          let lista = cacheSector.get(sector)
+          if (!lista) cacheSector.set(sector, (lista = []))
+          lista.push(b)
+        }
+      }
+      return cacheSector
+    },
+    porAnio,
+    reiteradas: () => {
+      if (!cacheReiteradas) {
+        cacheReiteradas = new Set()
+        for (const [id, casos] of porEmpresa) if (casos.length > 1) cacheReiteradas.add(id)
+      }
+      return cacheReiteradas
+    },
+    empresasOrdenadas: () => {
+      if (!cacheEmpresas) {
+        cacheEmpresas = []
+        for (const [id, casos] of porEmpresa) {
+          const { nombre, ibex35, gran_empresa, publica, participacion_publica } = entidades.get(id)!
+          cacheEmpresas.push({
+            id,
+            nombre,
+            ibex35,
+            gran_empresa,
+            publica,
+            participacion_publica,
+            brechas: casos.length,
+            ultima: casos[0].fecha,
+          })
+        }
+        cacheEmpresas.sort((a, b) => alfabetico(a.nombre, b.nombre))
+      }
+      return cacheEmpresas
+    },
+    anios: () => (cacheAnios ??= [...porAnio().keys()]),
+    porRevision: () =>
+      (cacheRevision ??= brechas.toSorted((a, b) =>
+        a.revision < b.revision ? 1 : a.revision > b.revision ? -1 : 0,
+      )),
   }
 }
 
@@ -344,6 +383,21 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
 }
 
 export async function leerIndice(): Promise<Indice> {
+  if (!import.meta.env.DEV && !comprobacion) {
+    // En un centro de datos sin «version» en caché, carga todo en una sola ida a D1.
+    if (!cargandoIndice) {
+      cargandoIndice = (async () => {
+        comprobacion ??= await recuperar<Comprobacion>('version')
+        // Si la versión guardada ha caducado, version() la comprueba leyendo una fila.
+        const copia = comprobacion && (await recuperar<CopiaIndice>('i:' + (await version())))
+        indiceMemoria = construirIndice(copia ?? (await cargarDesdeDB()).indice)
+        return indiceMemoria
+      })().finally(() => {
+        cargandoIndice = undefined
+      })
+    }
+    return cargandoIndice
+  }
   const actual = await version()
   if (indiceMemoria?.version === actual) return indiceMemoria
   if (!cargandoIndice) {

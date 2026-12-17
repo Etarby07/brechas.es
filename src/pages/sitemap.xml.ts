@@ -12,7 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
     return max
   }
   const porRiesgo = Map.groupBy(brechas, (b) => b.riesgo)
-  const fechasAnio = [...porAnio].map(([anio, filas]) => [anio, reciente(filas)] as const)
+  const fechasAnio = [...porAnio()].map(([anio, filas]) => [anio, reciente(filas)] as const)
   const fechasRiesgo = [...porRiesgo].map(([riesgo, filas]) => [riesgo, reciente(filas)] as const)
   const ultima = totales.revision
   const paths: [string, string?][] = [

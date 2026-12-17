@@ -25,10 +25,8 @@ const iconoUse = (name: string, size: number) =>
 
 const logoHtml = (id: string, i: number) => {
   const loading = i < 6 ? 'eager' : 'lazy'
-  if (import.meta.env.PROD) {
-    return `<picture><source srcset="${miniatura(id, 'avif')}" type="image/avif"><img src="${miniatura(id, 'webp')}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt=""></picture>`
-  }
-  return `<picture><img src="${original(id)}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt=""></picture>`
+  const src = import.meta.env.PROD ? miniatura(id) : original(id)
+  return `<img src="${src}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt="">`
 }
 
 function leyendaHtml(empresas: (Distintivos & { revisar?: string | null })[]) {
@@ -59,43 +57,45 @@ function leyendaHtml(empresas: (Distintivos & { revisar?: string | null })[]) {
 
 function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfirmar: boolean) {
   const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
-  const items: [string, string][] = []
+  const partes: string[] = []
   if (porConfirmar)
-    items.push([
-      'pendiente',
-      'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
-    ])
-  if (ibex35)
-    items.push([
-      'ibex',
-      ibex35 === nombre
-        ? 'Forma parte del IBEX 35'
-        : `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
-    ])
-  if (publica)
-    items.push([
-      'publica',
-      publica === 'empresa'
-        ? 'Empresa pública: más de la mitad de su capital es público'
-        : 'Organismo público: forma parte de una administración pública o depende de ella',
-    ])
-  if (gran_empresa) items.push(['factura', 'Factura más de 1.000 millones de euros al año'])
-  if (participacion_publica)
-    items.push(['participada', 'Participación pública: ' + participacion_publica])
-  if (!items.length) return ''
-  return `<span class="etiquetas">${items
-    .map(
-      ([clase, detalle]) =>
-        `<span class="icono">${iconoUse(clase, 17)}<span>${esc(detalle)}</span></span>`,
+    partes.push(
+      `<span class="icono pendiente" role="img" aria-label="Alcance por confirmar">${iconoUse('pendiente', 17)}</span>`,
     )
-    .join('')}</span>`
+  if (ibex35) {
+    if (ibex35 === nombre)
+      partes.push(
+        `<span class="icono ibex-propia" role="img" aria-label="IBEX 35">${iconoUse('ibex', 17)}</span>`,
+      )
+    else {
+      const d = esc(`Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`)
+      partes.push(
+        `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('ibex', 17)}</span>`,
+      )
+    }
+  }
+  if (publica) {
+    const fija = publica === 'empresa' ? 'publica-empresa' : 'publica-organismo'
+    const label = publica === 'empresa' ? 'Empresa pública' : 'Organismo público'
+    partes.push(
+      `<span class="icono ${fija}" role="img" aria-label="${label}">${iconoUse('publica', 17)}</span>`,
+    )
+  }
+  if (gran_empresa)
+    partes.push(
+      `<span class="icono factura" role="img" aria-label="Factura +1.000 M€">${iconoUse('factura', 17)}</span>`,
+    )
+  if (participacion_publica) {
+    const d = esc('Participación pública: ' + participacion_publica)
+    partes.push(
+      `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('participada', 17)}</span>`,
+    )
+  }
+  return partes.length ? `<span class="etiquetas">${partes.join('')}</span>` : ''
 }
 
-function riesgoHtml(nivel: Resumen['riesgo']) {
-  const idx = riesgos.indexOf(nivel)
-  const llenas = riesgos.length - idx
-  return `<span class="risk level${idx}"><svg class="nivel" aria-hidden="true" width="14" height="14"><use href="#n-${llenas}"></use></svg>${nivel}</span>`
-}
+const riesgoHtml = (nivel: Resumen['riesgo']) =>
+  `<span class="risk level${riesgos.indexOf(nivel)}">${nivel}</span>`
 
 const iconoDown =
   '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-6-6 6 6 6-6"></path></svg>'
@@ -133,7 +133,7 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
     const filas = empresas
       .map(
         (e, i) =>
-          `<a class="row grid" href="/empresa/${e.id}/"><strong>${logoHtml(e.id, i)}<span class="nombre">${esc(e.nombre)} ${etiquetasIconosHtml(e, false)}</span></strong><span>${e.brechas}</span><time datetime="${e.ultima}">${fecha(e.ultima, true)}</time>${iconoUse('arrow', 19)}</a>`,
+          `<a class="row grid" href="/empresa/${e.id}/"><strong>${logoHtml(e.id, i)}<span class="nombre">${esc(e.nombre)} ${etiquetasIconosHtml(e, false)}</span></strong><span>${e.brechas}</span><time datetime="${e.ultima}">${fecha(e.ultima, true)}</time></a>`,
       )
       .join('')
     resultados = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>Empresa</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
@@ -143,7 +143,7 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
     const filas = brechas
       .map(
         (b, i) =>
-          `<a class="row grid" href="/brecha/${slug(b)}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, !!b.revisar)}</span></strong><span class="data">${esc(b.resumen)}</span>${riesgoHtml(b.riesgo)}${iconoUse('arrow', 19)}</a>`,
+          `<a class="row grid" href="/brecha/${slug(b)}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, !!b.revisar)}</span></strong><span class="data">${esc(b.resumen)}</span>${riesgoHtml(b.riesgo)}</a>`,
       )
       .join('')
     resultados = `<div id="brechas">${leyendaHtml(brechas)}<div class="head grid"><a id="orden"${filtros.antiguas ? ' class="asc"' : ''} href="${ordenHref}" aria-label="${ordenLabel}">Fecha ${iconoDown}</a><span>Empresa</span><span class="data">Datos afectados</span><a href="/criterios/#riesgo">Riesgo</a></div>${filas}</div>`

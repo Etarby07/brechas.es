@@ -48,20 +48,13 @@
 [hidden] {
   display: none !important;
 }
-picture {
-  display: contents;
-}
-/* Sin esto, cada <source> cuenta como un hueco más en los contenedores flex con gap. */
-picture source {
-  display: none;
-}
 /* Mantiene el icono de enlace externo en la línea de la última palabra. */
 .externo {
   white-space: nowrap;
 }
 body {
   margin: 0;
-  min-height: 100dvh;
+  min-height: 100svh;
   color: var(--ink);
   font: 15px/1.5 var(--sans);
   letter-spacing: -0.015em;
@@ -184,16 +177,44 @@ textarea {
   font-size: 14px;
   gap: 9px;
 }
-/* Icono del riesgo: barras de intensidad, tantas llenas como nivel, en el color del nivel. */
+/* Icono del riesgo: barras de intensidad en CSS puro (sin nodos SVG en las listas). */
+.risk::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  /* Sin valor propio, cada barra usa el color del nivel. Declararlo aquí taparía el de .level1–3. */
+  background:
+    linear-gradient(var(--c), var(--c)) 0.5px 100% / 2.5px 4.5px no-repeat,
+    linear-gradient(var(--b2, var(--c)), var(--b2, var(--c))) 4px 100% / 2.5px 7px no-repeat,
+    linear-gradient(var(--b3, var(--c)), var(--b3, var(--c))) 7.5px 100% / 2.5px 9.5px no-repeat,
+    linear-gradient(var(--b4, var(--c)), var(--b4, var(--c))) 11px 100% / 2.5px 12px no-repeat;
+}
+.level0 {
+  --c: #df342b;
+}
+.level1 {
+  --c: #f17f30;
+  --b4: color-mix(in srgb, var(--c) 25%, transparent);
+}
+.level2 {
+  --c: #deab15;
+  --b3: color-mix(in srgb, var(--c) 25%, transparent);
+  --b4: var(--b3);
+}
+.level3 {
+  --c: #4f9160;
+  --b2: color-mix(in srgb, var(--c) 25%, transparent);
+  --b3: var(--b2);
+  --b4: var(--b2);
+}
+/* Icono SVG de barras usado en <select> y en la leyenda de /criterios/. */
 .nivel {
   flex-shrink: 0;
 }
-/* Con clase también el primer nivel: si no, el color gris de los iconos del filtro (.selects svg) le gana. */
 .level0 .nivel {
   color: #df342b;
 }
-/* Las barras vacías, en un tono claro del color del nivel: así «Bajo», con una sola llena,
-   se sigue leyendo verde y no gris. */
 .nivel rect {
   fill: currentColor;
   opacity: 0.25;
@@ -218,7 +239,7 @@ textarea {
 }
 footer {
   position: sticky;
-  top: 100dvh;
+  top: 100svh;
   margin-top: 96px;
   overflow: hidden;
   background: #f6f6f5;
@@ -379,9 +400,19 @@ footer a:hover {
     font-size: 12px;
     gap: 6px;
   }
-  .risk .nivel {
+  .risk::before {
     width: 12px;
     height: 12px;
+    background-size:
+      2px 4px,
+      2px 6px,
+      2px 8px,
+      2px 10px;
+    background-position:
+      0.5px 100%,
+      3.5px 100%,
+      6.5px 100%,
+      9.5px 100%;
   }
   footer > .marca-agua {
     top: 60px;

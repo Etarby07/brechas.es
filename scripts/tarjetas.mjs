@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
+import { encodePng8 } from './png8.mjs'
 import { leerRegistro } from './registro.mjs'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
 import { ruta } from '../src/data/filtros.ts'
@@ -116,7 +117,8 @@ export async function tarjetas({ dir }) {
       ctx.textAlign = 'left'
       const file = new URL('og' + path.slice(0, -1) + '.png', dir)
       await crearDirectorio(file)
-      await writeFile(file, await canvas.encode('png'))
+      const png8 = encodePng8(ctx.getImageData(0, 0, 1200, 630).data, 1200, 630)
+      await writeFile(file, png8)
     }
   }
 
@@ -187,11 +189,11 @@ export async function tarjetas({ dir }) {
     }),
   )
 
-  // Los logos se muestran a 26–40 px. El original solo se usa en las tarjetas y no se publica.
+  // Los logos se muestran a 24–40 px. 64 px cubre >2x retina en listas/fichas y ahorra ~26 % en AVIF.
   await enParalelo(empresas, concurrencia, async ({ id }) => {
     const marca = await marcaDe(id)
     const mayor = Math.max(marca.width, marca.height)
-    const lado = Math.min(80, mayor)
+    const lado = Math.min(64, mayor)
     const w = (marca.width * lado) / mayor
     const h = (marca.height * lado) / mayor
     const icono = createCanvas(lado, lado)
@@ -199,13 +201,10 @@ export async function tarjetas({ dir }) {
     pincel.imageSmoothingQuality = 'high'
     pincel.drawImage(marca, (lado - w) / 2, (lado - h) / 2, w, h)
     const destino = (path) => new URL(path.slice(1), dir)
-    await Promise.all([
-      writeFile(
-        destino(miniatura(id, 'avif')),
-        await icono.encode('avif', { quality: 50, speed: 0, threads: 1 }),
-      ),
-      writeFile(destino(miniatura(id, 'webp')), await icono.encode('webp', 85)),
-    ])
+    await writeFile(
+      destino(miniatura(id)),
+      await icono.encode('avif', { quality: 50, speed: 0, threads: 1 }),
+    )
     await rm(destino(original(id)))
   })
 }

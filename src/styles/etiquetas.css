@@ -63,27 +63,18 @@
   padding: 2px 3px;
   color: #6b6b70;
 }
-/* Oculto a la vista, pero disponible para los lectores de pantalla. */
-.icono > span {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
 @media (hover: hover) {
   .icono:hover {
     color: var(--ink);
   }
-  .icono:hover > span {
+  .icono:hover::after {
+    position: absolute;
     z-index: 1;
     top: calc(100% + 5px);
     left: 50%;
     translate: -50%;
-    clip-path: none;
     width: max-content;
     max-width: 270px;
-    height: auto;
     padding: 6px 10px;
     border-radius: 7px;
     background: var(--ink);
@@ -97,6 +88,24 @@
     pointer-events: none;
     /* Con espera: al recorrer la lista con el cursor no salta un aviso en cada fila. */
     animation: aparecer 0.15s var(--ease-out) 0.3s backwards;
+  }
+  .icono.pendiente:hover::after {
+    content: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles';
+  }
+  .icono.ibex-propia:hover::after {
+    content: 'Forma parte del IBEX 35';
+  }
+  .icono.publica-empresa:hover::after {
+    content: 'Empresa pública: más de la mitad de su capital es público';
+  }
+  .icono.publica-organismo:hover::after {
+    content: 'Organismo público: forma parte de una administración pública o depende de ella';
+  }
+  .icono.factura:hover::after {
+    content: 'Factura más de 1.000 millones de euros al año';
+  }
+  .icono[data-d]:hover::after {
+    content: attr(data-d);
   }
 }
 @keyframes aparecer {

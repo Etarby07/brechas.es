@@ -43,7 +43,7 @@ export async function recientesPorRevision(cantidad: number): Promise<Entrada[]>
 }
 
 export async function anios() {
-  return (await leerIndice()).anios
+  return (await leerIndice()).anios()
 }
 
 // Los textos normalizados solo se calculan una vez por ficha: cada pulsación del buscador los recorre.
@@ -60,19 +60,20 @@ function textoDe(b: Entrada) {
 export async function filtrar({ anio, riesgo, reiteradas, q, antiguas }: Filtros): Promise<Entrada[]> {
   const idx = await leerIndice()
   const texto = q && normalizar(q)
-  if (!anio && !riesgo && !reiteradas && !texto) return antiguas ? idx.brechasAntiguas : idx.brechas
+  if (!anio && !riesgo && !reiteradas && !texto) return antiguas ? idx.brechasAntiguas() : idx.brechas
 
-  const origen = anio ? (idx.porAnio.get(anio) ?? []) : antiguas ? idx.brechasAntiguas : idx.brechas
+  const origen = anio ? (idx.porAnio().get(anio) ?? []) : antiguas ? idx.brechasAntiguas() : idx.brechas
   if (!riesgo && !reiteradas && !texto) {
     return antiguas && anio
       ? origen.toSorted((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
       : origen
   }
 
+  const repetidas = reiteradas ? idx.reiteradas() : undefined
   const resultado = origen.filter(
     (b) =>
       (!riesgo || b.riesgo === riesgo) &&
-      (!reiteradas || idx.reiteradas.has(b.empresa)) &&
+      (!repetidas || repetidas.has(b.empresa)) &&
       (!texto || textoDe(b).includes(texto)),
   )
   // El orden es estable: las del mismo día siguen por empresa.
@@ -83,8 +84,8 @@ export async function filtrar({ anio, riesgo, reiteradas, q, antiguas }: Filtros
 
 /** Empresas con su recuento completo, también cuando la lista está filtrada. */
 export async function empresas(ids?: Set<string>): Promise<Empresa[]> {
-  const { empresasOrdenadas } = await leerIndice()
-  return ids ? empresasOrdenadas.filter((e) => ids.has(e.id)) : empresasOrdenadas
+  const ordenadas = (await leerIndice()).empresasOrdenadas()
+  return ids ? ordenadas.filter((e) => ids.has(e.id)) : ordenadas
 }
 
 export async function ficha(id: string) {
@@ -105,7 +106,7 @@ export async function historial(id: string) {
   const casos: Brecha[] = entradas.map((e) => completarBrecha(e, detalles.porSlug.get(e.slug)!))
   // Los casos del mismo sector, del más cercano en el tiempo al más lejano.
   const ref = entradas[0].fechaMs
-  const casosSector = (idx.porSector.get(empresa.sector) ?? []).toSorted(
+  const casosSector = (idx.porSector().get(empresa.sector) ?? []).toSorted(
     (a, b) => Math.abs(a.fechaMs - ref) - Math.abs(b.fechaMs - ref) || (a.empresa < b.empresa ? -1 : 1),
   )
   return { ...empresa, casos, casosSector }

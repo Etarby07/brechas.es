@@ -1,8 +1,8 @@
 ---
-import { nombreMes, totalAnual, type Serie } from '../data/aepd'
+import { nombreMes, totalAnual, type SerieBase } from '../data/aepd-formato'
 
 interface Props {
-  serie: Serie
+  serie: SerieBase
   etiqueta: string
   unidad: string
   formato: (valor: number) => string

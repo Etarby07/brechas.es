@@ -23,14 +23,7 @@ export const icons = {
 export type IconName = keyof typeof icons
 
 /** Iconos repetidos en las listas que se definen una sola vez en un sprite SVG. */
-export const iconosLista: IconName[] = [
-  'arrow',
-  'pendiente',
-  'ibex',
-  'publica',
-  'factura',
-  'participada',
-]
+export const iconosLista: IconName[] = ['pendiente', 'ibex', 'publica', 'factura', 'participada']
 
 export const trazosHuella: readonly { d: string; amarillo?: boolean }[] = [
   { d: 'M7 36v-3a29 29 0 0 1 11-22.7M24 6.6A29 29 0 0 1 65 33v5' },
