@@ -83,10 +83,16 @@ export async function ficha(slug: string) {
 }
 
 export async function historial(id: string) {
-  const [empresa, casos] = await env.DB.batch<any>([
+  const [empresa, casos, sector] = await env.DB.batch<any>([
     env.DB.prepare(`SELECT e.nombre, e.sector, ${distintivos} FROM empresas e WHERE e.id = ?`).bind(id),
     env.DB.prepare(
       'SELECT empresa, fecha, riesgo, titulo, resumen, respuesta, revision, revisar FROM brechas WHERE empresa = ? ORDER BY fecha DESC',
+    ).bind(id),
+    // Los casos del mismo sector, del más cercano en el tiempo al más lejano.
+    env.DB.prepare(
+      `SELECT b.empresa, e.nombre, b.fecha, b.riesgo, b.resumen FROM ${tablas}
+       WHERE e.sector = (SELECT sector FROM empresas WHERE id = ?1)
+       ORDER BY abs(julianday(b.fecha) - (SELECT julianday(max(fecha)) FROM brechas WHERE empresa = ?1)), b.empresa`,
     ).bind(id),
   ])
   if (!empresa.results.length) return null
@@ -95,6 +101,10 @@ export async function historial(id: string) {
     casos: casos.results as Pick<
       Brecha,
       'empresa' | 'fecha' | 'riesgo' | 'titulo' | 'resumen' | 'respuesta' | 'revision' | 'revisar'
+    >[],
+    casosSector: sector.results as Pick<
+      Resumen,
+      'empresa' | 'nombre' | 'fecha' | 'riesgo' | 'resumen'
     >[],
   }
 }

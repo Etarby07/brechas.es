@@ -5,25 +5,34 @@ import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import { historial } from '../../data/consultas'
+import { ruta } from '../../data/filtros'
 import { slug, fecha } from '../../data/registro'
+import { descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
 
 export const prerender = false
 
 const id = Astro.params.id!
 const empresa = await historial(id)
 if (!empresa) return new Response(null, { status: 404 })
-const { nombre, sector, casos } = empresa
+const { nombre, sector, casos, casosSector } = empresa
+const [{ fecha: ultima, riesgo }] = casos
+const anio = ultima.slice(0, 4)
+const entidades = new Set(casosSector.map((c) => c.empresa))
+// El caso más cercano en el tiempo de cada una de las demás entidades.
+const cercanos = casosSector
+  .filter((c, i) => c.empresa !== id && casosSector.findIndex((o) => o.empresa === c.empresa) === i)
+  .slice(0, 5)
 ---
 
 <Layout
-  title={'Historial de brechas de seguridad de ' + nombre}
+  title={tituloEmpresa(nombre)}
   items={casos.map((c) => '/brecha/' + slug(c) + '/')}
   company={nombre}
   modified={casos
     .map((c) => c.revision)
     .sort()
     .at(-1)}
-  description={`${nombre} registra ${casos.length} ${casos.length === 1 ? 'brecha documentada' : 'brechas documentadas'}. Último aviso del ${fecha(casos[0].fecha)}. Consulta los datos afectados, las medidas y las fuentes.`}
+  description={descripcionEmpresa(nombre, casos)}
 >
   <article>
     <a class="back" href="/empresas/">
@@ -36,9 +45,7 @@ const { nombre, sector, casos } = empresa
       <Etiquetas {empresa} enlaces />
     </div>
     <h1>Historial de {nombre}</h1>
-    <p>
-      {casos.length} {casos.length === 1 ? 'brecha documentada' : 'brechas documentadas'}
-    </p>
+    <p>{resumirHistorial(nombre, casos)}</p>
     {casos.map((c) => (
       <a class="case" href={'/brecha/' + slug(c) + '/'}>
         <div class="meta">
@@ -54,6 +61,26 @@ const { nombre, sector, casos } = empresa
         </span>
       </a>
     ))}
+    {cercanos.length > 0 && (
+      <section aria-labelledby="sector">
+        <h2 id="sector">{sector} en el registro</h2>
+        <p>
+          En esta categoría hay {casosSector.length} brechas documentadas de {entidades.size} entidades:{' '}
+          {porRiesgo(casosSector)}. Estos son los casos de otras entidades más cercanos en el tiempo:
+        </p>
+        <ul>
+          {cercanos.map((c) => (
+            <li>
+              <a href={`/empresa/${c.empresa}/`}>{c.nombre}</a> · {fecha(c.fecha)} · {c.resumen}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Consulta también las <a href={ruta('empresas', { anio })}>empresas con brechas de {anio}</a> y las{' '}
+          <a href={ruta('empresas', { riesgo })}>empresas con brechas de riesgo {riesgo.toLowerCase()}</a>.
+        </p>
+      </section>
+    )}
     <p class="note">
       Este historial recoge los casos que hemos podido documentar. La existencia de varias brechas por sí
       sola no acredita una infracción.
