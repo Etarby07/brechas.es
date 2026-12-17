@@ -43,7 +43,6 @@
   touch-action: pan-y;
 }
 .columnas > svg,
-.barras svg,
 .mapa {
   display: block;
 }
@@ -130,23 +129,40 @@
   box-shadow: 0 0 0 1px #0002;
   vertical-align: -1px;
 }
-.barras rect {
-  fill: var(--dato);
+.barras progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: none;
+  background: transparent;
+  --barra: var(--dato);
 }
-.barras .neutro rect {
-  fill: var(--contexto);
+.barras progress::-webkit-progress-bar {
+  background: transparent;
 }
-.barras .desconocido rect {
-  fill: #dcd9d5;
+.barras progress::-webkit-progress-value {
+  background: var(--barra);
+  border-radius: 2px;
 }
-.barras .nivel0 rect {
-  fill: #df342b;
+.barras progress::-moz-progress-bar {
+  background: var(--barra);
+  border-radius: 2px;
 }
-.barras .nivel1 rect {
-  fill: #f17f30;
+.barras .neutro progress {
+  --barra: var(--contexto);
 }
-.barras .nivel2 rect {
-  fill: #deab15;
+.barras .desconocido progress {
+  --barra: #dcd9d5;
+}
+.barras .nivel0 progress {
+  --barra: #df342b;
+}
+.barras .nivel1 progress {
+  --barra: #f17f30;
+}
+.barras .nivel2 progress {
+  --barra: #deab15;
 }
 .barras :is(b, small) {
   text-align: right;
@@ -297,7 +313,7 @@
     row-gap: 6px;
     padding: 7px 0;
   }
-  .barras svg {
+  .barras progress {
     grid-area: 2 / 1 / 3 / -1;
   }
 }

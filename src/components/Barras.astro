@@ -16,6 +16,7 @@ const {
   banderas,
   maximo = Math.max(...datos.map(([, valor]) => valor)),
 } = Astro.props
+const minimo = Number((maximo * 0.012).toFixed(2))
 ---
 
 <ul class="barras">
@@ -25,11 +26,7 @@ const {
         {banderas && <Bandera pais={nombre} />}
         {nombre}
       </span>
-      <svg aria-hidden="true" width="100%" height="10">
-        {valor > 0 && (
-          <rect width={Number(Math.max((valor / maximo) * 100, 1.2).toFixed(2)) + '%'} height="10" rx="2" />
-        )}
-      </svg>
+      <progress aria-hidden="true" max={maximo} value={valor > 0 ? Math.max(valor, minimo) : 0}></progress>
       <b>{numero(valor)}</b>
       <small>{porcentaje(valor, total)}</small>
     </li>
