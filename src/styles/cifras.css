@@ -31,19 +31,15 @@
   min-width: 0;
   container-type: inline-size;
 }
-.grafica > :is(.barras, .columnas, .mapa) {
+.grafica > :is(.barras, .columnas) {
   margin-top: 20px;
-}
-.grafica > :is(.territorio, .paises) {
-  margin-top: 28px;
 }
 .columnas {
   position: relative;
   cursor: crosshair;
   touch-action: pan-y;
 }
-.columnas > svg,
-.mapa {
+.columnas > svg {
   display: block;
 }
 .cifras text {
@@ -57,17 +53,18 @@
 .cifras .base {
   stroke: #a5a29e;
 }
-.cifras .columna {
+.cifras .columnas rect {
   fill: var(--contexto);
+  rx: 2px;
   transition: fill 0.1s;
 }
-.cifras .columna.activa {
+.cifras .columnas rect.activa {
   fill: #6f6b68;
 }
-.cifras .columna.actual {
+.cifras .columnas rect.actual {
   fill: var(--dato);
 }
-.cifras .columna.actual.activa {
+.cifras .columnas rect.actual.activa {
   fill: #8a1a13;
 }
 .cifras .year {
@@ -120,15 +117,6 @@
   min-height: 34px;
   line-height: 1.3;
 }
-.barras .bandera {
-  display: inline-block;
-  width: 18px;
-  height: 12px;
-  margin-right: 8px;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px #0002;
-  vertical-align: -1px;
-}
 .barras progress {
   appearance: none;
   display: block;
@@ -174,27 +162,6 @@
 .barras small {
   font-size: 13px;
   color: var(--muted);
-}
-.leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin-top: 8px;
-  font-size: 13px;
-}
-.leyenda span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.leyenda i {
-  border-radius: 2px;
-  width: 11px;
-  height: 11px;
-  background: var(--dato);
-}
-.leyenda .neutro {
-  background: var(--contexto);
 }
 .claves {
   display: grid;

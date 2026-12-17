@@ -1,7 +1,7 @@
 @font-face {
   font-family: RegistroSerif;
   src: url('../fonts/RegistroSerif.woff2') format('woff2');
-  font-weight: 400 700;
+  font-weight: 400 600;
   font-display: swap;
 }
 @font-face {
@@ -240,9 +240,10 @@ textarea {
   font-size: 14px;
   gap: 9px;
 }
-/* Icono del riesgo: barras de intensidad en CSS puro (sin nodos SVG en las listas ni en criterios). */
+/* Icono del riesgo: barras de intensidad en CSS puro (listas, criterios y <select>). */
 .risk::before,
-.niveles li::before {
+.niveles li::before,
+.nivel {
   content: '';
   display: inline-block;
   width: 14px;
@@ -276,29 +277,6 @@ textarea {
   --b2: color-mix(in srgb, var(--c) 25%, transparent);
   --b3: var(--b2);
   --b4: var(--b2);
-}
-/* Icono SVG de barras usado en <select> y en la leyenda de /criterios/. */
-.nivel {
-  flex-shrink: 0;
-}
-.level0 .nivel {
-  color: #df342b;
-}
-.nivel rect {
-  fill: currentColor;
-  opacity: 0.25;
-}
-.nivel rect.llena {
-  opacity: 1;
-}
-.level1 .nivel {
-  color: #f17f30;
-}
-.level2 .nivel {
-  color: #deab15;
-}
-.level3 .nivel {
-  color: #4f9160;
 }
 .note {
   font-size: 13px;
@@ -339,15 +317,19 @@ footer .frame {
    cuánto crece cada anillo: menos en el logo pequeño de la cabecera y el pie. */
 .huella {
   --respira: 0.018;
+  --amarillo: #f5ae00;
   flex: none;
   overflow: visible;
+}
+.marca-agua {
+  --amarillo: #eeedeb;
 }
 .huella path {
   transform-box: view-box;
   transform-origin: 36px 38px;
 }
-.huella .amarillo {
-  stroke: #f5ae00;
+.amarillo {
+  stroke: var(--amarillo, #f5ae00);
 }
 .huella path:nth-child(1) {
   --anillo: 5;

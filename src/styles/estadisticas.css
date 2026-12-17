@@ -40,10 +40,47 @@
 .estadisticas section > .pareja {
   margin-top: 48px;
 }
+.grafica > .mapa {
+  margin-top: 20px;
+}
+.grafica > :is(.territorio, .paises) {
+  margin-top: 28px;
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.leyenda span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.leyenda i {
+  border-radius: 2px;
+  width: 11px;
+  height: 11px;
+  background: var(--dato);
+}
+.leyenda .neutro {
+  background: var(--contexto);
+}
+.barras .bandera {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #0002;
+  vertical-align: -1px;
+}
 .territorio {
   align-items: center;
 }
 .mapa {
+  display: block;
   width: 100%;
   height: auto;
 }

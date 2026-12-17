@@ -1,0 +1,282 @@
+#aviso {
+  margin: 30px 0 20px;
+}
+#aviso .carta {
+  padding: 18px 26px 22px;
+  background: #fffefa;
+  border: 1px solid #dedbd4;
+  border-radius: 12px;
+  box-shadow:
+    0 2px 3px #211d1305,
+    0 8px 26px #211d1306;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#aviso .carta:has(textarea:focus) {
+  border-color: #787570;
+  box-shadow: 0 0 0 3px #19191b0a;
+}
+#aviso label,
+#aviso .acciones,
+#ayuda,
+#aviso button,
+#aviso .sello {
+  display: flex;
+  align-items: center;
+}
+#aviso label,
+#aviso .acciones {
+  justify-content: space-between;
+}
+#aviso label {
+  font: 500 25px/1.2 var(--serif);
+  letter-spacing: -0.04em;
+  cursor: text;
+}
+#aviso .sello {
+  transform: rotate(6deg);
+  color: #d9382d;
+  pointer-events: none;
+}
+#aviso .sello .ondas {
+  width: 55px;
+  margin-right: -8px;
+  opacity: 0.6;
+  transform: rotate(-10deg) translateY(3px);
+  z-index: 1;
+}
+#aviso .sello .sello-huella {
+  background: #fff0eb;
+  border: 1px dashed #d9382d;
+  outline: 1px solid #ea8177;
+  outline-offset: -5px;
+  padding: 9px 7px;
+}
+#aviso textarea {
+  --renglon: 32px;
+  display: block;
+  margin: 12px 0 20px;
+  width: 100%;
+  min-height: calc(var(--renglon) * 4);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: vertical;
+  color: var(--ink);
+  caret-color: var(--red);
+  font: 400 18px/var(--renglon) var(--serif);
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--renglon) - 1px),
+      #e6e3dd calc(var(--renglon) - 1px) var(--renglon)
+    )
+    local;
+}
+#aviso textarea::placeholder {
+  color: #716c65;
+  opacity: 1;
+}
+#aviso .acciones {
+  gap: 16px;
+}
+#ayuda {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 11px;
+}
+#aviso .cuenta {
+  font-variant-numeric: tabular-nums;
+}
+#usados {
+  color: var(--ink);
+  font-weight: 550;
+}
+#aviso .cuenta + span {
+  border-left: 1px solid #d6d3cd;
+  padding-left: 11px;
+  line-height: 1.15;
+}
+#aviso button[type='submit'] {
+  justify-content: center;
+  gap: 14px;
+  padding: 0 20px 0 23px;
+  min-height: 47px;
+  background: var(--ink);
+  color: white;
+  font-weight: 520;
+  font-size: 14px;
+  border-radius: 50px;
+  transition: background 0.18s;
+}
+#aviso button svg {
+  transition: transform 0.18s;
+}
+#aviso button[type='submit']:hover:not(:disabled),
+#aviso button[type='submit']:focus-visible {
+  background: var(--red);
+  color: white;
+}
+#aviso button:hover:not(:disabled) svg {
+  transform: translate(2px, -2px);
+}
+#aviso button:disabled {
+  background: #686766;
+  color: white;
+  cursor: default;
+}
+#aviso button[aria-busy] {
+  cursor: wait;
+}
+#aviso button:not([aria-busy]) .enviando,
+#aviso button[aria-busy] span:first-child,
+#aviso button[aria-busy] svg {
+  display: none;
+}
+#aviso .recibo {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 333px;
+  padding: 32px 22px;
+  text-align: center;
+  scroll-margin-block: 20px;
+}
+#aviso .recibo:focus {
+  outline: none;
+}
+#aviso .matasellos {
+  width: 184px;
+  color: #20734d;
+}
+#aviso .recibo h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(34px, 6vw, 42px);
+}
+#aviso .recibo p {
+  max-width: 370px;
+  color: #55534f;
+  font: 400 18px/1.45 var(--serif);
+  text-wrap: balance;
+}
+#aviso .siguiente {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+#aviso .siguiente a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 19px;
+  border-radius: 50px;
+  color: white;
+  background: var(--ink);
+  text-decoration: none;
+}
+#aviso .siguiente a:hover {
+  background: var(--red);
+}
+/* Al pulsar, el botón cede un poco: confirma el clic antes de que empiece el cifrado. */
+@media (prefers-reduced-motion: no-preference) {
+  #aviso button,
+  #aviso button[type='submit'],
+  #aviso .siguiente a {
+    transition:
+      background 0.18s,
+      scale 0.16s var(--ease-out);
+  }
+  #aviso button:not(:disabled):active,
+  #aviso .siguiente a:active {
+    scale: 0.97;
+  }
+  #aviso .matasellos {
+    animation: sellar 0.32s ease-out;
+  }
+  #aviso .marca {
+    stroke-dasharray: 1;
+    animation: marcar 0.28s 0.18s ease-out backwards;
+  }
+  @keyframes sellar {
+    from {
+      opacity: 0;
+      transform: scale(1.18) rotate(-5deg);
+    }
+    70% {
+      transform: scale(0.96);
+    }
+  }
+  @keyframes marcar {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+#otro {
+  min-height: 44px;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: #b7b3aa;
+  text-underline-offset: 4px;
+}
+#estado:not(:empty),
+#sin-script {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  #aviso .carta {
+    padding: 16px 18px 18px;
+  }
+  #aviso .recibo {
+    min-height: 363px;
+    padding-block: 28px;
+  }
+  #aviso .siguiente {
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 20px;
+  }
+  #aviso label {
+    font-size: 23px;
+  }
+  #aviso .sello {
+    transform: rotate(6deg) scale(0.86);
+    transform-origin: right;
+  }
+  #aviso textarea {
+    margin: 8px 0 14px;
+    font-size: 17px;
+  }
+  #aviso .acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #ayuda {
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  #aviso .cuenta + span {
+    border: none;
+    padding: 0;
+  }
+}
+@media (forced-colors: active) {
+  #aviso textarea:focus {
+    outline: 2px solid Highlight;
+  }
+  #aviso button {
+    border: 1px solid ButtonText;
+  }
+}

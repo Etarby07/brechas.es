@@ -15,6 +15,20 @@ const cabeceras = {
 // Lo que ven el navegador y las cachés ajenas, que no saben cuándo cambian los datos.
 const publica = 'public, max-age=60, stale-while-revalidate=300, s-maxage=300'
 const enlaceFuentes = `<${serif}>; rel=preload; as=font; type="font/woff2"; crossorigin, <${sans}>; rel=preload; as=font; type="font/woff2"; crossorigin`
+// Early Hints (103) completos por tipo de ruta SSR (fuentes + CSS bloqueantes aprendidos sin bufferizar).
+const hintsPorTipo = new Map<string, string>()
+const tipoRuta = (pathname: string) =>
+  pathname === '/' ? '/' : esListado(pathname) ? 'listado' : pathname === '/avisar/' ? '/avisar/' : ''
+const decodificadorCabecera = new TextDecoder()
+
+function registrarHintsCss(tipo: string, cuerpo: Uint8Array) {
+  if (!tipo || hintsPorTipo.has(tipo)) return
+  const inicio = decodificadorCabecera.decode(cuerpo.subarray(0, 4096))
+  const estilos: string[] = []
+  for (const [, href] of inicio.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))
+    estilos.push(`<${href}>; rel=preload; as=style`)
+  if (estilos.length) hintsPorTipo.set(tipo, `${enlaceFuentes}, ${estilos.join(', ')}`)
+}
 
 // Con CSS externo (/ _astro/*.css) el único script inline posible es Transiciones.astro, cuyo hash se fija en build.
 // Esto elimina `await original.text()` y el cálculo SHA-256 en runtime, habilitando streaming HTML real.
@@ -55,8 +69,9 @@ function leerRam(clave: string): Response | undefined {
   })
 }
 
-async function guardarRam(clave: string, respuesta: Response, ttlMs: number) {
+async function guardarRam(clave: string, respuesta: Response, ttlMs: number, tipo = '') {
   const cuerpo = new Uint8Array(await respuesta.arrayBuffer())
+  if (tipo) registrarHintsCss(tipo, cuerpo)
   if (cuerpo.byteLength > 512 * 1024) return
   const previa = ram.get(clave)
   if (previa) {
@@ -93,8 +108,9 @@ function entregar(
   const csp = headers.get('Content-Security-Policy')
   if (csp) {
     headers.set('Vary', esListado(pathname) ? 'Sec-CH-UA-Mobile, X-Parcial' : 'Sec-CH-UA-Mobile')
-    // Early Hints (103): Cloudflare empieza a enviar las fuentes antes del primer byte de HTML.
-    if (respuesta.status === 200) headers.set('Link', enlaceFuentes)
+    // Early Hints (103): Cloudflare empieza a enviar fuentes y CSS antes del primer byte de HTML.
+    if (respuesta.status === 200)
+      headers.set('Link', hintsPorTipo.get(tipoRuta(pathname)) ?? enlaceFuentes)
     // Bot Fight Mode añade a cada página un script de 25 KB que solo se ejecuta si la política lleva
     // un nonce. Se permite donde se reciben mensajes; en el resto, el navegador no llega a pedirlo.
     if (pathname === '/avisar/') {
@@ -200,7 +216,14 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       const respuesta = new Response(guardada.body, guardada)
       respuesta.headers.delete('Age')
       if (guardada.status === 200) {
-        waitUntil(guardarRam(clave.href, respuesta.clone(), esPortada ? 3_600_000 : 21_600_000))
+        waitUntil(
+          guardarRam(
+            clave.href,
+            respuesta.clone(),
+            esPortada ? 3_600_000 : 21_600_000,
+            tipoRuta(url.pathname),
+          ),
+        )
       }
       respuesta.headers.set('Cache-Control', publica)
       return entregar(respuesta, request, url, parcial, esHead)
@@ -231,7 +254,14 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
           esPortada ? 'public, s-maxage=86400' : 'public, s-maxage=604800',
         )
         waitUntil(cache.put(clave, respuesta.clone()))
-        waitUntil(guardarRam(clave.href, respuesta.clone(), esPortada ? 3_600_000 : 21_600_000))
+        waitUntil(
+          guardarRam(
+            clave.href,
+            respuesta.clone(),
+            esPortada ? 3_600_000 : 21_600_000,
+            tipoRuta(url.pathname),
+          ),
+        )
       }
       respuesta.headers.set('Cache-Control', publica)
     } else if (respuesta.status === 404) {
