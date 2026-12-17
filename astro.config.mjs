@@ -2,11 +2,95 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
+import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
 import { codigoTransiciones } from './src/data/transiciones.ts'
+import { riesgos } from './src/data/registro.ts'
 
 const hashTransiciones = 'sha256-' + createHash('sha256').update(codigoTransiciones).digest('base64')
+
+function normalizar(s) {
+  for (let i = 0; i < s.length; i++) {
+    if (s.charCodeAt(i) > 127) return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  }
+  return s.toLowerCase().trim()
+}
+
+// Expone el registro en compilación solo para páginas prerenderizadas (fichas, empresas, sitemap, RSS y
+// el índice estático del buscador): 0 bytes añadidos al Worker en runtime.
+function registroEstaticoPlugin() {
+  const id = 'virtual:registro-estatico'
+  const resuelto = '\0' + id
+  let cache
+  return {
+    name: 'registro-estatico',
+    resolveId(origen) {
+      if (origen === id) return resuelto
+    },
+    load(origen) {
+      if (origen !== resuelto) return
+      if (!cache) {
+        const { brechas: brechasRaw, empresas: empresasRaw, fuentes: fuentesRaw } = leerRegistro()
+        const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
+        const fuentesPorSlug = new Map()
+        for (const f of fuentesRaw) {
+          const k = f.empresa + '-' + f.fecha
+          let lista = fuentesPorSlug.get(k)
+          if (!lista) fuentesPorSlug.set(k, (lista = []))
+          lista.push([f.titulo, f.url])
+        }
+        const brechas = brechasRaw.map((b) => {
+          const e = entidades.get(b.empresa)
+          const s = b.empresa + '-' + b.fecha
+          return {
+            empresa: b.empresa,
+            nombre: e.nombre,
+            sector: e.sector,
+            ibex35: e.ibex35,
+            gran_empresa: e.gran_empresa,
+            publica: e.publica,
+            participacion_publica: e.participacion_publica,
+            fecha: b.fecha,
+            fechaMs: Date.parse(b.fecha),
+            riesgo: b.riesgo,
+            resumen: b.resumen,
+            titulo: b.titulo,
+            hechos: b.hechos,
+            datos: b.datos,
+            respuesta: b.respuesta,
+            consejo: b.consejo,
+            revision: b.revision,
+            revisar: b.revisar,
+            slug: s,
+            fuentes: fuentesPorSlug.get(s) ?? [],
+          }
+        })
+        const indiceEmpresa = new Map(empresasRaw.map((e, i) => [e.id, i]))
+        const registroCliente = {
+          e: empresasRaw.map((e) => [
+            e.id,
+            e.nombre,
+            e.ibex35,
+            e.gran_empresa,
+            e.publica,
+            e.participacion_publica,
+          ]),
+          b: brechas.map((b) => [
+            indiceEmpresa.get(b.empresa),
+            b.fecha,
+            riesgos.indexOf(b.riesgo),
+            b.resumen,
+            normalizar(b.titulo + ' ' + b.datos),
+            b.revisar ? 1 : 0,
+          ]),
+        }
+        cache = `export const brechas = ${JSON.stringify(brechas)};\nexport const empresas = ${JSON.stringify(empresasRaw)};\nexport const registroCliente = ${JSON.stringify(registroCliente)};`
+      }
+      return cache
+    },
+  }
+}
 
 // Extrae en compilación el resumen (~1,5 KB) que usa la portada para no empaquetar los 77 KB de informes.json en el Worker.
 function aepdPortadaPlugin() {
@@ -105,8 +189,8 @@ export default defineConfig({
   ],
   build: { inlineStylesheets: 'never' },
   vite: {
-    plugins: [aepdPortadaPlugin()],
-    build: { assetsInlineLimit: 0 },
+    plugins: [aepdPortadaPlugin(), registroEstaticoPlugin()],
+    build: { assetsInlineLimit: 0, modulePreload: false },
     define: {
       'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)),
       'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hashTransiciones),

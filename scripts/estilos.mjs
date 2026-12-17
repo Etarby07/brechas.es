@@ -11,12 +11,28 @@ export async function estilos({ dir }) {
       hashes[etiqueta].add(`'sha256-${createHash('sha256').update(codigo).digest('base64')}'`)
     if (path.endsWith('/index.html')) {
       const ruta = '/' + path.slice(0, -'index.html'.length)
-      const hints = []
-      for (const [, href] of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g))
-        hints.push(`<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`)
-      for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))
-        hints.push(`<${href}>; rel=preload; as=style`)
-      if (hints.length) linksPorRuta.set(ruta, hints.join(', '))
+      const clave = ruta.startsWith('/brecha/')
+        ? '/brecha/*'
+        : ruta.startsWith('/empresa/')
+          ? '/empresa/*'
+          : ruta
+      if (!linksPorRuta.has(clave)) {
+        const hints = []
+        for (const [, href] of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g))
+          hints.push(`<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`)
+        for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))
+          hints.push(`<${href}>; rel=preload; as=style`)
+        for (const [, src] of html.matchAll(/<script type="module" src="([^"]+)"/g)) {
+          try {
+            const js = await readFile(new URL(src.slice(1), dir), 'utf8')
+            for (const [, dep] of js.matchAll(/import\s*(?:[^"']*\sfrom\s*)?"\.\/([^"]+\.js)"/g))
+              hints.push(`</_astro/${dep}>; rel=modulepreload`)
+          } catch {
+            // Script externo o no generado en disco.
+          }
+        }
+        if (hints.length) linksPorRuta.set(clave, hints.join(', '))
+      }
     }
   }
   const path = new URL('_headers', dir)

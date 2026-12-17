@@ -1,23 +1,28 @@
 ---
+import { brechas } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
-import '../../styles/etiquetas.css'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import { ruta } from '../../data/filtros'
-import { ficha } from '../../data/consultas'
 import { fecha } from '../../data/registro'
 import { descripcionBrecha, tituloBrecha } from '../../data/textos'
 
-export const prerender = false
+export const prerender = true
 
-const id = Astro.params.id!
-const datos = /^[a-z0-9]+-20\d\d-\d\d-\d\d$/.test(id) ? await ficha(id) : null
-if (!datos) return new Response(null, { status: 404 })
-const { brecha: b, total: count } = datos
+export function getStaticPaths() {
+  const totales = new Map<string, number>()
+  for (const b of brechas) totales.set(b.empresa, (totales.get(b.empresa) ?? 0) + 1)
+  return brechas.map((brecha) => ({
+    params: { id: brecha.slug },
+    props: { brecha, total: totales.get(brecha.empresa)! },
+  }))
+}
+
+const { brecha: b, total: count } = Astro.props
 const { nombre } = b
 const url = '/empresa/' + b.empresa + '/'
 ---

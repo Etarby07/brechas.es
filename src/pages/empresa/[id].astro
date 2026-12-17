@@ -1,22 +1,37 @@
 ---
+import { brechas, empresas } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
-import '../../styles/etiquetas.css'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import Riesgo from '../../components/Riesgo.astro'
-import { historial } from '../../data/consultas'
 import { ruta } from '../../data/filtros'
 import { slug, fecha } from '../../data/registro'
 import { descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
 
-export const prerender = false
+export const prerender = true
 
-const id = Astro.params.id!
-const empresa = /^[a-z0-9]+$/.test(id) ? await historial(id) : null
-if (!empresa) return new Response(null, { status: 404 })
-const { nombre, sector, casos, casosSector } = empresa
+export function getStaticPaths() {
+  const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
+  const porSector = Map.groupBy(brechas, (b) => b.sector)
+  return empresas
+    .filter((e) => porEmpresa.has(e.id))
+    .map((e) => {
+      const casos = porEmpresa.get(e.id)!
+      const ref = casos[0].fechaMs
+      const casosSector = (porSector.get(e.sector) ?? []).toSorted(
+        (a, b) => Math.abs(a.fechaMs - ref) - Math.abs(b.fechaMs - ref) || (a.empresa < b.empresa ? -1 : 1),
+      )
+      return {
+        params: { id: e.id },
+        props: { empresa: { ...e, casos, casosSector } },
+      }
+    })
+}
+
+const { empresa } = Astro.props
+const { id, nombre, sector, casos, casosSector } = empresa
 const [{ fecha: ultima, riesgo }] = casos
 const anio = ultima.slice(0, 4)
 const entidades = new Set<string>()

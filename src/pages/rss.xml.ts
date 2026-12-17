@@ -1,14 +1,16 @@
 import type { APIRoute } from 'astro'
-import { recientesPorRevision } from '../data/consultas'
+import { brechas } from 'virtual:registro-estatico'
 
-export const prerender = false
+export const prerender = true
 
 const entidades: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escapar = (s: string) => s.replace(/[&<>"]/g, (c) => entidades[c])
 const rfc822 = (iso: string) => new Date(iso + 'T00:00:00Z').toUTCString()
 
-export const GET: APIRoute = async ({ site }) => {
-  const items = await recientesPorRevision(20)
+export const GET: APIRoute = ({ site }) => {
+  const items = brechas
+    .toSorted((a, b) => (a.revision < b.revision ? 1 : a.revision > b.revision ? -1 : 0))
+    .slice(0, 20)
   // recientesPorRevision ya devuelve las fichas ordenadas por revision DESC.
   const actualizado = items[0]?.revision ?? ''
   const origin = site!.origin

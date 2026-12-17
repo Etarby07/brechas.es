@@ -1,20 +1,21 @@
 import type { APIRoute } from 'astro'
-import { indice } from '../data/consultas'
+import { brechas } from 'virtual:registro-estatico'
 import { ruta } from '../data/filtros'
 
-export const prerender = false
+export const prerender = true
 
-export const GET: APIRoute = async ({ site }) => {
-  const { brechas, porEmpresa, porAnio, totales } = await indice()
+export const GET: APIRoute = ({ site }) => {
   const reciente = (filas: typeof brechas) => {
     let max = ''
     for (const b of filas) if (b.revision > max) max = b.revision
     return max
   }
+  const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
+  const porAnio = Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))
   const porRiesgo = Map.groupBy(brechas, (b) => b.riesgo)
-  const fechasAnio = [...porAnio()].map(([anio, filas]) => [anio, reciente(filas)] as const)
+  const fechasAnio = [...porAnio].map(([anio, filas]) => [anio, reciente(filas)] as const)
   const fechasRiesgo = [...porRiesgo].map(([riesgo, filas]) => [riesgo, reciente(filas)] as const)
-  const ultima = totales.revision
+  const ultima = reciente(brechas)
   const paths: [string, string?][] = [
     ['/', ultima],
     ...['/avisar/', '/criterios/', '/estadisticas/', '/manifiesto/'].map((path): [string] => [path]),

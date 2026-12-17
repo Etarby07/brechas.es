@@ -30,3 +30,37 @@ declare module 'virtual:aepd-portada' {
   }
   export const portadaAepd: PortadaAepd
 }
+
+declare module 'virtual:registro-estatico' {
+  export type BrechaEstatica = import('./data/registro').Brecha & {
+    sector: string
+    slug: string
+    fechaMs: number
+  }
+  export type EmpresaEstatica = import('./data/registro').Distintivos & {
+    id: string
+    nombre: string
+    sector: string
+  }
+  export interface RegistroCliente {
+    e: [
+      id: string,
+      nombre: string,
+      ibex35: string | null,
+      gran_empresa: number,
+      publica: 'empresa' | 'organismo' | null,
+      participacion_publica: string | null,
+    ][]
+    b: [
+      empresaIdx: number,
+      fecha: string,
+      riesgoIdx: number,
+      resumen: string,
+      extraNorm: string,
+      revisar: 0 | 1,
+    ][]
+  }
+  export const brechas: BrechaEstatica[]
+  export const empresas: EmpresaEstatica[]
+  export const registroCliente: RegistroCliente
+}

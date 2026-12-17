@@ -4,12 +4,21 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+/brecha/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/empresa/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /criterios/
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /estadisticas/
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /manifiesto/
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/sitemap.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /logos/*
