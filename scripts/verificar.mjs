@@ -35,17 +35,19 @@ if (host) {
   const site = 'https://brechas.es'
   const pedir = (path) => fetch(new URL(path, host), { redirect: 'manual' })
   const contar = (html, patron) => html.match(patron)?.length ?? 0
+  // Cada filtro tiene su lista de brechas y su lista de empresas.
+  const filtradas = [
+    [{}, brechas],
+    ...anios.map((anio) => [{ anio }, brechas.filter((b) => b.fecha.startsWith(anio))]),
+    ...riesgos
+      .map((riesgo) => [{ riesgo }, brechas.filter((b) => b.riesgo === riesgo)])
+      .filter(([, casos]) => casos.length),
+  ]
   const listas = new Map([
     ['/', 10],
-    [ruta('brechas'), brechas.length],
-    [ruta('empresas'), empresas.length],
-    ...riesgos.map((riesgo) => [
-      ruta('brechas', { riesgo }),
-      brechas.filter((b) => b.riesgo === riesgo).length,
-    ]),
-    ...anios.map((anio) => [
-      ruta('brechas', { anio }),
-      brechas.filter((b) => b.fecha.startsWith(anio)).length,
+    ...filtradas.flatMap(([filtros, casos]) => [
+      [ruta('brechas', filtros), casos.length],
+      [ruta('empresas', filtros), new Set(casos.map((b) => b.empresa)).size],
     ]),
     ...empresas.map(({ id }) => [`/empresa/${id}/`, historial.get(id).length]),
   ])
@@ -156,7 +158,7 @@ if (host) {
       assert(html.includes('Fuentes'), path)
     }
     if (listas.has(path)) {
-      const enlaces = path === '/empresas/' ? /href="\/empresa\//g : /href="\/brecha\//g
+      const enlaces = path.startsWith('/empresas/') ? /href="\/empresa\//g : /href="\/brecha\//g
       assert.equal(contar(html, enlaces), listas.get(path), path)
       assert.equal(page.mainEntity.itemListElement.length, listas.get(path), path)
     }

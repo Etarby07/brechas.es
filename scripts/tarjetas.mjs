@@ -131,14 +131,20 @@ export async function tarjetas({ dir }) {
     casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
   await resumen('/empresas/', 'Empresas con brechas de seguridad', empresas.length + ' empresas')
   await resumen('/brechas/', 'Todas las brechas de seguridad', contar(brechas))
-  for (const [anio, casos] of Map.groupBy(brechas, (b) => b.fecha.slice(0, 4)))
+  const entidades = (casos) => {
+    const { size } = new Set(casos.map((b) => b.empresa))
+    return size === 1 ? '1 empresa' : size + ' empresas'
+  }
+  for (const [anio, casos] of Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))) {
     await resumen(ruta('brechas', { anio }), 'Brechas de seguridad de ' + anio, contar(casos))
-  for (const riesgo of riesgos)
-    await resumen(
-      ruta('brechas', { riesgo }),
-      'Brechas de riesgo ' + riesgo.toLowerCase(),
-      contar(brechas.filter((b) => b.riesgo === riesgo)),
-    )
+    await resumen(ruta('empresas', { anio }), 'Empresas con brechas de ' + anio, entidades(casos))
+  }
+  for (const riesgo of riesgos) {
+    const casos = brechas.filter((b) => b.riesgo === riesgo)
+    const nivel = 'de riesgo ' + riesgo.toLowerCase()
+    await resumen(ruta('brechas', { riesgo }), 'Brechas ' + nivel, contar(casos))
+    await resumen(ruta('empresas', { riesgo }), 'Empresas con brechas ' + nivel, entidades(casos))
+  }
   await resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD')
   await resumen('/avisar/', 'Avisar de una brecha de seguridad', 'Formulario cifrado')
   await resumen('/criterios/', 'Cómo verificamos las brechas de seguridad', 'Criterios y privacidad')

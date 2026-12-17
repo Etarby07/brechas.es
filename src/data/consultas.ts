@@ -101,7 +101,7 @@ export async function historial(id: string) {
 
 export async function indice() {
   const { results } = await env.DB.prepare(
-    'SELECT empresa, fecha, revision FROM brechas ORDER BY fecha DESC, empresa',
-  ).all<{ empresa: string; fecha: string; revision: string }>()
+    'SELECT empresa, fecha, riesgo, revision FROM brechas ORDER BY fecha DESC, empresa',
+  ).all<Pick<Brecha, 'empresa' | 'fecha' | 'riesgo' | 'revision'>>()
   return results
 }

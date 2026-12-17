@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { indice } from '../data/consultas'
 import { ruta } from '../data/filtros'
-import { riesgos, slug } from '../data/registro'
+import { slug } from '../data/registro'
 
 export const prerender = false
 
@@ -11,16 +11,17 @@ export const GET: APIRoute = async ({ site }) => {
     filas.reduce((fecha, b) => (b.revision > fecha ? b.revision : fecha), '')
   const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
   const porAnio = Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))
+  const porRiesgo = Map.groupBy(brechas, (b) => b.riesgo)
   const paths: [string, string?][] = [
-    ...['/', ruta('brechas'), ruta('empresas')].map((path): [string, string] => [
-      path,
-      reciente(brechas),
-    ]),
+    ['/', reciente(brechas)],
     ...['/avisar/', '/criterios/', '/estadisticas/', '/manifiesto/'].map((path): [string] => [path]),
-    ...riesgos.map((riesgo): [string] => [ruta('brechas', { riesgo })]),
-    ...[...porAnio].map(([anio, filas]): [string, string] => [
-      ruta('brechas', { anio }),
-      reciente(filas),
+    ...(['brechas', 'empresas'] as const).flatMap((vista): [string, string][] => [
+      [ruta(vista), reciente(brechas)],
+      ...[...porAnio].map(([anio, filas]): [string, string] => [ruta(vista, { anio }), reciente(filas)]),
+      ...[...porRiesgo].map(([riesgo, filas]): [string, string] => [
+        ruta(vista, { riesgo }),
+        reciente(filas),
+      ]),
     ]),
     ...[...porEmpresa].map(([id, filas]): [string, string] => [`/empresa/${id}/`, reciente(filas)]),
     ...brechas.map((b): [string, string] => [`/brecha/${slug(b)}/`, b.revision]),

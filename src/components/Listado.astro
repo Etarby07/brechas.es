@@ -40,9 +40,7 @@ const total =
 <Layout
   title={titulo}
   imagePath={
-    vista === 'brechas' && (filtros.anio || filtros.riesgo)
-      ? ruta('brechas', filtros.anio ? { anio: filtros.anio } : { riesgo: filtros.riesgo })
-      : ruta(vista)
+    ruta(vista, filtros.anio ? { anio: filtros.anio } : { riesgo: filtros.riesgo })
   }
   description={`${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`}
   items={
