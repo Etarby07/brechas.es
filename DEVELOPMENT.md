@@ -22,9 +22,9 @@ La portada, las listas, las fichas, el formulario, el RSS y el sitemap se genera
 
 `src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare. Las páginas, las búsquedas y el MCP filtran esa copia con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada minuto se comprueba leyendo una fila. El HTML se guarda un día por versión y por despliegue. Un cambio hecho en D1 sin una migración no se ve hasta el día siguiente o hasta volver a desplegar.
 
-Si la página no ha cambiado, el Worker responde 304 sin leerla. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
+Si el RSS o el sitemap no han cambiado, el Worker responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
 
-En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. En el móvil no se usa, porque cada toque para desplazarse pediría una ficha. Speed Brain de Cloudflare no sirve aquí: responde 503 a todas las precargas de las páginas de un Worker.
+En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. En el móvil no se usa, porque cada toque para desplazarse pediría una ficha. Speed Brain está desactivado en Cloudflare porque responde 503 a todas las precargas de las páginas de un Worker.
 
 Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alto/reiteradas/` o `/empresas/2025/?q=dni`. `src/data/filtros.ts` las genera y las interpreta. Las búsquedas y las listas vacías no se indexan.
 

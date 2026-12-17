@@ -128,11 +128,13 @@ if (host) {
   const portada = await pedir('/')
   assert(!portada.headers.get(seguridad[0]).includes('nonce-'))
   await portada.body.cancel()
-  // Si la página no ha cambiado, el navegador no la vuelve a descargar.
-  const repetida = await fetch(new URL('/', host), {
-    headers: { 'If-None-Match': portada.headers.get('etag') },
+  // Los lectores de RSS no vuelven a descargar lo que no ha cambiado.
+  const canal = await pedir('/rss.xml')
+  await canal.body.cancel()
+  const repetido = await fetch(new URL('/rss.xml', host), {
+    headers: { 'If-None-Match': canal.headers.get('etag') },
   })
-  assert.equal(repetida.status, 304)
+  assert.equal(repetido.status, 304)
   // Solo en escritorio se prepara la página siguiente.
   for (const [movil, reglas] of [
     ['?0', '"/precarga.json"'],
@@ -177,6 +179,8 @@ if (host) {
     const html = await res.text()
     assert.deepEqual(proteccion(res), referencia, 'Cabeceras de seguridad en ' + path)
     for (const [, etiqueta, codigo] of html.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)) {
+      // El script antibots que añade Cloudflare se bloquea a propósito.
+      if (codigo.includes('/cdn-cgi/')) continue
       const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codigo)))
       assert(
         res.headers.get(seguridad[0]).includes(hash.toString('base64')),
