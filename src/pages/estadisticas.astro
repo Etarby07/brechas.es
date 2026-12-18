@@ -206,11 +206,11 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
       <figure class="grafica">
         <h3>Dónde se notifican</h3>
         <p class="aclaracion">
-          Notificaciones por comunidad o ciudad autónoma, sin ajustar por población. El área de cada
-          círculo es proporcional a su cifra.
+          Notificaciones por comunidad o ciudad autónoma, sin ajustar por población. Cuanto más
+          intenso es el color, mayor es el número de notificaciones.
         </p>
         <div class="pareja territorio">
-          <Mapa datos={ultimo.comunidades} />
+          <Mapa datos={ultimo.comunidades} total={formulario} />
           <Barras datos={ordenar(ultimo.comunidades)} total={formulario} />
         </div>
       </figure>

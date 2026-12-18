@@ -85,4 +85,88 @@ export function iniciarGraficas() {
   }
 }
 
-if (document.querySelector('.estadisticas')) iniciarGraficas()
+export function iniciarMapa() {
+  for (const caja of document.querySelectorAll<HTMLElement>('.mapa-caja')) {
+    const svg = caja.querySelector<SVGSVGElement>('svg.mapa')
+    const lectura = caja.querySelector<HTMLOutputElement>('output')
+    if (!svg || !lectura) continue
+
+    const titulo = document.createElement('strong')
+    const detalle = document.createElement('span')
+    lectura.append(titulo, detalle)
+
+    const regiones = new Map<string, SVGElement>()
+    for (const el of svg.querySelectorAll<SVGElement>('.region')) {
+      const nombre = el.dataset.region
+      if (nombre) regiones.set(nombre, el)
+    }
+
+    const filas = new Map<string, HTMLLIElement>()
+    const lista = caja.closest('.territorio')?.querySelector<HTMLUListElement>('.barras')
+    if (lista) {
+      for (const li of lista.querySelectorAll<HTMLLIElement>('li')) {
+        const nombre = li.querySelector('span')?.textContent?.trim()
+        if (nombre) filas.set(nombre, li)
+      }
+    }
+
+    const [, , vbW, vbH] = (svg.getAttribute('viewBox') ?? '0 0 510 420').split(' ').map(Number)
+    let activa = ''
+
+    const mostrar = (nombre: string) => {
+      if (nombre === activa) return
+      if (activa) {
+        regiones.get(activa)?.classList.remove('activa')
+        filas.get(activa)?.classList.remove('activa')
+      }
+      activa = nombre
+      const region = nombre ? regiones.get(nombre) : undefined
+      lectura.hidden = !region
+      if (!region) return
+
+      region.classList.add('activa')
+      filas.get(nombre)?.classList.add('activa')
+      const n = Number(region.dataset.n ?? 0)
+      const unidad = n === 1 ? 'notificación' : 'notificaciones'
+      titulo.textContent = nombre
+      detalle.textContent = `${region.dataset.v!} ${unidad} · ${region.dataset.p!}`
+
+      const rect = svg.getBoundingClientRect()
+      const cx = (Number(region.dataset.x) / vbW) * rect.width
+      const cy = (Number(region.dataset.y) / vbH) * rect.height
+      const ancho = lectura.offsetWidth
+      const alto = lectura.offsetHeight
+      const x = Math.max(0, Math.min(rect.width - ancho, cx - ancho / 2))
+      const y = cy - alto - 14 < 0 ? cy + 16 : cy - alto - 14
+      lectura.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
+    }
+
+    for (const [nombre, region] of regiones) {
+      region.addEventListener('pointerenter', () => mostrar(nombre), { passive: true })
+      region.addEventListener('pointerdown', () => mostrar(nombre), { passive: true })
+      region.addEventListener('focus', () => mostrar(nombre))
+      region.addEventListener('blur', () => {
+        if (activa === nombre) mostrar('')
+      })
+      region.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') mostrar('')
+      })
+    }
+
+    svg.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'touch') mostrar('')
+    })
+
+    for (const [nombre, li] of filas) {
+      li.addEventListener('pointerenter', () => mostrar(nombre), { passive: true })
+      li.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'touch' && activa === nombre) mostrar('')
+      })
+    }
+  }
+}
+
+if (document.querySelector('.estadisticas')) {
+  iniciarGraficas()
+  iniciarMapa()
+}

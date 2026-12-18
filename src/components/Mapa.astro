@@ -1,55 +1,82 @@
 ---
-import { numero, type Tabla } from '../data/aepd'
+import { numero, porcentaje, type Tabla } from '../data/aepd'
+import { ciudades, regiones } from '../data/mapa'
 
 interface Props {
   datos: Tabla
+  total: number
 }
-const { datos } = Astro.props
-// Posición aproximada de cada comunidad en una cuadrícula.
-const celdas: [nombre: string, abreviatura: string, columna: number, fila: number][] = [
-  ['Galicia', 'Galicia', 0, 0],
-  ['Asturias', 'Asturias', 1, 0],
-  ['Cantabria', 'Cantabria', 2, 0],
-  ['País Vasco', 'Euskadi', 3, 0],
-  ['Navarra', 'Navarra', 4, 0],
-  ['Castilla y León', 'C. y León', 1.5, 1],
-  ['La Rioja', 'La Rioja', 3, 1],
-  ['Aragón', 'Aragón', 4, 1],
-  ['Cataluña', 'Cataluña', 5, 1],
-  ['Extremadura', 'Extremadura', 0.7, 2],
-  ['Comunidad de Madrid', 'Madrid', 1.75, 2],
-  ['Castilla-La Mancha', 'C.-La Mancha', 2.85, 2],
-  ['Comunidad Valenciana', 'C. Valenciana', 4.1, 2],
-  ['Illes Balears', 'Balears', 5.1, 2],
-  ['Andalucía', 'Andalucía', 2, 3],
-  ['Región de Murcia', 'Murcia', 3.4, 3],
-  ['Canarias', 'Canarias', 0, 4],
-  ['Ceuta', 'Ceuta', 2, 4],
-  ['Melilla', 'Melilla', 3, 4],
-]
-const lado = 80
-const radio = 30
-const r1 = (n: number) => Math.round(n * 10) / 10
-const maximo = Math.max(...Object.values(datos))
+const { datos, total } = Astro.props
+const maximo = Math.max(...Object.values(datos), 1)
+
+// Escala perceptiva desde el gris neutro (0) hasta el rojo principal (--red: #c32a21).
+const color = (valor: number) => {
+  if (!valor) return '#f1f0ee'
+  const t = (valor / maximo) ** 0.65
+  const r = Math.round(248 + (195 - 248) * t)
+  const g = Math.round(226 + (42 - 226) * t)
+  const b = Math.round(222 + (33 - 222) * t)
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`
+}
+const etiqueta = (nombre: string, valor: number) =>
+  `${nombre}: ${numero(valor)} ${valor === 1 ? 'notificación' : 'notificaciones'} (${porcentaje(valor, total)})`
 ---
 
-<svg class="mapa" viewBox={`0 0 ${lado * 6.1} ${(lado + 6) * 5}`} aria-hidden="true">
-  {celdas.map(([nombre, abreviatura, columna, fila]) => {
-    const x = r1((columna + 0.5) * lado)
-    const y = fila * (lado + 6) + radio + 4
-    // El área, y no el radio, es proporcional al valor.
-    const r = r1(radio * Math.sqrt(datos[nombre] / maximo))
-    const dentro = r > 16
-    return (
-      <g>
-        <circle cx={x} cy={y} r={r} />
-        <text class:list={['valor', { dentro }]} x={x} y={dentro ? y + 5 : r1(y - r - 5)}>
-          {numero(datos[nombre])}
-        </text>
-        <text x={x} y={r1(y + Math.max(r, 12) + 16)}>
-          {abreviatura}
-        </text>
-      </g>
-    )
-  })}
-</svg>
+<div class="mapa-caja">
+  <svg
+    class="mapa"
+    viewBox="0 0 510 420"
+    role="img"
+    aria-label="Mapa de notificaciones por comunidad y ciudad autónoma"
+  >
+    <path class="marco-canarias" d="M8 346h122v60" />
+    <text class="etiqueta-mapa" x="12" y="339">Canarias</text>
+    {regiones.map(({ nombre, d, x, y }) => {
+      const valor = datos[nombre] ?? 0
+      return (
+        <path
+          class="region"
+          d={d}
+          fill={color(valor)}
+          data-region={nombre}
+          data-v={numero(valor)}
+          data-n={valor}
+          data-p={porcentaje(valor, total)}
+          data-x={x}
+          data-y={y}
+          tabindex="0"
+          role="button"
+          aria-label={etiqueta(nombre, valor)}
+        />
+      )
+    })}
+    {ciudades.map(({ nombre, x, y, lx, ly }) => {
+      const valor = datos[nombre] ?? 0
+      return (
+        <g
+          class="region ciudad"
+          data-region={nombre}
+          data-v={numero(valor)}
+          data-n={valor}
+          data-p={porcentaje(valor, total)}
+          data-x={x}
+          data-y={y}
+          tabindex="0"
+          role="button"
+          aria-label={etiqueta(nombre, valor)}
+        >
+          <circle cx={x} cy={y} r="7" fill={color(valor)} />
+          <text class="etiqueta-mapa" x={lx} y={ly} text-anchor="middle">
+            {nombre}
+          </text>
+        </g>
+      )
+    })}
+  </svg>
+  <output hidden></output>
+  <div class="escala" aria-hidden="true">
+    <span>0</span>
+    <span class="barra-escala"></span>
+    <span>{numero(maximo)}</span>
+  </div>
+</div>
